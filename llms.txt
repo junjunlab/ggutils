@@ -41,6 +41,33 @@ What is inside:
 - **[`coord_spiral()`](https://junjunlab.github.io/ggutils/reference/coord_spiral.md)**
   – an Archimedean spiral coordinate with matching angle and radial
   axes, for long sequences that would otherwise need many rows.
+- **Annotation tracks** –
+  [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md) +
+  [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
+  /
+  [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+  /
+  [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
+  /
+  [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  /
+  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md):
+  annotate beside the panel (top / bottom / left / right) in a gtable
+  row or column of its own. Elements take `aes()` mappings like layers,
+  reuse the plot’s trained scales, aggregate groups, and follow facets,
+  free scales, flipped and cluster-reordered axes.
+  `place = "inside" / "outside" / "orig"` controls whether a track sits
+  before, after or on top of the axis labels.
+- **In-panel annotations** –
+  [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md),
+  [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md),
+  [`geom_anno_segment()`](https://junjunlab.github.io/ggutils/reference/geom_anno_segment.md),
+  [`geom_anno_text()`](https://junjunlab.github.io/ggutils/reference/geom_anno_text.md)
+  and
+  [`geom_anno_triangle()`](https://junjunlab.github.io/ggutils/reference/geom_anno_triangle.md):
+  draw points, rectangles (optionally rounded), segments / brackets,
+  text and gradient triangles inside the panel at data coordinates,
+  following every scale, facet and coordinate of the plot.
 - **Data and layout helpers** – the bundled `airway_heatmap`,
   `pbmc3k_markers` and `pbmc3k_dotplot` data, plus the exported layout
   algorithms
@@ -62,8 +89,16 @@ remotes::install_github("junjunlab/ggutils")
 ## Documentation
 
 - **Reference manual**: <https://junjunlab.github.io/ggutils/reference/>
-- **English vignette**:
-  <https://junjunlab.github.io/ggutils/articles/ggutils-en.html>
+- **Articles**:
+  - [Smart axis
+    guides](https://junjunlab.github.io/ggutils/articles/smart-axis-guides.html)
+  - [Coordinates](https://junjunlab.github.io/ggutils/articles/coord-spiral.html)
+  - [Cluster
+    trees](https://junjunlab.github.io/ggutils/articles/guide-axis-cluster.html)
+  - [Facets
+    (facet_gridn)](https://junjunlab.github.io/ggutils/articles/facet-gridn.html)
+  - [Annotation
+    tracks](https://junjunlab.github.io/ggutils/articles/annotation-tracks.html)
 
 ## Credits
 
@@ -122,6 +157,48 @@ facet_grid().
 
   A `facet_grid()` that can free scales panel by panel
 
+## Annotation tracks
+
+Annotate beside the panel (top / bottom / left / right). A track is a
+real gtable row or column of its own, so it is never clipped and never
+overlaps the axis labels; anno_track() collects elements, and the
+elements (rect, point, text, segment, triangle) take aes() mappings like
+layers, reuse the plot’s trained scales, aggregate groups and follow
+facets, free scales, flipped and cluster-reordered axes.
+
+- [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  [`print(`*`<ggutils_anno_track>`*`)`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  : Annotation tracks for ggplot2
+- [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
+  : Rectangle annotation element
+- [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+  : Point annotation element
+- [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
+  : Text annotation element
+- [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  : Segment annotation element
+- [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+  : Gradient triangle annotation element
+
+## In-panel annotations
+
+Annotations that belong to the data area rather than to a side track:
+points, rectangles (optionally rounded), segments and brackets, text
+labels and gradient triangles placed at data coordinates. Being ordinary
+ggplot layers they follow every scale, facet and coordinate of the plot,
+and mapped aesthetics use the plot’s own scales and legends.
+
+- [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md)
+  : In-panel points at data positions
+- [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md)
+  : In-panel rectangles at data positions
+- [`geom_anno_segment()`](https://junjunlab.github.io/ggutils/reference/geom_anno_segment.md)
+  : In-panel segments and brackets at data positions
+- [`geom_anno_text()`](https://junjunlab.github.io/ggutils/reference/geom_anno_text.md)
+  : In-panel text labels at data positions
+- [`geom_anno_triangle()`](https://junjunlab.github.io/ggutils/reference/geom_anno_triangle.md)
+  : In-panel gradient triangles at data positions
+
 ## Layout algorithms
 
 The three low level placement algorithms used inside the guides: one
@@ -156,3 +233,17 @@ tutorial.
 - [`pbmc3k_dotplot`](https://junjunlab.github.io/ggutils/reference/pbmc3k_dotplot.md)
   : PBMC3k dot plot data
 
+# Articles
+
+### All vignettes
+
+- [Annotation
+  tracks](https://junjunlab.github.io/ggutils/articles/annotation-tracks.md):
+- [Spiral
+  coordinates](https://junjunlab.github.io/ggutils/articles/coord-spiral.md):
+- [Facets
+  (facet_gridn)](https://junjunlab.github.io/ggutils/articles/facet-gridn.md):
+- [Cluster
+  trees](https://junjunlab.github.io/ggutils/articles/guide-axis-cluster.md):
+- [Smart axis
+  guides](https://junjunlab.github.io/ggutils/articles/smart-axis-guides.md):

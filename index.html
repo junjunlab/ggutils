@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,10 +42,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/ggutils-en.html#quick-start">Smart axis guides</a></li>
-    <li><a class="dropdown-item" href="articles/ggutils-en.html#radial-coordinates-coord_radial">Coordinates</a></li>
-    <li><a class="dropdown-item" href="articles/ggutils-en.html#cluster-dendrogram-on-a-discrete-axis">Cluster trees</a></li>
-    <li><a class="dropdown-item" href="articles/ggutils-en.html#facet_gridn-a-per-panel-facet_grid">Facets (facet_gridn)</a></li>
+<li><a class="dropdown-item" href="articles/smart-axis-guides.html">Smart axis guides</a></li>
+    <li><a class="dropdown-item" href="articles/coord-spiral.html">Coordinates</a></li>
+    <li><a class="dropdown-item" href="articles/guide-axis-cluster.html">Cluster trees</a></li>
+    <li><a class="dropdown-item" href="articles/facet-gridn.html">Facets (facet_gridn)</a></li>
+    <li><a class="dropdown-item" href="articles/annotation-tracks.html">Annotation tracks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -84,6 +85,10 @@
 <li>
 <strong><code><a href="reference/coord_spiral.html">coord_spiral()</a></code></strong> – an Archimedean spiral coordinate with matching angle and radial axes, for long sequences that would otherwise need many rows.</li>
 <li>
+<strong>Annotation tracks</strong> – <code><a href="reference/anno_track.html">anno_track()</a></code> + <code><a href="reference/anno_rect.html">anno_rect()</a></code> / <code><a href="reference/anno_point.html">anno_point()</a></code> / <code><a href="reference/anno_text.html">anno_text()</a></code> / <code><a href="reference/anno_segment.html">anno_segment()</a></code> / <code><a href="reference/anno_triangle.html">anno_triangle()</a></code>: annotate beside the panel (top / bottom / left / right) in a gtable row or column of its own. Elements take <code>aes()</code> mappings like layers, reuse the plot’s trained scales, aggregate groups, and follow facets, free scales, flipped and cluster-reordered axes. <code>place = "inside" / "outside" / "orig"</code> controls whether a track sits before, after or on top of the axis labels.</li>
+<li>
+<strong>In-panel annotations</strong> – <code><a href="reference/geom_anno_point.html">geom_anno_point()</a></code>, <code><a href="reference/geom_anno_rect.html">geom_anno_rect()</a></code>, <code><a href="reference/geom_anno_segment.html">geom_anno_segment()</a></code>, <code><a href="reference/geom_anno_text.html">geom_anno_text()</a></code> and <code><a href="reference/geom_anno_triangle.html">geom_anno_triangle()</a></code>: draw points, rectangles (optionally rounded), segments / brackets, text and gradient triangles inside the panel at data coordinates, following every scale, facet and coordinate of the plot.</li>
+<li>
 <strong>Data and layout helpers</strong> – the bundled <code>airway_heatmap</code>, <code>pbmc3k_markers</code> and <code>pbmc3k_dotplot</code> data, plus the exported layout algorithms <code><a href="reference/smart_align.html">smart_align()</a></code>, <code><a href="reference/box_arrange.html">box_arrange()</a></code> and <code><a href="reference/smart_stack.html">smart_stack()</a></code>.</li>
 </ul>
 <div class="section level2">
@@ -92,7 +97,7 @@
 <p>Requires R &gt;= 4.1 and <strong>ggplot2 &gt;= 4.0.0</strong>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"junjunlab/ggutils"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"junjunlab/ggutils"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
@@ -102,7 +107,14 @@
 <strong>Reference manual</strong>: <a href="https://junjunlab.github.io/ggutils/reference/" class="uri">https://junjunlab.github.io/ggutils/reference/</a>
 </li>
 <li>
-<strong>English vignette</strong>: <a href="https://junjunlab.github.io/ggutils/articles/ggutils-en.html" class="uri">https://junjunlab.github.io/ggutils/articles/ggutils-en.html</a>
+<strong>Articles</strong>:
+<ul>
+<li><a href="https://junjunlab.github.io/ggutils/articles/smart-axis-guides.html">Smart axis guides</a></li>
+<li><a href="https://junjunlab.github.io/ggutils/articles/coord-spiral.html">Coordinates</a></li>
+<li><a href="https://junjunlab.github.io/ggutils/articles/guide-axis-cluster.html">Cluster trees</a></li>
+<li><a href="https://junjunlab.github.io/ggutils/articles/facet-gridn.html">Facets (facet_gridn)</a></li>
+<li><a href="https://junjunlab.github.io/ggutils/articles/annotation-tracks.html">Annotation tracks</a></li>
+</ul>
 </li>
 </ul>
 </div>
@@ -115,7 +127,6 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/junjunlab/ggutils" class="external-link">View on GitHub</a></li>
 <li><a href="https://github.com/junjunlab/ggutils/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/junjunlab/ggutils/issues" class="external-link">Report a bug</a></li>
 </ul>

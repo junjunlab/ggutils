@@ -49,6 +49,48 @@ facet_grid().
 
   A `facet_grid()` that can free scales panel by panel
 
+## Annotation tracks
+
+Annotate beside the panel (top / bottom / left / right). A track is a
+real gtable row or column of its own, so it is never clipped and never
+overlaps the axis labels; anno_track() collects elements, and the
+elements (rect, point, text, segment, triangle) take aes() mappings like
+layers, reuse the plot’s trained scales, aggregate groups and follow
+facets, free scales, flipped and cluster-reordered axes.
+
+- [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  [`print(`*`<ggutils_anno_track>`*`)`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  : Annotation tracks for ggplot2
+- [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
+  : Rectangle annotation element
+- [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+  : Point annotation element
+- [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
+  : Text annotation element
+- [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  : Segment annotation element
+- [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+  : Gradient triangle annotation element
+
+## In-panel annotations
+
+Annotations that belong to the data area rather than to a side track:
+points, rectangles (optionally rounded), segments and brackets, text
+labels and gradient triangles placed at data coordinates. Being ordinary
+ggplot layers they follow every scale, facet and coordinate of the plot,
+and mapped aesthetics use the plot’s own scales and legends.
+
+- [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md)
+  : In-panel points at data positions
+- [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md)
+  : In-panel rectangles at data positions
+- [`geom_anno_segment()`](https://junjunlab.github.io/ggutils/reference/geom_anno_segment.md)
+  : In-panel segments and brackets at data positions
+- [`geom_anno_text()`](https://junjunlab.github.io/ggutils/reference/geom_anno_text.md)
+  : In-panel text labels at data positions
+- [`geom_anno_triangle()`](https://junjunlab.github.io/ggutils/reference/geom_anno_triangle.md)
+  : In-panel gradient triangles at data positions
+
 ## Layout algorithms
 
 The three low level placement algorithms used inside the guides: one

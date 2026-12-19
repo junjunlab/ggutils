@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,10 +18,11 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ggutils-en.html#quick-start">Smart axis guides</a></li>
-    <li><a class="dropdown-item" href="../articles/ggutils-en.html#radial-coordinates-coord_radial">Coordinates</a></li>
-    <li><a class="dropdown-item" href="../articles/ggutils-en.html#cluster-dendrogram-on-a-discrete-axis">Cluster trees</a></li>
-    <li><a class="dropdown-item" href="../articles/ggutils-en.html#facet_gridn-a-per-panel-facet_grid">Facets (facet_gridn)</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/smart-axis-guides.html">Smart axis guides</a></li>
+    <li><a class="dropdown-item" href="../articles/coord-spiral.html">Coordinates</a></li>
+    <li><a class="dropdown-item" href="../articles/guide-axis-cluster.html">Cluster trees</a></li>
+    <li><a class="dropdown-item" href="../articles/facet-gridn.html">Facets (facet_gridn)</a></li>
+    <li><a class="dropdown-item" href="../articles/annotation-tracks.html">Annotation tracks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -122,6 +123,101 @@
 
         </dt>
         <dd>A <code>facet_grid()</code> that can free scales panel by panel</dd>
+      </dl></div><div class="section level2">
+      <h2 id="annotation-tracks">Annotation tracks<a class="anchor" aria-label="anchor" href="#annotation-tracks"></a></h2>
+
+      <div class="section-desc"><p>Annotate beside the panel (top / bottom / left / right). A track is a real gtable row or column of its own, so it is never clipped and never overlaps the axis labels; anno_track() collects elements, and the elements (rect, point, text, segment, triangle) take aes() mappings like layers, reuse the plot’s trained scales, aggregate groups and follow facets, free scales, flipped and cluster-reordered axes.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="anno_track.html">anno_track()</a></code> <code><a href="anno_track.html">print(<i>&lt;ggutils_anno_track&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Annotation tracks for ggplot2</dd>
+
+        <dt>
+
+          <code><a href="anno_rect.html">anno_rect()</a></code>
+
+        </dt>
+        <dd>Rectangle annotation element</dd>
+
+        <dt>
+
+          <code><a href="anno_point.html">anno_point()</a></code>
+
+        </dt>
+        <dd>Point annotation element</dd>
+
+        <dt>
+
+          <code><a href="anno_text.html">anno_text()</a></code>
+
+        </dt>
+        <dd>Text annotation element</dd>
+
+        <dt>
+
+          <code><a href="anno_segment.html">anno_segment()</a></code>
+
+        </dt>
+        <dd>Segment annotation element</dd>
+
+        <dt>
+
+          <code><a href="anno_triangle.html">anno_triangle()</a></code>
+
+        </dt>
+        <dd>Gradient triangle annotation element</dd>
+      </dl></div><div class="section level2">
+      <h2 id="in-panel-annotations">In-panel annotations<a class="anchor" aria-label="anchor" href="#in-panel-annotations"></a></h2>
+
+      <div class="section-desc"><p>Annotations that belong to the data area rather than to a side track: points, rectangles (optionally rounded), segments and brackets, text labels and gradient triangles placed at data coordinates. Being ordinary ggplot layers they follow every scale, facet and coordinate of the plot, and mapped aesthetics use the plot’s own scales and legends.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="geom_anno_point.html">geom_anno_point()</a></code>
+
+        </dt>
+        <dd>In-panel points at data positions</dd>
+
+        <dt>
+
+          <code><a href="geom_anno_rect.html">geom_anno_rect()</a></code>
+
+        </dt>
+        <dd>In-panel rectangles at data positions</dd>
+
+        <dt>
+
+          <code><a href="geom_anno_segment.html">geom_anno_segment()</a></code>
+
+        </dt>
+        <dd>In-panel segments and brackets at data positions</dd>
+
+        <dt>
+
+          <code><a href="geom_anno_text.html">geom_anno_text()</a></code>
+
+        </dt>
+        <dd>In-panel text labels at data positions</dd>
+
+        <dt>
+
+          <code><a href="geom_anno_triangle.html">geom_anno_triangle()</a></code>
+
+        </dt>
+        <dd>In-panel gradient triangles at data positions</dd>
       </dl></div><div class="section level2">
       <h2 id="layout-algorithms">Layout algorithms<a class="anchor" aria-label="anchor" href="#layout-algorithms"></a></h2>
 

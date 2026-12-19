@@ -1,0 +1,143 @@
+# Annotation tracks for ggplot2
+
+`anno_track()` adds a row or column of annotations next to the panel:
+`"top"` and `"bottom"` tracks align to the horizontal axis, `"left"` and
+`"right"` tracks align to the vertical axis. The track gets its own
+gtable row / column, so it is never clipped and never overlaps the axis
+labels.
+
+## Usage
+
+``` r
+anno_track(
+  side = c("top", "bottom", "left", "right"),
+  ...,
+  height = 0.8,
+  gap = 0.1,
+  panel = NULL,
+  place = c("inside", "outside", "orig")
+)
+
+# S3 method for class 'ggutils_anno_track'
+print(x, ...)
+```
+
+## Arguments
+
+- side:
+
+  Side of the panel to attach the track to.
+
+- ...:
+
+  Annotation elements created by
+  [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+  [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
+  [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
+  [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  or
+  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md).
+  They are drawn in the order given.
+
+- height:
+
+  Thickness of the track in cm (perpendicular to the axis).
+
+- gap:
+
+  Distance between the panel and the track in cm.
+
+- panel:
+
+  Facet value(s) to annotate, e.g. `panel = "cell type1"`. `NULL`
+  (default) annotates every panel. Ignored on an unfacetted plot.
+
+- place:
+
+  Where to place the track relative to the axis labels of that side:
+  `"inside"` (default) inserts a new row / column between the panel and
+  the labels / facet strip; `"outside"` inserts it beyond the labels
+  (between the labels and the axis title); `"orig"` draws the track
+  directly on top of the original axis label layer (no new row / column,
+  so `height` is ignored and the track uses the label layer's extent).
+
+- x:
+
+  An `anno_track()` object.
+
+## Value
+
+An object of class `ggutils_anno_track` to be added to a ggplot with
+`+`.
+
+## See also
+
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
+[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
+[`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+
+Other annotation tracks:
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
+[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
+[`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+[`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md),
+[`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md),
+[`geom_anno_segment()`](https://junjunlab.github.io/ggutils/reference/geom_anno_segment.md),
+[`geom_anno_text()`](https://junjunlab.github.io/ggutils/reference/geom_anno_text.md),
+[`geom_anno_triangle()`](https://junjunlab.github.io/ggutils/reference/geom_anno_triangle.md)
+
+## Examples
+
+``` r
+library(ggplot2)
+df <- data.frame(
+  cat = factor(paste0("C", 1:6)),
+  value = c(3, 6, 2, 8, 5, 1),
+  group = rep(c("g1", "g2"), each = 3)
+)
+p <- ggplot(df, aes(cat, value)) +
+  geom_col(aes(fill = group))
+
+p +
+  anno_track("top", height = 0.6,
+    anno_rect(aes(fill = group), width = 0.85)
+  ) +
+  anno_track("bottom", height = 0.5,
+    anno_point(aes(colour = group), size = 2)
+  )
+
+
+## all four sides: top / bottom follow the x axis, left / right the y axis
+df2 <- data.frame(
+  gene = factor(rep(paste0("G", 1:4), each = 3)),
+  cell = factor(rep(paste0("S", 1:3), times = 4)),
+  value = c(3, 6, 2, 8, 5, 1, 4, 7, 2, 5, 3, 6)
+)
+p2 <- ggplot(df2, aes(gene, cell)) +
+  geom_point(aes(size = value, colour = value)) +
+  scale_colour_viridis_c()
+p2 +
+  anno_track("top", height = 0.5,
+    anno_rect(aes(fill = gene), width = 0.8)) +
+  anno_track("bottom", height = 0.5,
+    anno_point(aes(colour = gene), size = 2.5)) +
+  anno_track("left", height = 0.5,
+    anno_rect(aes(fill = cell), width = 0.8)) +
+  anno_track("right", height = 0.5,
+    anno_point(aes(colour = cell), size = 2.5))
+
+
+## place: where the track sits relative to the axis labels
+p + anno_track("bottom", height = 0.5, place = "inside",
+  anno_point(aes(colour = group), size = 2.5))
+
+p + anno_track("bottom", height = 0.5, place = "outside",
+  anno_rect(aes(fill = group), width = 0.85))
+
+p + anno_track("bottom", height = 0.5, place = "orig",
+  anno_rect(aes(fill = group), width = 0.85, height = 0.4, alpha = 0.5))
+```
