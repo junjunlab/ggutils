@@ -1,3 +1,82 @@
+# ggutils 0.0.4
+
+* 新增**注释轨道（annotation tracks）**：在面板旁（上 / 下 / 左 / 右）添加注释。
+  轨道是 gtable 里独立的一行 / 一列：
+  `anno_track("top", anno_rect(...), anno_point(...))` 用 `+` 加到图上，
+  永不裁切、不压轴标签，逐面板对齐。
+  * `anno_track(side, ..., height, gap, panel, place)`：`side` 取 `"top"` / `"bottom"` /
+    `"left"` / `"right"`；`height` / `gap` 单位 cm；同侧多条 track 按添加顺序堆叠；
+    `panel = "cell type1"` 只标注指定分面（默认全部面板）；`place = "inside"`
+    （默认）新增行列插在面板与轴标签 / 分面条带之间，`"outside"` 新增行列插到
+    轴标签外侧（标签与轴标题之间），`"orig"` 不新增行列、直接叠加在原轴标签
+    图层上（画在该侧 `axis-*` 单元格、轴文字之上）。
+  * `anno_rect()`：色块，支持 `round` / `radius` 圆角、`gradient` + `gradient_cols`
+    + `gradient_n` + `rev` + `border` 渐变块（沿焦点轴渐变）、`rotate` 斜切
+    平行四边形（随旋转的轴标签，按绘制时的物理尺寸自动求斜率）。
+  * `anno_point()`：点，支持 `size` / `shape` / `colour` / `fill` 映射。
+  * `anno_text()`：文字，支持 `label` 映射（默认取类别名）、`rot` / `hjust` /
+    `vjust`；分组聚合时默认取组名；`width` + `anchor = "auto"` 控制聚合标签
+    在组块内的锚点（水平轨道默认从块左边缘起笔，垂直轨道默认居中），
+    `anchor = "start"` / `"center"` / `"end"` 可显式指定；`offset`（默认 0.5）
+    控制文字在轨道厚度方向的位置（0 = 贴面板侧，1 = 远端），配合
+    `hjust = 0, anchor = "center", offset = 0.06` 可实现旋转标签从色块中心
+    贴块上沿向右上方斜排。
+  * `anno_segment()`：粗线段 + `branch` 分支 + `arrow` / `branch_arrow` 箭头；
+    `branch = TRUE` 的括号改为整条 `polylineGrob`（斜接拐角），修复竖线与横线
+    拼接处的缺口。
+  * `anno_triangle()`：渐变三角形，`type = "RD" / "LU" / "RU" / "LD"` 四种朝向，
+    `fill_cols` 自定义渐变色，`border` 描边。三角形按条带解析裁剪渐变（不再用
+    白色多边形盖在色块上），任意背景色下都正确。
+* **可映射的注释**：所有元素都像图层一样接受 `mapping = aes(...)` 与 `data =`，
+  在 `ggplot_build()` 时求值：
+  * 位置键默认取图的 x / y 映射（`coord_flip()` 下自动跟随面板水平轴），与
+    `panel_params` 的 breaks 对齐；离散轴、连续轴、`facet_wrap()` / `facet_grid()` /
+    `facet_gridn()` 的 free 刻度逐面板解析；聚类轴的 `"<panel>__ggcl__<类别>"`
+    前缀自动剥除后再匹配，注释跟着聚类重排后的顺序走。
+  * 视觉映射复用图的已训练 scale（`inherit = "auto"` 仅在同一列映射到同一
+    aesthetic 时复用，颜色与主图一致、图例共用；`inherit = TRUE` 总是尝试复用；
+    `inherit = FALSE` 始终用默认 stallion 调色板）；连续值映射走图的连续 scale
+    或本地 viridis 渐变；形状映射走图的 shape scale 或本地 25 个形状的调色板
+  （前 6 个同 ggplot2 默认；超过 6 组不再返回 `NA`）。
+  * `group = TRUE` / `group = "列名"` / `aes(group = 列名)` 把同组类别聚合成一个
+    跨类别块（矩形 / 线段 / 文字）：按该面板实际类别顺序取组内最小 / 最大位置，
+    组在轴上不连续时给出告警并跨整段。
+  * 同一键映射多个值时告警并取首行；常量 aesthetic 覆盖映射值。
+* 新增**面板内注释图层**（数据坐标，普通 ggplot 图层，跟随 scale / facet /
+  coord，映射使用主图 scale 与图例）：
+  * `geom_anno_point()`（`GeomAnnoPoint`）：画点，默认按行取离散调色板，支持
+    `colour` / `fill` / `shape` / `size` / `alpha` 映射；
+  * `geom_anno_rect()`（`GeomAnnoRect`）：矩形，`xmin` / `xmax` / `ymin` /
+    `ymax`（或 `x = c(xmin, xmax)`、`y = c(ymin, ymax)`），`round` / `radius`
+    圆角；
+  * `geom_anno_segment()`（`GeomAnnoSegment`）：线段（`x` / `y` / `xend` /
+    `yend`），`arrow` 箭头，`branch = TRUE` 括号（`branch_dir` / `branch_len` /
+    `branch_arrow`）；
+  * `geom_anno_text()`（`GeomAnnoText`）：文字标签（`label`、`size`、`colour`、
+    `angle`、`hjust` / `vjust`、`family` / `fontface`）；
+  * `geom_anno_triangle()`（`GeomAnnoTriangle`）：渐变三角形（`type` = `RD` /
+    `LU` / `RU` / `LD`、`fill_cols`、`border*`、`alpha`、`n_bins`），单张
+    raster 渐变 + 解析三角 alpha 蒙版，任意背景可用。
+* 修复旋转矩形方向：底 / 左轨道的远端按标签方向反向偏移（顶 / 右轨道远端向
+  右 / 上偏移），靠面板的边始终贴住类别。
+* 新增 `R/anno-spec.R`（规格对象与 `ggplot_add`）、`R/anno-resolve.R`（位置 /
+  映射解析）、`R/anno-grob.R`（grob 原语与 gtable 注入，`ggplot_build` /
+  `ggplot_gtable` S3 方法）、`R/anno-geom.R`（面板内注释图层）；
+  `makeContent.ggutils_anno_rotrect` / `ggutils_anno_roundrect` /
+  `ggutils_anno_bracket` 在 `.onLoad()` 注册。
+* 渐变三角形（轨道与面板内）改为单张 raster 渐变 + 解析三角 alpha 蒙版
+  （`interpolate = TRUE`），彻底消除多色条拼接产生的白色竖线 / 接缝，
+  半透明时也不会出现色条叠加条纹。
+* 新增测试 `tests/testthat/test-anno-track.R`（覆盖映射复用、分组聚合、free 分面、
+  连续轴、`coord_flip()`、聚类轴、渐变块、三角形、斜切矩形、面板选择、箭头、
+  面板内 rect / segment / text / triangle 等）。
+* 文档：原合并的英文长文拆分为独立文章页面（Smart axis guides / Coordinates /
+  Cluster trees / Facets (facet_gridn) / Annotation tracks），Articles 菜单逐项链接；
+  `anno_track()` 的 `place` 参数在参考页与文章中分别补充 `inside` / `outside` /
+  `orig` 三种情况的示例。
+* 依赖：仅新增 `grDevices`；不再需要 `ggiraphExtra` / `dplyr` / `magrittr` /
+  `magick`。
+
 # ggutils 0.0.3
 
 * `scale_x_cluster()` / `scale_y_cluster()` 现在支持 `coord_radial()`：

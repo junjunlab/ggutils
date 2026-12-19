@@ -4,29 +4,43 @@
 \name{ggutils-package}
 \alias{ggutils}
 \alias{ggutils-package}
-\title{ggutils: Smart Axis Labels for ggplot2}
+\title{ggutils: Utilities for ggplot2}
 \description{
-When a discrete axis of a \code{ggplot2} plot carries more category labels than it
-can display, \code{guide_axis_smart()} shows only the labels you ask for, connects
-every displayed label to its tick with a leader line and spreads the labels
-over several rows (or columns) so that the available page space is used
-efficiently.
-}
-\details{
-The one-dimensional arrangement is a port of the \code{smartAlign} algorithm used
-by the \href{https://github.com/jokergoo/circlize}{circlize} package, and of the
-box arrangement used by the
-\href{https://github.com/jokergoo/ComplexHeatmap}{ComplexHeatmap} package.
+Small, reusable helpers that plug into the usual \code{ggplot2} grammar -- no
+new geometry, no special data format -- so a plot keeps being a plot.
+Each helper solves one concrete problem and comes with runnable examples.
 }
 \section{Main functions}{
 
 \itemize{
-\item \code{\link[=guide_axis_smart]{guide_axis_smart()}} -- the smart axis guide.
-\item \code{\link[=smart_align]{smart_align()}} -- one-dimensional, overlap-free arrangement of labelled
-boxes (pure \code{smartAlign} port).
-\item \code{\link[=box_arrange]{box_arrange()}} -- cluster based arrangement of labelled boxes.
-\item \code{\link[=smart_stack]{smart_stack()}} -- multi-row arrangement of labels along one axis.
+\item \code{\link[=guide_axis_smart]{guide_axis_smart()}} -- readable labels on crowded discrete axes: pick the
+labels, spread them over rows / columns without overlap and tie every
+label back to its tick with a leader line.
+\item \code{\link[=guide_axis_cluster]{guide_axis_cluster()}}, \code{\link[=scale_x_cluster]{scale_x_cluster()}}, \code{\link[=scale_y_cluster]{scale_y_cluster()}},
+\code{\link[=strip_cluster]{strip_cluster()}}, \code{\link[=cluster_order]{cluster_order()}} -- hierarchical clustering on a
+discrete axis: the axis is ordered by the dendrogram and the tree is drawn
+next to it (also on \code{coord_radial()} plots and per free facet).
+\item \code{\link[=facet_gridn]{facet_gridn()}} -- \code{facet_grid()} with scales that are free per panel.
+\item \code{\link[=coord_spiral]{coord_spiral()}}, \code{\link[=scale_x_spiral_axis]{scale_x_spiral_axis()}}, \code{\link[=scale_y_spiral_axis]{scale_y_spiral_axis()}} -- an
+Archimedean spiral coordinate with matching angle and radial axes.
+\item \code{\link[=anno_track]{anno_track()}} and its elements \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}},
+\code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}} -- annotation tracks
+beside the panel (top / bottom / left / right): each track gets its own
+gtable row or column, elements take \code{aes()} mappings like layers, reuse
+the plot's trained scales, aggregate groups and follow facets, free
+scales, flipped and cluster-reordered axes.
+\item \code{\link[=geom_anno_point]{geom_anno_point()}}, \code{\link[=geom_anno_rect]{geom_anno_rect()}}, \code{\link[=geom_anno_segment]{geom_anno_segment()}},
+\code{\link[=geom_anno_text]{geom_anno_text()}}, \code{\link[=geom_anno_triangle]{geom_anno_triangle()}} -- in-panel annotations at
+data positions: points, rectangles, segments / brackets, text and
+gradient triangles.
+\item \code{\link[=smart_align]{smart_align()}}, \code{\link[=box_arrange]{box_arrange()}}, \code{\link[=smart_stack]{smart_stack()}} -- the pure layout
+algorithms used inside the guides.
 }
+
+The overlap-free label compaction is a port of the \code{smartAlign} algorithm of
+the \href{https://github.com/jokergoo/circlize}{circlize} package and of the box
+arrangement of the
+\href{https://github.com/jokergoo/ComplexHeatmap}{ComplexHeatmap} package.
 }
 
 \seealso{

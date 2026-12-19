@@ -1,6 +1,6 @@
 Package: ggutils
 Title: Utilities for 'ggplot2'
-Version: 0.0.3
+Version: 0.0.4
 Authors@R:
     person("Zhang Jun", role = c("aut", "cre"),
            email = "1138976957@qq.com")
@@ -20,11 +20,13 @@ Depends:
 Imports:
     cli,
     ggplot2 (>= 4.0.0),
+    grDevices,
     grid,
     gtable,
     rlang,
     scales,
-    stats
+    stats,
+    utils
 Suggests:
     ComplexHeatmap,
     circlize,

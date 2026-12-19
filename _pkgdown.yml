@@ -45,6 +45,36 @@ reference:
     contents:
       - facet_gridn
 
+  - title: Annotation tracks
+    desc: >
+      Annotate beside the panel (top / bottom / left / right).  A track is a
+      real gtable row or column of its own, so it is never clipped and never
+      overlaps the axis labels; anno_track() collects elements, and the
+      elements (rect, point, text, segment, triangle) take aes() mappings like
+      layers, reuse the plot's trained scales, aggregate groups and follow
+      facets, free scales, flipped and cluster-reordered axes.
+    contents:
+      - anno_track
+      - anno_rect
+      - anno_point
+      - anno_text
+      - anno_segment
+      - anno_triangle
+
+  - title: In-panel annotations
+    desc: >
+      Annotations that belong to the data area rather than to a side track:
+      points, rectangles (optionally rounded), segments and brackets, text
+      labels and gradient triangles placed at data coordinates.  Being
+      ordinary ggplot layers they follow every scale, facet and coordinate of
+      the plot, and mapped aesthetics use the plot's own scales and legends.
+    contents:
+      - geom_anno_point
+      - geom_anno_rect
+      - geom_anno_segment
+      - geom_anno_text
+      - geom_anno_triangle
+
   - title: Layout algorithms
     desc: >
       The three low level placement algorithms used inside the guides: one
@@ -74,10 +104,12 @@ navbar:
       text: Articles
       menu:
         - text: Smart axis guides
-          href: articles/ggutils-en.html#quick-start
+          href: articles/smart-axis-guides.html
         - text: Coordinates
-          href: articles/ggutils-en.html#radial-coordinates-coord_radial
+          href: articles/coord-spiral.html
         - text: Cluster trees
-          href: articles/ggutils-en.html#cluster-dendrogram-on-a-discrete-axis
+          href: articles/guide-axis-cluster.html
         - text: Facets (facet_gridn)
-          href: articles/ggutils-en.html#facet_gridn-a-per-panel-facet_grid
+          href: articles/facet-gridn.html
+        - text: Annotation tracks
+          href: articles/annotation-tracks.html

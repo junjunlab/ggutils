@@ -56,7 +56,7 @@
     grid <- seq(fr$theta0, fr$theta1, length.out = 256L)
     u <- grid - fr$theta0
     s <- .ggspiral_arclen(u, fr$gap)
-    return(stats::approx(s, grid, xout = fr$theta0 + f * tail(s, 1),
+    return(stats::approx(s, grid, xout = fr$theta0 + f * utils::tail(s, 1),
                          rule = 2)$y)
   }
   fr$theta0 + f * (fr$theta1 - fr$theta0)
@@ -235,7 +235,7 @@ coord_spiral <- function(start = 90, end = 360 * 3 + 90, turns = NULL,
     cli::cli_abort("{.arg height} must be a number between 0 and 1.")
   }
 
-  ggproto(NULL, CoordSpiral,
+  ggplot2::ggproto(NULL, CoordSpiral,
     start = start, end = end, turns = turns, period = period, gap = gap,
     clockwise = clockwise, inner = inner, outer = outer, height = height,
     scale_by = scale_by, reverse = reverse, flip = flip,

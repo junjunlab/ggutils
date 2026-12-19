@@ -11,6 +11,21 @@
     makeContent.ggutils_cluster_tree,
     envir = asNamespace("grid")
   )
+  registerS3method(
+    "makeContent", "ggutils_anno_rotrect",
+    makeContent.ggutils_anno_rotrect,
+    envir = asNamespace("grid")
+  )
+  registerS3method(
+    "makeContent", "ggutils_anno_roundrect",
+    makeContent.ggutils_anno_roundrect,
+    envir = asNamespace("grid")
+  )
+  registerS3method(
+    "makeContent", "ggutils_anno_bracket",
+    makeContent.ggutils_anno_bracket,
+    envir = asNamespace("grid")
+  )
 }
 
 .onUnload <- function(libpath) {

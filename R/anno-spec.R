@@ -1,0 +1,443 @@
+## ---------------------------------------------------------------------------
+## Annotation tracks: specification objects
+## ---------------------------------------------------------------------------
+## `anno_track()` collects annotation elements (`anno_rect()`, `anno_point()`,
+## `anno_text()`, `anno_segment()`, `anno_triangle()`) into one side track; the
+## track is attached to a ggplot with `+` and stored on the plot.  Elements keep
+## their mapping as quosures -- nothing is evaluated until `ggplot_build()`,
+## when the trained scales and the panel ranges are both available (see
+## anno-resolve.R).  The track itself is drawn into the finished gtable by
+## `ggplot_gtable()` (see anno-grob.R), in a row / column of its own next to
+## the panel.
+
+.anno_new_elem <- function(type, mapping, data, params, group, inherit) {
+  if (!is.null(mapping)) {
+    if (!inherits(mapping, "uneval")) {
+      cli::cli_abort("{.arg mapping} must be created with {.fn ggplot2::aes}.")
+    }
+    nm <- names(mapping)
+    nm <- sub("^color$", "colour", nm)
+    names(mapping) <- nm
+  }
+  if (!is.null(data) && !is.data.frame(data)) {
+    cli::cli_abort("{.arg data} must be a data frame.")
+  }
+  if (is.character(inherit)) {
+    inherit <- match.arg(inherit, "auto")
+  }
+  if (!is.logical(inherit) && !identical(inherit, "auto")) {
+    cli::cli_abort("{.arg inherit} must be {.val auto}, {.code TRUE} or {.code FALSE}.")
+  }
+  structure(
+    list(type = type, mapping = mapping, data = data, params = params,
+         group = group, inherit = inherit),
+    class = "ggutils_anno_elem"
+  )
+}
+
+#' Annotation tracks for ggplot2
+#'
+#' `anno_track()` adds a row or column of annotations next to the panel:
+#' `"top"` and `"bottom"` tracks align to the horizontal axis, `"left"` and
+#' `"right"` tracks align to the vertical axis.  The track gets its own gtable
+#' row / column, so it is never clipped and never overlaps the axis labels.
+#'
+#' @param side Side of the panel to attach the track to.
+#' @param ... Annotation elements created by [anno_rect()], [anno_point()],
+#'   [ggutils::anno_text()], [anno_segment()] or [anno_triangle()].  They are drawn in
+#'   the order given.
+#' @param height Thickness of the track in cm (perpendicular to the axis).
+#' @param gap Distance between the panel and the track in cm.
+#' @param panel Facet value(s) to annotate, e.g. `panel = "cell type1"`.
+#'   `NULL` (default) annotates every panel.  Ignored on an unfacetted plot.
+#' @param place Where to place the track relative to the axis labels of that
+#'   side: `"inside"` (default) inserts a new row / column between the panel
+#'   and the labels / facet strip; `"outside"` inserts it beyond the labels
+#'   (between the labels and the axis title); `"orig"` draws the track
+#'   directly on top of the original axis label layer (no new row / column,
+#'   so `height` is ignored and the track uses the label layer's extent).
+#'
+#' @return An object of class `ggutils_anno_track` to be added to a ggplot with
+#'   `+`.
+#' @seealso [anno_rect()], [anno_point()], [ggutils::anno_text()], [anno_segment()],
+#'   [anno_triangle()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(
+#'   cat = factor(paste0("C", 1:6)),
+#'   value = c(3, 6, 2, 8, 5, 1),
+#'   group = rep(c("g1", "g2"), each = 3)
+#' )
+#' p <- ggplot(df, aes(cat, value)) +
+#'   geom_col(aes(fill = group))
+#'
+#' p +
+#'   anno_track("top", height = 0.6,
+#'     anno_rect(aes(fill = group), width = 0.85)
+#'   ) +
+#'   anno_track("bottom", height = 0.5,
+#'     anno_point(aes(colour = group), size = 2)
+#'   )
+#'
+#' ## all four sides: top / bottom follow the x axis, left / right the y axis
+#' df2 <- data.frame(
+#'   gene = factor(rep(paste0("G", 1:4), each = 3)),
+#'   cell = factor(rep(paste0("S", 1:3), times = 4)),
+#'   value = c(3, 6, 2, 8, 5, 1, 4, 7, 2, 5, 3, 6)
+#' )
+#' p2 <- ggplot(df2, aes(gene, cell)) +
+#'   geom_point(aes(size = value, colour = value)) +
+#'   scale_colour_viridis_c()
+#' p2 +
+#'   anno_track("top", height = 0.5,
+#'     anno_rect(aes(fill = gene), width = 0.8)) +
+#'   anno_track("bottom", height = 0.5,
+#'     anno_point(aes(colour = gene), size = 2.5)) +
+#'   anno_track("left", height = 0.5,
+#'     anno_rect(aes(fill = cell), width = 0.8)) +
+#'   anno_track("right", height = 0.5,
+#'     anno_point(aes(colour = cell), size = 2.5))
+#'
+#' ## place: where the track sits relative to the axis labels
+#' p + anno_track("bottom", height = 0.5, place = "inside",
+#'   anno_point(aes(colour = group), size = 2.5))
+#' p + anno_track("bottom", height = 0.5, place = "outside",
+#'   anno_rect(aes(fill = group), width = 0.85))
+#' p + anno_track("bottom", height = 0.5, place = "orig",
+#'   anno_rect(aes(fill = group), width = 0.85, height = 0.4, alpha = 0.5))
+anno_track <- function(side = c("top", "bottom", "left", "right"),
+                       ..., height = 0.8, gap = 0.1, panel = NULL,
+                       place = c("inside", "outside", "orig")) {
+  side <- match.arg(side)
+  place <- match.arg(place)
+  if (!is.numeric(height) || length(height) != 1L || is.na(height) || height <= 0) {
+    cli::cli_abort("{.arg height} must be a single positive number (cm).")
+  }
+  if (!is.numeric(gap) || length(gap) != 1L || is.na(gap) || gap < 0) {
+    cli::cli_abort("{.arg gap} must be a single non-negative number (cm).")
+  }
+  if (!is.null(panel) && !is.character(panel)) {
+    cli::cli_abort("{.arg panel} must be a character vector of facet values.")
+  }
+  elems <- list(...)
+  if (!length(elems)) {
+    cli::cli_abort("Supply at least one annotation element, e.g. {.fn anno_rect}.")
+  }
+  ok <- vapply(elems, inherits, logical(1), what = "ggutils_anno_elem")
+  if (!all(ok)) {
+    cli::cli_abort(c(
+      "All arguments in {.code ...} must be annotation elements.",
+      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_text}, {.fn anno_segment} or {.fn anno_triangle}."
+    ))
+  }
+  structure(
+    list(side = side, height = as.numeric(height), gap = as.numeric(gap),
+         panel = panel, place = place, elements = elems),
+    class = "ggutils_anno_track"
+  )
+}
+
+#' @rdname anno_track
+#' @param x An [anno_track()] object.
+#' @export
+print.ggutils_anno_track <- function(x, ...) {
+  types <- vapply(x$elements, function(e) e$type, character(1))
+  cat("<ggutils_anno_track> side = \"", x$side, "\", height = ", x$height,
+      " cm, gap = ", x$gap, " cm\n", sep = "")
+  if (!is.null(x$panel)) {
+    cat("  panel: ", paste(x$panel, collapse = ", "), "\n", sep = "")
+  }
+  if (!identical(x$place %||% "inside", "inside")) {
+    cat("  place: ", x$place, "\n", sep = "")
+  }
+  cat("  elements: ", paste(types, collapse = ", "), "\n", sep = "")
+  invisible(x)
+}
+
+#' Rectangle annotation element
+#'
+#' A coloured block for each category (or each group of categories when
+#' `group` is used) inside an [anno_track()].
+#'
+#' @inheritParams anno_track
+#' @param mapping Optional aesthetic mapping created with [ggplot2::aes()].
+#'   `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.  The
+#'   positional key defaults to the plot's own axis mapping, so
+#'   `anno_rect(aes(fill = group))` colours every category by `group`.
+#' @param data Optional data frame to take the mapped columns from.  Defaults
+#'   to the plot data.
+#' @param x,y Explicit positions along the focal axis (data values or category
+#'   names).  `x` is used by `"top"` / `"bottom"` tracks, `y` by `"left"` /
+#'   `"right"` tracks.  When omitted the plot's axis mapping is used.
+#' @param width Width of each block in data units (one category = 1 on a
+#'   discrete axis).
+#' @param height Fraction (0-1) of the track thickness the block occupies.
+#' @param fill,colour,linewidth,linetype,alpha Constant aesthetics.  Constants
+#'   override mapped values.
+#' @param round Draw rounded rectangles.
+#' @param radius Corner radius for rounded rectangles (fraction of the
+#'   shorter side).
+#' @param group Aggregate categories into one block per group.  `TRUE` uses
+#'   the plot's mapped `colour` / `fill` / `group` column; a column name
+#'   aggregates by that column.  Aggregation is only applied to rectangles
+#'   and segments (points and text stay one per category).
+#' @param inherit Whether to reuse the plot's trained scale for the same
+#'   mapped column.  `"auto"` (default) reuses it only when the plot maps the
+#'   same column to the same aesthetic, so annotation colours match the plot;
+#'   `TRUE` always tries the plot scale; `FALSE` always uses the default
+#'   palette.
+#' @param gradient Fill each block with a colour gradient along the focal
+#'   axis instead of a flat colour.  With `gradient_cols = NULL` the gradient
+#'   runs from white to the block's `fill` colour; a colour vector gives one
+#'   ramp for all blocks; a list of colour vectors gives one ramp per block
+#'   (recycled).
+#' @param gradient_cols Colours for the gradient (see `gradient`).
+#' @param gradient_n Number of gradient steps.
+#' @param rev Reverse the gradient direction.
+#' @param border Draw an outline around a gradient block.
+#' @param border_colour Outline colour for `border = TRUE` (defaults to
+#'   `colour`, or black when that is `NULL`).
+#' @param rotate Shear the block into a parallelogram, following rotated axis
+#'   labels.  Angle in degrees (e.g. `45` for labels rotated by 45 degrees).
+#' @param shift Extra shift of the sheared block along the focal axis, as a
+#'   fraction of the track thickness (positive = right / up).
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_point()], [ggutils::anno_text()], [anno_segment()],
+#'   [anno_triangle()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(
+#'   cat = factor(paste0("C", 1:6)),
+#'   value = c(3, 6, 2, 8, 5, 1),
+#'   group = rep(c("g1", "g2"), each = 3)
+#' )
+#' p <- ggplot(df, aes(cat, value)) + geom_col(aes(fill = group))
+#'
+#' p + anno_track("top", height = 0.6,
+#'   anno_rect(aes(fill = group), width = 0.85)
+#' )
+#' p + anno_track("top", height = 0.6,
+#'   anno_rect(aes(fill = group), group = TRUE)
+#' )
+#' p + anno_track("bottom", height = 0.6,
+#'   anno_rect(aes(fill = group), gradient = TRUE, border = TRUE)
+#' )
+anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                      width = 0.8, height = 1,
+                      fill = NULL, colour = NULL, linewidth = NULL,
+                      linetype = NULL, alpha = NULL,
+                      round = FALSE, radius = 0.1,
+                      group = FALSE, inherit = "auto",
+                      gradient = FALSE, gradient_cols = NULL,
+                      gradient_n = 50, rev = FALSE,
+                      border = FALSE, border_colour = NULL,
+                      rotate = 0, shift = 0) {
+  params <- list(x = x, y = y, width = width, height = height,
+                 fill = fill, colour = colour, linewidth = linewidth,
+                 linetype = linetype, alpha = alpha,
+                 round = round, radius = radius,
+                 gradient = gradient, gradient_cols = gradient_cols,
+                 gradient_n = gradient_n, rev = rev,
+                 border = border, border_colour = border_colour,
+                 rotate = rotate, shift = shift)
+  .anno_new_elem("rect", mapping, data, params, group, inherit)
+}
+
+#' Point annotation element
+#'
+#' A point for each category inside an [anno_track()].
+#'
+#' @inheritParams anno_rect
+#' @param size Point size in mm.
+#' @param shape Point shape (ggplot2 shape code), or a mapped column.
+#' @param colour,fill,alpha Point colour, fill (shapes 21-25) and transparency.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [ggutils::anno_text()], [anno_segment()],
+#'   [anno_triangle()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
+#'                  group = rep(c("g1", "g2"), each = 3))
+#' p <- ggplot(df, aes(cat, value)) + geom_col(aes(fill = group))
+#' p + anno_track("bottom", height = 0.5,
+#'   anno_point(aes(colour = group), size = 2.5)
+#' )
+anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                       size = 2.5, shape = NULL, colour = NULL, fill = NULL,
+                       alpha = NULL, group = FALSE, inherit = "auto") {
+  params <- list(x = x, y = y, size = size, shape = shape, colour = colour,
+                 fill = fill, alpha = alpha)
+  .anno_new_elem("point", mapping, data, params, group, inherit)
+}
+
+#' Text annotation element
+#'
+#' A text label for each category inside an [anno_track()].  When no `label`
+#' is mapped or supplied, the category names themselves are drawn.
+#'
+#' @inheritParams anno_rect
+#' @param label Text label, or a mapped column (`aes(label = ...)`).
+#' @param size Font size in mm (as in [ggplot2::geom_text()]).
+#' @param colour,alpha Text colour and transparency.
+#' @param rot Rotation angle in degrees.
+#' @param hjust,vjust Horizontal and vertical justification.
+#' @param family Font family.
+#' @param fontface Font face.
+#' @param width Width of the group block the label belongs to (same meaning as
+#'   in [anno_rect()]).  Only used for aggregated labels with
+#'   `anchor = "start"` / `"end"`, so a label can start at the left edge of a
+#'   block drawn by an [anno_rect()] / [anno_segment()] of the same width.
+#' @param anchor Anchor of an aggregated label inside its group block:
+#'   `"auto"` (default) starts at the left edge on `"top"` / `"bottom"` tracks
+#'   (like rotated class labels) and centres on `"left"` / `"right"` tracks;
+#'   `"start"`, `"center"` and `"end"` set it explicitly.
+#' @param offset Position across the track thickness: `0` = next to the panel,
+#'   `0.5` (default) = centre of the track, `1` = far edge.  Useful for rotated
+#'   labels that should start just above the blocks and grow outwards, e.g.
+#'   `offset = 0.06` on a tall `"top"` track.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [anno_point()], [anno_segment()],
+#'   [anno_triangle()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1))
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' p + anno_track("top", height = 0.5,
+#'   anno_text(size = 3, rot = 45)
+#' )
+anno_text <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                      label = NULL, size = 3.5, colour = NULL, rot = 0,
+                      hjust = 0.5, vjust = 0.5, family = NULL,
+                      fontface = NULL, alpha = NULL, width = 0.8,
+                      anchor = c("auto", "start", "center", "end"),
+                      offset = 0.5,
+                      group = FALSE, inherit = "auto") {
+  anchor <- match.arg(anchor)
+  params <- list(x = x, y = y, label = label, size = size, colour = colour,
+                 rot = rot, hjust = hjust, vjust = vjust, family = family,
+                 fontface = fontface, alpha = alpha, width = width,
+                 anchor = anchor, offset = offset)
+  .anno_new_elem("text", mapping, data, params, group, inherit)
+}
+
+#' Segment annotation element
+#'
+#' A thick segment for each category inside an [anno_track()], optionally with
+#' branch ticks at both ends (as in a bracket / dendrogram annotation).
+#'
+#' @inheritParams anno_rect
+#' @param colour,linewidth,linetype,alpha Line colour, width, type and transparency.
+#' @param branch Draw branch ticks at both ends of each segment.
+#' @param branch_dir Direction of the branch ticks: `1` (up / right) or `-1`
+#'   (down / left).
+#' @param branch_len Length of the branch ticks as a fraction of the track
+#'   thickness.
+#' @param arrow Optional [grid::arrow()] drawn at the ends of the segments.
+#' @param branch_arrow Optional [grid::arrow()] drawn at the ends of the
+#'   branch ticks.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [anno_point()], [ggutils::anno_text()],
+#'   [anno_triangle()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
+#'                  group = rep(c("g1", "g2"), each = 3))
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' p + anno_track("top", height = 0.8,
+#'   anno_segment(aes(colour = group), width = 0.9, branch = TRUE, branch_dir = 1)
+#' )
+anno_segment <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                         width = 0.8, colour = NULL, linewidth = NULL,
+                         linetype = NULL, alpha = NULL,
+                         branch = FALSE, branch_dir = 1, branch_len = 0.3,
+                         arrow = NULL, branch_arrow = NULL,
+                         group = FALSE, inherit = "auto") {
+  params <- list(x = x, y = y, width = width, colour = colour,
+                 linewidth = linewidth, linetype = linetype, alpha = alpha,
+                 branch = branch, branch_dir = branch_dir,
+                 branch_len = branch_len, arrow = arrow,
+                 branch_arrow = branch_arrow)
+  .anno_new_elem("segment", mapping, data, params, group, inherit)
+}
+
+#' Gradient triangle annotation element
+#'
+#' A gradient-filled triangle spanning a range of the focal axis, inside an
+#' [anno_track()].  It fills the whole track thickness; choose the track
+#' `height` to set its depth.
+#'
+#' @inheritParams anno_track
+#' @param mapping Optional aesthetic mapping; only the focal axis (`aes(x = )`
+#'   for `"top"` / `"bottom"`, `aes(y = )` for `"left"` / `"right"`) is used
+#'   and evaluated to a numeric or categorical range.
+#' @param data Optional data frame for `mapping`.
+#' @param x,y Range of the triangle along the focal axis, e.g.
+#'   `x = c(1, 21)` or `x = c("C1", "C6")`.  `x` for `"top"` / `"bottom"`
+#'   tracks, `y` for `"left"` / `"right"` tracks.
+#' @param type Orientation of the triangle: `"RD"` (right angle at top-left),
+#'   `"LU"` (bottom-right), `"RU"` (bottom-left) or `"LD"` (top-right).
+#' @param fill_cols Colours of the gradient (default: a green-blue palette).
+#' @param border Draw an outline around the triangle.
+#' @param border_colour Outline colour.
+#' @param linewidth Outline width.
+#' @param linetype Outline line type.
+#' @param alpha Fill transparency.
+#' @param n_bins Number of gradient steps.
+#' @param extend If `TRUE`, ignore the `x` / `y` range and span the whole
+#'   panel along the focal axis, so both ends of the triangle align with the
+#'   start and end of the axis: left / right on `"top"` / `"bottom"` tracks,
+#'   top / bottom on `"left"` / `"right"` tracks.  Default `FALSE` uses the
+#'   explicit or mapped range.
+#' @param inherit Unused; kept for symmetry with the other elements.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [anno_segment()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1))
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' p + anno_track("top", height = 0.5,
+#'   anno_triangle(x = c(1, 6), type = "RD", border = TRUE)
+#' )
+anno_triangle <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                          type = c("RD", "LU", "RU", "LD"),
+                          fill_cols = NULL, border = FALSE,
+                          border_colour = "black", linewidth = NULL,
+                          linetype = NULL, alpha = NULL,
+                          n_bins = 100, extend = FALSE, inherit = "auto") {
+  type <- match.arg(type)
+  params <- list(x = x, y = y, type = type, fill_cols = fill_cols,
+                 border = border, border_colour = border_colour,
+                 linewidth = linewidth, linetype = linetype, alpha = alpha,
+                 n_bins = n_bins, extend = extend)
+  .anno_new_elem("triangle", mapping, data, params, FALSE, inherit)
+}
+
+#' @exportS3Method ggplot2::ggplot_add
+ggplot_add.ggutils_anno_track <- function(object, plot, ...) {
+  if (!inherits(plot, "ggplot")) {
+    cli::cli_abort("{.arg plot} must be a {.cls ggplot} object.")
+  }
+  plot$ggutils_anno_specs <- c(plot$ggutils_anno_specs %||% list(), list(object))
+  cls <- class(plot)
+  if (!"ggutils_anno_plot" %in% cls) {
+    class(plot) <- c("ggutils_anno_plot", cls)
+  }
+  plot
+}

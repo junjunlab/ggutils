@@ -38,6 +38,19 @@ What is inside:
 - **`coord_spiral()`** – an Archimedean spiral coordinate with matching
   angle and radial axes, for long sequences that would otherwise need
   many rows.
+- **Annotation tracks** – `anno_track()` + `anno_rect()` /
+  `anno_point()` / `anno_text()` / `anno_segment()` / `anno_triangle()`:
+  annotate beside the panel (top / bottom / left / right) in a gtable
+  row or column of its own. Elements take `aes()` mappings like layers,
+  reuse the plot’s trained scales, aggregate groups, and follow facets,
+  free scales, flipped and cluster-reordered axes.
+  `place = "inside" / "outside" / "orig"` controls whether a track sits
+  before, after or on top of the axis labels.
+- **In-panel annotations** – `geom_anno_point()`, `geom_anno_rect()`,
+  `geom_anno_segment()`, `geom_anno_text()` and `geom_anno_triangle()`:
+  draw points, rectangles (optionally rounded), segments / brackets,
+  text and gradient triangles inside the panel at data coordinates,
+  following every scale, facet and coordinate of the plot.
 - **Data and layout helpers** – the bundled `airway_heatmap`,
   `pbmc3k_markers` and `pbmc3k_dotplot` data, plus the exported layout
   algorithms `smart_align()`, `box_arrange()` and `smart_stack()`.
@@ -54,8 +67,16 @@ remotes::install_github("junjunlab/ggutils")
 ## Documentation
 
 - **Reference manual**: <https://junjunlab.github.io/ggutils/reference/>
-- **English vignette**:
-  <https://junjunlab.github.io/ggutils/articles/ggutils-en.html>
+- **Articles**:
+  - [Smart axis
+    guides](https://junjunlab.github.io/ggutils/articles/smart-axis-guides.html)
+  - [Coordinates](https://junjunlab.github.io/ggutils/articles/coord-spiral.html)
+  - [Cluster
+    trees](https://junjunlab.github.io/ggutils/articles/guide-axis-cluster.html)
+  - [Facets
+    (facet_gridn)](https://junjunlab.github.io/ggutils/articles/facet-gridn.html)
+  - [Annotation
+    tracks](https://junjunlab.github.io/ggutils/articles/annotation-tracks.html)
 
 ## Credits
 
