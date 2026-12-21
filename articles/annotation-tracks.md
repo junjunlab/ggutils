@@ -58,8 +58,9 @@ Read this plot from the inside out:
 | `...` | One or more annotation elements (see below), drawn in the order given. |
 | `height` | Track thickness in cm, perpendicular to the axis. |
 | `gap` | Distance between the panel and the track in cm (default `0.1`). |
-| `panel` | Facet value(s) to annotate, e.g. `panel = "P2"`. `NULL` (default) annotates every panel. |
+| `panel` | Facet value(s) to annotate, e.g. `panel = "P2"`. `NULL` (default) annotates every panel. In a two-dimensional [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) use one facet value to anchor a track to a row or column (e.g. `panel = "T-cell markers"`); with `place = "inside"` on a panel without labels on that side, the track is inserted between two panels. |
 | `place` | Where to insert the track relative to the axis labels: `"inside"` (default) between the panel and the labels, `"outside"` beyond the labels (between the labels and the axis title), `"orig"` on top of the original label layer without adding a row / column. |
+| `across` | If `TRUE`, rows sharing the same `group` are connected into one cross-facet annotation spanning several panels; works with [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md), [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md) and [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md). `FALSE` (default) resolves every panel independently. |
 
 ### Sides
 
@@ -488,6 +489,137 @@ ggplot(dfh, aes(gene, sample, fill = z)) +
 ```
 
 ![](annotation-tracks_files/figure-html/cluster-1.png)
+
+#### RNA-seq heatmap: sample and gene annotations
+
+The bundled `airway_heatmap` is a 300-gene x 8-sample matrix. Below we
+take the 18 strongest genes of each gene set, standardise each sample
+across all genes (`z_sample`), and facet by `gene_set`. The sample axis
+gets one x tree and each facet gets its own y tree. Annotation tracks
+follow the cluster-reordered sample / gene positions, and gene
+annotations use `panel =` so each facet is annotated separately.
+
+``` r
+
+data(airway_heatmap, package = "ggutils")
+
+airway_sample_z <- local({
+  m <- tapply(airway_heatmap$df$z,
+              list(airway_heatmap$df$gene, airway_heatmap$df$sample), mean)
+  m <- scale(m)                                 # per sample (column-wise)
+  out <- as.data.frame(as.table(m))
+  names(out) <- c("gene", "sample", "z_sample")
+  out <- merge(out, airway_heatmap$genes[c("gene", "gene_set")], by = "gene")
+  out$gene <- factor(out$gene, levels = rev(airway_heatmap$genes$gene))
+  out$sample <- factor(out$sample, levels = airway_heatmap$samples$sample)
+  out$gene_set <- factor(out$gene_set, levels = levels(airway_heatmap$df$gene_set))
+  out
+})
+
+gs <- airway_heatmap$genes
+top_set <- do.call(rbind, lapply(split(gs, gs$gene_set), function(d) {
+  head(d[order(-abs(d$delta)), ], 18)
+}))
+d_hm <- droplevels(airway_sample_z[airway_sample_z$gene %in% top_set$gene, ])
+
+sample_levels <- levels(d_hm$sample)
+sample_meta <- airway_heatmap$samples[match(sample_levels, airway_heatmap$samples$sample), ]
+sample_dex <- as.character(sample_meta$dex)
+sample_cell <- as.character(sample_meta$cell)
+dex_cols <- ifelse(sample_dex == "trt", "#E31A1C", "#1E78B4")
+cell_pal <- c("#E31A1C", "#208A42", "#1E78B4", "#6E4B9E")
+cell_cols <- cell_pal[match(sample_cell, levels(sample_meta$cell))]
+
+gene_levels <- levels(d_hm$gene)
+gene_set_levels <- as.character(d_hm$gene_set[match(gene_levels, d_hm$gene)])
+set_cols <- ifelse(gene_set_levels == levels(d_hm$gene_set)[1],
+                   "#D24B27", "#3BBCA8")
+mark_genes <- intersect(unlist(airway_heatmap$mark_by_set, use.names = FALSE),
+                        gene_levels)
+mark_cols <- set_cols[match(mark_genes, gene_levels)]
+```
+
+The top sample annotations use `place = "outside"` for the blocks above
+the strip and `place = "inside"` for the points below the strip’s tree.
+Gene annotations are added per facet; the right text track is made wide
+enough (`height = 1.8`) to hold the gene labels inside its own gtable
+column.
+
+``` r
+
+p_hm <- ggplot(d_hm, aes(sample, gene, fill = z_sample)) +
+  geom_tile() +
+  facet_wrap(~ gene_set, scales = "free_y", nrow = 1) +
+  scale_x_cluster(position = "top", height = 0.8, col = "grey25") +
+  scale_y_cluster(position = "left", height = 1.2, col = "grey25") +
+  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b",
+                       midpoint = 0, name = "z-score (sample)") +
+  theme_bw(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        panel.grid = element_blank())
+
+sample_notes <- function(p) {
+  p +
+    anno_track(
+      "top", height = 0.34, gap = 0.06, place = "outside",
+      anno_rect(
+        x = sample_levels, group = sample_dex,
+        fill = dex_cols, colour = dex_cols,
+        linewidth = 0.4, width = 0.9
+      )
+    ) +
+    anno_track(
+      "top", height = 0.28, gap = 0.04, place = "inside",
+      anno_point(
+        x = sample_levels, colour = cell_cols,
+        size = 1.8, shape = 16
+      )
+    ) +
+    anno_track(
+      "bottom", height = 0.26, gap = 0.05, place = "inside",
+      anno_text(
+        x = sample_levels, group = sample_dex,
+        size = 2.4, colour = "#222222", anchor = "center"
+      )
+    )
+}
+
+gene_notes <- function(p, set) {
+  p +
+    anno_track(
+      "left", height = 0.34, gap = 0.05, place = "outside",
+      panel = set,
+      anno_rect(
+        y = gene_levels, group = gene_set_levels,
+        fill = set_cols, colour = set_cols,
+        linewidth = 0.5, alpha = 0.8, width = 0.7
+      )
+    ) +
+    anno_track(
+      "left", height = 0.28, gap = 0.04, place = "outside",
+      panel = set,
+      anno_point(
+        y = mark_genes, colour = mark_cols,
+        size = 1.8, shape = 18
+      )
+    ) +
+    anno_track(
+      "right", height = 1.8, gap = 0.10, place = "outside",
+      panel = set,
+      anno_text(
+        y = mark_genes, label = mark_genes,
+        colour = mark_cols, size = 1.9, hjust = 0, offset = 0.05
+      )
+    )
+}
+
+gene_notes(
+  gene_notes(sample_notes(p_hm), "up in dexamethasone"),
+  "down in dexamethasone"
+)
+```
+
+![](annotation-tracks_files/figure-html/cluster-heatmap-notes-1.png)
 
 ## In-panel annotations
 
@@ -1366,6 +1498,818 @@ p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free") +
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-xy-both-1.png)
+
+### Cross-facet annotations
+
+The tracks above are resolved independently in every panel: a key is
+drawn only where that panel contains the category. `across = TRUE`
+changes this: rows that share the same `group` are connected into
+**one** annotation spanning several panels. This is how a category in
+one facet can be linked to a category in another facet,
+e.g. `Naive CD4 T` in the T-cell panel and `DC` in the Myeloid panel.
+
+#### Linking categories across facets
+
+The dot plot below splits cell types into three lineages
+(`facet_wrap(~ cellGroup, ncol = 1, scales = "free_y")`). With
+`across = TRUE`, `Naive CD4 T` is connected to `DC` and `CD14+ Mono` to
+`Platelet`:
+
+``` r
+
+p_cross <- p_dot +
+  theme(aspect.ratio = 0.32) +
+  facet_wrap(~ cellGroup, ncol = 1, scales = "free_y",
+             strip.position = "right")
+
+p_cross +
+  anno_track(
+    "left", height = 0.42, gap = 0.10, place = "outside",
+    across = TRUE,
+    anno_rect(
+      y = c("Naive CD4 T", "DC", "CD14+ Mono", "Platelet"),
+      group = c("g1", "g1", "g2", "g2"),
+      fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      linewidth = 0.7, width = 0.8
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/cross-facet-basic-1.png)
+
+Only one
+[`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+call is needed: the `y` keys that do not exist in a panel are ignored
+there, and the two keys of each `group` are joined across the panel gap.
+`group` can be a vector (as above), a column name, or
+`aes(group = ...)`.
+
+#### Mixing elements and layers
+
+`across = TRUE` works for
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+and
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md).
+Use blocks for a filled span, a bracket (`branch = TRUE`) for a line
+span, and points to mark the two endpoints. Several tracks on the same
+side stack in the order they are added:
+
+``` r
+
+p_cross +
+  anno_track(
+    "left", height = 0.42, gap = 0.10, place = "outside",
+    across = TRUE,
+    anno_rect(
+      y = c("Naive CD4 T", "DC", "CD14+ Mono", "Platelet"),
+      group = c("g1", "g1", "g2", "g2"),
+      fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      linewidth = 0.7, width = 0.8
+    )
+  ) +
+  anno_track(
+    "left", height = 0.30, gap = 0.08, place = "inside",
+    across = TRUE,
+    anno_segment(
+      y = c("Memory CD4 T", "FCGR3A+ Mono"),
+      group = c("g3", "g3"),
+      colour = "#208A42", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "left", height = 0.30, gap = 0.06, place = "inside",
+    across = TRUE,
+    anno_segment(
+      y = c("CD8 T", "B"),
+      group = c("g4", "g4"),
+      colour = "#89288F", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "left", height = 0.28, gap = 0.05, place = "inside",
+    across = TRUE,
+    anno_rect(
+      y = c("CD14+ Mono", "NK"),
+      group = c("g5", "g5"),
+      fill = "#F47D2B", colour = "#F47D2B",
+      linewidth = 0.5, alpha = 0.75, width = 0.7
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/cross-facet-layers-1.png)
+
+The first top / left track is the outermost one, so the outside blocks
+stay outside the labels while the later `place = "inside"` tracks sit
+closer to the panel.
+
+#### Two-dimensional `facet_grid()`
+
+In `facet_grid(cellGroup ~ gene_group, scales = "free")` the same cell
+type appears in several columns. For a `"left"` or `"right"` cross-facet
+track, use `panel = "T-cell markers"` to anchor the y positions to the
+left-most column; the track itself is still inserted outside the whole
+grid. For a `"top"` or `"bottom"` x-axis track, anchor to one row with
+`panel = "T cells"` (top) or `panel = "Other"` (bottom). The example
+combines a left block, a right block with endpoint points, a bottom
+block with points and a top bracket:
+
+``` r
+
+p_cross_grid <- p_dot_grid +
+  theme(aspect.ratio = 0.32) +
+  facet_grid(cellGroup ~ gene_group, scales = "free")
+
+p_cross_grid +
+  ## y axis, left: blocks across rows
+  anno_track(
+    "left", height = 0.40, gap = 0.08, place = "outside",
+    across = TRUE, panel = "T-cell markers",
+    anno_rect(
+      y = c("Naive CD4 T", "DC", "CD14+ Mono", "Platelet"),
+      group = c("g1", "g1", "g2", "g2"),
+      fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      linewidth = 0.6, width = 0.8
+    )
+  ) +
+  ## y axis, right: block + endpoint points
+  anno_track(
+    "right", height = 0.30, gap = 0.05, place = "outside",
+    across = TRUE, panel = "T-cell markers",
+    anno_rect(
+      y = c("DC", "B"), group = c("r4", "r4"),
+      fill = "#90D5E4", colour = "#90D5E4",
+      linewidth = 0.5, alpha = 0.65, width = 0.7
+    ),
+    anno_point(
+      y = c("DC", "B"), group = c("r4", "r4"),
+      colour = "#0C727C", size = 2.0, shape = 16
+    )
+  ) +
+  ## x axis, bottom: block + endpoint points across columns
+  anno_track(
+    "bottom", height = 0.26, gap = 0.05, place = "outside",
+    across = TRUE, panel = "Other",
+    anno_rect(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      fill = "#3BBCA8", colour = "#3BBCA8",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      colour = "#0C727C", size = 2.0, shape = 16
+    )
+  ) +
+  ## x axis, top: bracket across columns
+  anno_track(
+    "top", height = 0.26, gap = 0.05, place = "inside",
+    across = TRUE, panel = "T cells",
+    anno_segment(
+      x = c("LEF1", "S100A12"), group = c("x4", "x4"),
+      colour = "#9983BD", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/cross-facet-grid-xy-1.png)
+
+#### Overlapping spans need separate tracks
+
+All blocks in one
+[`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+share the same track thickness. If two cross-facet spans overlap along
+the focal axis, they are drawn at the same height and cover each other.
+Give each overlapping group its own track and a different `height`; on
+`"bottom"` / `"right"` the first listed track sits closest to the panel,
+on `"top"` / `"left"` it is the outermost one:
+
+``` r
+
+p_cross_grid +
+  anno_track(
+    "bottom", height = 0.22, gap = 0.05, place = "outside",
+    across = TRUE, panel = "Other",
+    anno_rect(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      fill = "#3BBCA8", colour = "#3BBCA8",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.26, gap = 0.05, place = "outside",
+    across = TRUE, panel = "Other",
+    anno_rect(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      fill = "#D24B27", colour = "#D24B27",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.30, gap = 0.05, place = "outside",
+    across = TRUE, panel = "Other",
+    anno_rect(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      fill = "#6E4B9E", colour = "#6E4B9E",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/cross-facet-overlap-1.png)
+
+The same rule applies to overlapping brackets on the `"right"` or
+`"top"` side: split them into several
+[`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+calls with different `height` values instead of putting all groups in
+one track.
+
+#### Full four-side layout
+
+The complete example below combines all layers on the four sides of the
+same two-dimensional grid:
+
+- **left**: two block groups, two bracket groups and a second block
+  group;
+- **bottom / top**: three block layers with endpoint points plus three
+  bracket layers, each group on its own height;
+- **right**: three bracket layers plus a block with endpoint points.
+
+``` r
+
+p_cross_grid +
+  ## left: blocks across rows
+  anno_track(
+    "left", height = 0.40, gap = 0.08, place = "outside", across = TRUE,
+    panel = "T-cell markers",
+    anno_rect(
+      y = c("Naive CD4 T", "DC", "CD14+ Mono", "Platelet"),
+      group = c("g1", "g1", "g2", "g2"),
+      fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+      linewidth = 0.6, width = 0.8
+    )
+  ) +
+  anno_track(
+    "left", height = 0.28, gap = 0.06, place = "inside", across = TRUE,
+    panel = "T-cell markers",
+    anno_segment(
+      y = c("Memory CD4 T", "FCGR3A+ Mono"), group = c("g3", "g3"),
+      colour = "#208A42", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "left", height = 0.28, gap = 0.05, place = "inside", across = TRUE,
+    panel = "T-cell markers",
+    anno_segment(
+      y = c("CD8 T", "B"), group = c("g4", "g4"),
+      colour = "#89288F", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "left", height = 0.26, gap = 0.04, place = "inside", across = TRUE,
+    panel = "T-cell markers",
+    anno_rect(
+      y = c("CD14+ Mono", "NK"), group = c("g5", "g5"),
+      fill = "#F47D2B", colour = "#F47D2B",
+      linewidth = 0.5, alpha = 0.75, width = 0.7
+    )
+  ) +
+  ## bottom: three block layers with endpoint points
+  anno_track(
+    "bottom", height = 0.22, gap = 0.05, place = "outside", across = TRUE,
+    panel = "Other",
+    anno_rect(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      fill = "#3BBCA8", colour = "#3BBCA8",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      colour = "#0C727C", size = 2.0, shape = 16
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.26, gap = 0.05, place = "outside", across = TRUE,
+    panel = "Other",
+    anno_rect(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      fill = "#D24B27", colour = "#D24B27",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      colour = "#7E1416", size = 2.0, shape = 16
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.30, gap = 0.05, place = "outside", across = TRUE,
+    panel = "Other",
+    anno_rect(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      fill = "#6E4B9E", colour = "#6E4B9E",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      colour = "#3D3D3D", size = 2.0, shape = 16
+    )
+  ) +
+  ## bottom: three bracket layers
+  anno_track(
+    "bottom", height = 0.18, gap = 0.04, place = "inside", across = TRUE,
+    panel = "Other",
+    anno_segment(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      colour = "#0C727C", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.22, gap = 0.04, place = "inside", across = TRUE,
+    panel = "Other",
+    anno_segment(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      colour = "#7E1416", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.26, gap = 0.04, place = "inside", across = TRUE,
+    panel = "Other",
+    anno_segment(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      colour = "#3D3D3D", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  ) +
+  ## top: three block layers with endpoint points
+  anno_track(
+    "top", height = 0.22, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T cells",
+    anno_rect(
+      x = c("LEF1", "S100A12"), group = c("x4", "x4"),
+      fill = "#FEE500", colour = "#FEE500",
+      linewidth = 0.6, alpha = 0.85, width = 0.7
+    ),
+    anno_point(
+      x = c("LEF1", "S100A12"), group = c("x4", "x4"),
+      colour = "#9983BD", size = 2.0, shape = 16
+    )
+  ) +
+  anno_track(
+    "top", height = 0.26, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T cells",
+    anno_rect(
+      x = c("AQP3", "VPREB3"), group = c("x5", "x5"),
+      fill = "#8A9FD1", colour = "#8A9FD1",
+      linewidth = 0.6, alpha = 0.85, width = 0.7
+    ),
+    anno_point(
+      x = c("AQP3", "VPREB3"), group = c("x5", "x5"),
+      colour = "#3BBCA8", size = 2.0, shape = 16
+    )
+  ) +
+  anno_track(
+    "top", height = 0.30, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T cells",
+    anno_rect(
+      x = c("CDKN1C", "SH2D1B"), group = c("x6", "x6"),
+      fill = "#F37B7D", colour = "#F37B7D",
+      linewidth = 0.6, alpha = 0.85, width = 0.7
+    ),
+    anno_point(
+      x = c("CDKN1C", "SH2D1B"), group = c("x6", "x6"),
+      colour = "#D24B27", size = 2.0, shape = 16
+    )
+  ) +
+  ## top: three bracket layers
+  anno_track(
+    "top", height = 0.18, gap = 0.04, place = "inside", across = TRUE,
+    panel = "T cells",
+    anno_segment(
+      x = c("LEF1", "S100A12"), group = c("x4", "x4"),
+      colour = "#9983BD", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "top", height = 0.22, gap = 0.04, place = "inside", across = TRUE,
+    panel = "T cells",
+    anno_segment(
+      x = c("AQP3", "VPREB3"), group = c("x5", "x5"),
+      colour = "#3BBCA8", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "top", height = 0.26, gap = 0.04, place = "inside", across = TRUE,
+    panel = "T cells",
+    anno_segment(
+      x = c("CDKN1C", "SH2D1B"), group = c("x6", "x6"),
+      colour = "#D24B27", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  ## right: three bracket layers
+  anno_track(
+    "right", height = 0.22, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T-cell markers",
+    anno_segment(
+      y = c("Naive CD4 T", "CD14+ Mono"), group = c("r1", "r1"),
+      colour = "#0C727C", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "right", height = 0.26, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T-cell markers",
+    anno_segment(
+      y = c("Memory CD4 T", "NK"), group = c("r2", "r2"),
+      colour = "#D24B27", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  anno_track(
+    "right", height = 0.30, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T-cell markers",
+    anno_segment(
+      y = c("CD8 T", "Platelet"), group = c("r3", "r3"),
+      colour = "#6E4B9E", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    )
+  ) +
+  ## right: block + endpoint points
+  anno_track(
+    "right", height = 0.30, gap = 0.05, place = "outside", across = TRUE,
+    panel = "T-cell markers",
+    anno_rect(
+      y = c("DC", "B"), group = c("r4", "r4"),
+      fill = "#90D5E4", colour = "#90D5E4",
+      linewidth = 0.5, alpha = 0.65, width = 0.7
+    ),
+    anno_point(
+      y = c("DC", "B"), group = c("r4", "r4"),
+      colour = "#0C727C", size = 2.0, shape = 16
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/cross-facet-full-1.png)
+
+### Annotations between panels
+
+`place = "inside"` inserts a track between the panel and the axis labels
+/ strip on that side. When the selected panel has no labels on that side
+(for example the bottom of the first row in a multi-row facet), the
+track lands **between two panels**. This makes the panel gap itself
+annotatable: choose the panel above / left of the gap with `panel =` and
+the side facing the gap.
+
+#### Row gaps in `facet_wrap()`: different gene groupings
+
+The two gaps between three row panels do not have to share one grouping.
+Here the upper gap groups the 18 genes into three lineage gene groups
+(`gene_group`), while the lower gap groups them into the nine cell-type
+marker classes (`class`, two genes each):
+
+``` r
+
+p_gap_wrap <- p_dot +
+  theme(aspect.ratio = 0.32) +
+  facet_wrap(~ cellGroup, ncol = 1, scales = "free_y",
+             strip.position = "right")
+
+gene_levels <- levels(dot_grid$gene)
+gene_groups <- as.character(dot_grid$gene_group[match(gene_levels, dot_grid$gene)])
+gene_classes <- as.character(dot_grid$class[match(gene_levels, dot_grid$gene)])
+
+gene_cols <- c(rep("#E31A1C", 6), rep("#208A42", 6), rep("#1E78B4", 6))
+class_pal <- c("#E31A1C", "#F47D2B", "#FEE500", "#208A42", "#3BBCA8",
+               "#1E78B4", "#6E4B9E", "#C06CAB", "#3D3D3D")
+class_cols <- rep(class_pal, each = 2)
+
+p_gap_wrap +
+  anno_track(
+    "bottom", height = 0.42, gap = 0.08, place = "inside",
+    panel = "T cells",
+    anno_rect(
+      x = gene_levels, group = gene_groups,
+      fill = gene_cols, colour = gene_cols,
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.38, gap = 0.08, place = "inside",
+    panel = "Myeloid",
+    anno_segment(
+      x = gene_levels, group = gene_classes,
+      colour = class_cols, linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/gap-wrap-gene-groups-1.png)
+
+#### Multi-layer gap annotations with different shapes
+
+Several tracks can share one gap. The upper gap combines blocks, group
+labels and centre points; the lower gap combines translucent blocks,
+brackets and points. Each
+[`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+adds one row in the gap; on `"bottom"` / `"right"` the first listed
+track is closest to the panel.
+
+``` r
+
+row_gap_layers <- function(p) {
+  p +
+    ## upper gap: blocks + text + centre points
+    anno_track(
+      "bottom", height = 0.34, gap = 0.05, place = "inside",
+      panel = "T cells",
+      anno_rect(
+        x = gene_levels, group = gene_groups,
+        fill = gene_cols, colour = gene_cols,
+        linewidth = 0.6, alpha = 0.85, width = 0.7
+      )
+    ) +
+    anno_track(
+      "bottom", height = 0.26, gap = 0.04, place = "inside",
+      panel = "T cells",
+      anno_text(
+        x = gene_levels, group = gene_groups,
+        size = 2.3, colour = "#222222", anchor = "center"
+      )
+    ) +
+    anno_track(
+      "bottom", height = 0.22, gap = 0.04, place = "inside",
+      panel = "T cells",
+      anno_point(
+        x = c("AQP3", "FCER1A", "SH2D1B"),
+        group = c("p1", "p2", "p3"),
+        colour = c("#E31A1C", "#208A42", "#1E78B4"),
+        size = 1.8, shape = 16
+      )
+    ) +
+    ## lower gap: translucent blocks + brackets + points
+    anno_track(
+      "bottom", height = 0.22, gap = 0.05, place = "inside",
+      panel = "Myeloid",
+      anno_rect(
+        x = gene_levels, group = gene_classes,
+        fill = class_cols, colour = NA,
+        linewidth = 0, alpha = 0.25, width = 0.6
+      )
+    ) +
+    anno_track(
+      "bottom", height = 0.30, gap = 0.04, place = "inside",
+      panel = "Myeloid",
+      anno_segment(
+        x = gene_levels, group = gene_classes,
+        colour = class_cols, linewidth = 0.8,
+        branch = TRUE, branch_dir = 1, branch_len = 0.4
+      )
+    ) +
+    anno_track(
+      "bottom", height = 0.20, gap = 0.04, place = "inside",
+      panel = "Myeloid",
+      anno_point(
+        x = gene_levels, colour = class_cols,
+        size = 1.6, shape = 16
+      )
+    )
+}
+
+row_gap_layers(p_gap_wrap)
+```
+
+![](annotation-tracks_files/figure-html/gap-wrap-multilayer-1.png)
+
+#### Row and column gaps in `facet_grid()`
+
+In a two-dimensional grid the same trick works in both directions. Row
+gaps use `"bottom"` + `panel =` the row above the gap; column gaps use
+`"right"` + `panel =` the column to the left of the gap and
+`place = "inside"`. The column-gap tracks are inserted as columns in the
+gap; without `across = TRUE` each row panel resolves its own cell types,
+so each column gap contains one piece per row group. `row_gap_layers()`
+(defined in the previous subsection) supplies the bottom-gap tracks,
+including the bottom
+[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md);
+the helper below defines the grid and `col_gap_layers()`, including the
+right `anno_text(rot = 90)`. The two text tracks are shown side by side
+here for reference:
+
+``` r
+
+## bottom text track: inside row_gap_layers()
+anno_track(
+  "bottom", height = 0.26, gap = 0.04, place = "inside",
+  panel = "T cells",
+  anno_text(
+    x = gene_levels, group = gene_groups,
+    size = 2.3, colour = "#222222", anchor = "center"
+  )
+)
+
+## right text track: inside col_gap_layers()
+anno_track(
+  "right", height = 0.22, gap = 0.04, place = "inside",
+  panel = "T-cell markers",
+  anno_text(
+    y = cell_levels, group = cell_group_levels,
+    rot = 90, size = 2.2, colour = "#222222", anchor = "center"
+  )
+)
+```
+
+``` r
+
+p_gap_grid <- p_dot_grid +
+  theme(aspect.ratio = 0.32) +
+  facet_grid(cellGroup ~ gene_group, scales = "free")
+
+cell_levels <- levels(dot_grid$celltype)
+cell_group_levels <- as.character(dot_grid$cellGroup[match(cell_levels, dot_grid$celltype)])
+row_cols <- c(rep("#E31A1C", 3), rep("#208A42", 3), rep("#1E78B4", 3))
+
+col_gap_layers <- function(p) {
+  p +
+    ## column gap 1: blocks + rotated labels + centre points
+    anno_track(
+      "right", height = 0.26, gap = 0.05, place = "inside",
+      panel = "T-cell markers",
+      anno_rect(
+        y = cell_levels, group = cell_group_levels,
+        fill = row_cols, colour = row_cols,
+        linewidth = 0.6, alpha = 0.85, width = 0.7
+      )
+    ) +
+    anno_track(
+      "right", height = 0.22, gap = 0.04, place = "inside",
+      panel = "T-cell markers",
+      anno_text(
+        y = cell_levels, group = cell_group_levels,
+        rot = 90, size = 2.2, colour = "#222222", anchor = "center"
+      )
+    ) +
+    anno_track(
+      "right", height = 0.18, gap = 0.04, place = "inside",
+      panel = "T-cell markers",
+      anno_point(
+        y = c("Memory CD4 T", "FCGR3A+ Mono", "NK"),
+        group = c("q1", "q2", "q3"),
+        colour = c("#E31A1C", "#208A42", "#1E78B4"),
+        size = 1.8, shape = 16
+      )
+    ) +
+    ## column gap 2: translucent blocks + brackets + points
+    anno_track(
+      "right", height = 0.22, gap = 0.05, place = "inside",
+      panel = "Myeloid markers",
+      anno_rect(
+        y = cell_levels, group = cell_group_levels,
+        fill = row_cols, colour = NA,
+        linewidth = 0, alpha = 0.25, width = 0.6
+      )
+    ) +
+    anno_track(
+      "right", height = 0.26, gap = 0.04, place = "inside",
+      panel = "Myeloid markers",
+      anno_segment(
+        y = cell_levels, group = cell_group_levels,
+        colour = row_cols, linewidth = 0.8,
+        branch = TRUE, branch_dir = -1, branch_len = 0.4
+      )
+    ) +
+    anno_track(
+      "right", height = 0.18, gap = 0.04, place = "inside",
+      panel = "Myeloid markers",
+      anno_point(
+        y = cell_levels, colour = row_cols,
+        size = 1.5, shape = 16
+      )
+    )
+}
+```
+
+The two helpers compose: the row gaps carry the gene-direction
+annotations and the column gaps carry the cell-type-direction
+annotations.
+
+``` r
+
+col_gap_layers(row_gap_layers(p_gap_grid))
+```
+
+![](annotation-tracks_files/figure-html/gap-grid-xy-1.png)
+
+#### Cross-facet layers inside a 2D grid
+
+`across = TRUE` also works for tracks inserted in the gaps themselves.
+The example below combines both directions: the horizontal gaps carry
+x-direction cross-facet blocks and brackets, while the vertical gaps
+carry y-direction cross-facet blocks and brackets, each with endpoint
+points.
+
+``` r
+
+p_gap_grid +
+  ## x direction, horizontal gap below the T cells row: block + points
+  anno_track(
+    "bottom", height = 0.30, gap = 0.05, place = "inside",
+    across = TRUE, panel = "T cells",
+    anno_rect(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      fill = "#E31A1C", colour = "#E31A1C",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("CCR7", "FOLR3"), group = c("x1", "x1"),
+      colour = "#0C727C", size = 1.8, shape = 16
+    )
+  ) +
+  anno_track(
+    "bottom", height = 0.26, gap = 0.04, place = "inside",
+    across = TRUE, panel = "T cells",
+    anno_segment(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      colour = "#208A42", linewidth = 0.8,
+      branch = TRUE, branch_dir = 1, branch_len = 0.4
+    ),
+    anno_point(
+      x = c("GZMK", "LINC00926"), group = c("x2", "x2"),
+      colour = "#208A42", size = 1.8, shape = 16
+    )
+  ) +
+  ## x direction, horizontal gap below the Myeloid row
+  anno_track(
+    "bottom", height = 0.30, gap = 0.05, place = "inside",
+    across = TRUE, panel = "Myeloid",
+    anno_rect(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      fill = "#6E4B9E", colour = "#6E4B9E",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      x = c("FCER1A", "RP11-879F14.2"), group = c("x3", "x3"),
+      colour = "#6E4B9E", size = 1.8, shape = 16
+    )
+  ) +
+  ## y direction, vertical gap right of the T-cell markers column
+  anno_track(
+    "right", height = 0.30, gap = 0.05, place = "inside",
+    across = TRUE, panel = "T-cell markers",
+    anno_rect(
+      y = c("CD8 T", "B"), group = c("y1", "y1"),
+      fill = "#1E78B4", colour = "#1E78B4",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      y = c("CD8 T", "B"), group = c("y1", "y1"),
+      colour = "#0C727C", size = 1.8, shape = 16
+    )
+  ) +
+  anno_track(
+    "right", height = 0.26, gap = 0.04, place = "inside",
+    across = TRUE, panel = "T-cell markers",
+    anno_segment(
+      y = c("Memory CD4 T", "NK"), group = c("y2", "y2"),
+      colour = "#89288F", linewidth = 0.8,
+      branch = TRUE, branch_dir = -1, branch_len = 0.4
+    ),
+    anno_point(
+      y = c("Memory CD4 T", "NK"), group = c("y2", "y2"),
+      colour = "#89288F", size = 1.8, shape = 16
+    )
+  ) +
+  ## y direction, vertical gap right of the Myeloid markers column
+  anno_track(
+    "right", height = 0.30, gap = 0.05, place = "inside",
+    across = TRUE, panel = "Myeloid markers",
+    anno_rect(
+      y = c("Naive CD4 T", "Platelet"), group = c("y3", "y3"),
+      fill = "#F47D2B", colour = "#F47D2B",
+      linewidth = 0.6, alpha = 0.8, width = 0.7
+    ),
+    anno_point(
+      y = c("Naive CD4 T", "Platelet"), group = c("y3", "y3"),
+      colour = "#D24B27", size = 1.8, shape = 16
+    )
+  )
+```
+
+![](annotation-tracks_files/figure-html/gap-grid-cross-1.png)
 
 ## Notes
 

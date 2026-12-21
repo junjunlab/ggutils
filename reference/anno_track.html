@@ -61,7 +61,8 @@ row / column, so it is never clipped and never overlaps the axis labels.</p>
 <span>  height <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  gap <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  panel <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"inside"</span>, <span class="st">"outside"</span>, <span class="st">"orig"</span><span class="op">)</span></span>
+<span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"inside"</span>, <span class="st">"outside"</span>, <span class="st">"orig"</span><span class="op">)</span>,</span>
+<span>  across <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ggutils_anno_track'</span></span>
@@ -102,6 +103,13 @@ and the labels / facet strip; <code>"outside"</code> inserts it beyond the label
 (between the labels and the axis title); <code>"orig"</code> draws the track
 directly on top of the original axis label layer (no new row / column,
 so <code>height</code> is ignored and the track uses the label layer's extent).</p></dd>
+
+
+<dt id="arg-across">across<a class="anchor" aria-label="anchor" href="#arg-across"></a></dt>
+<dd><p>If <code>TRUE</code>, resolve elements <strong>across facets</strong>: rows sharing
+the same <code>group</code> are connected by one annotation spanning several panels
+instead of being drawn separately in each panel.  Requires a facetted
+plot and a <code>group</code> on the element (<code>group = "col"</code> or <code>aes(group = col)</code>).</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>

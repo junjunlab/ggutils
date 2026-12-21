@@ -15,7 +15,8 @@ anno_track(
   height = 0.8,
   gap = 0.1,
   panel = NULL,
-  place = c("inside", "outside", "orig")
+  place = c("inside", "outside", "orig"),
+  across = FALSE
 )
 
 # S3 method for class 'ggutils_anno_track'
@@ -60,6 +61,14 @@ print(x, ...)
   (between the labels and the axis title); `"orig"` draws the track
   directly on top of the original axis label layer (no new row / column,
   so `height` is ignored and the track uses the label layer's extent).
+
+- across:
+
+  If `TRUE`, resolve elements **across facets**: rows sharing the same
+  `group` are connected by one annotation spanning several panels
+  instead of being drawn separately in each panel. Requires a facetted
+  plot and a `group` on the element (`group = "col"` or
+  `aes(group = col)`).
 
 - x:
 
