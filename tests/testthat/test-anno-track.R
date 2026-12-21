@@ -871,3 +871,444 @@ test_that("anno_plot rejects unsupported objects", {
   q <- p + anno_track("top", height = 1, anno_plot(1:5))
   expect_error(ggplot2::ggplotGrob(q), "Unsupported embedded plot object")
 })
+
+## ---- show.legend: standard ggplot2 legends for colour annotations --------
+
+anno_guide_box <- function(g, side = "right") {
+  idx <- which(g$layout$name == paste0("guide-box-", side))[1]
+  if (is.na(idx)) return(NULL)
+  g$grobs[[idx]]
+}
+
+anno_text_labels <- function(g) {
+  if (inherits(g, "text")) return(as.character(g$label))
+  out <- character()
+  kids <- list()
+  if (!is.null(g$children)) kids <- c(kids, unclass(g$children))
+  if (!is.null(g$grobs)) kids <- c(kids, g$grobs)
+  for (k in kids) if (inherits(k, "grob")) out <- c(out, anno_text_labels(k))
+  out
+}
+
+test_that("annotations show legends by default when colours vary and can opt out", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p + anno_track("top", height = 0.5,
+                      anno_rect(ggplot2::aes(fill = group), width = 0.8)) +
+    anno_track("bottom", height = 0.5,
+               anno_point(ggplot2::aes(colour = group)))
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g1", "g2", "group") %in% labs))
+  ## both tracks share one combined grouped legend ("group")
+  expect_equal(sum(labs == "group"), 1L)
+  expect_equal(sum(labs == "g1"), 1L)
+  expect_equal(sum(labs == "g2"), 1L)
+  expect_length(q$layers, length(p$layers) + 1L)
+
+  ## show.legend = FALSE opts out
+  q_off <- p + anno_track("top", height = 0.5,
+                          anno_rect(ggplot2::aes(fill = group), width = 0.8,
+                                    show.legend = FALSE)) +
+    anno_track("bottom", height = 0.5,
+               anno_point(ggplot2::aes(colour = group), show.legend = FALSE))
+  gb_off <- anno_guide_box(ggplot2::ggplotGrob(q_off))
+  expect_true(inherits(gb_off, "zeroGrob") || !length(anno_text_labels(gb_off)))
+  expect_length(q_off$layers, length(p$layers))
+
+  ## constant single-colour annotations have nothing to legend
+  q_const <- p + anno_track("top", height = 0.5,
+                            anno_rect(width = 0.8, fill = "grey50")) +
+    anno_track("bottom", height = 0.5,
+               anno_point(size = 2, colour = "grey20"))
+  gb_const <- anno_guide_box(ggplot2::ggplotGrob(q_const))
+  expect_true(inherits(gb_const, "zeroGrob") || !length(anno_text_labels(gb_const)))
+  expect_length(q_const$layers, length(p$layers))
+})
+
+test_that("anno_rect(show.legend = TRUE) shows a standard fill legend that matches", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p + anno_track("top", height = 0.5,
+                      anno_rect(ggplot2::aes(fill = group), width = 0.8,
+                                show.legend = TRUE))
+  expect_length(q$layers, length(p$layers) + 1L)
+
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g1", "g2", "group") %in% labs))
+  expect_equal(sum(labs == "group"), 1L)
+  expect_equal(sum(labs == "g1"), 1L)
+  expect_equal(sum(labs == "g2"), 1L)
+
+  built <- ggplot2::ggplot_build(q)
+  rows <- attr(built, "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  ## the plot does not map fill to `group`, so the annotation keeps the local
+  ## palette and its legend keys use the same local colours
+  expect_equal(rows$fill[rows$.key == "C1"], "#D51F26")
+  expect_equal(rows$fill[rows$.key == "C6"], "#272E6A")
+  fills <- character()
+  collect_fills <- function(x) {
+    if (inherits(x, "grob")) {
+      f <- tryCatch(x$gp$fill, error = function(e) NULL)
+      if (length(f)) fills <<- c(fills, f[!is.na(f)])
+    }
+    if (!is.null(x$children)) for (k in unclass(x$children)) collect_fills(k)
+    if (!is.null(x$grobs)) for (k in x$grobs) collect_fills(k)
+  }
+  collect_fills(gb)
+  expect_true(any(grepl("^#D51F26", fills)))
+  expect_true(any(grepl("^#272E6A", fills)))
+})
+
+test_that("anno_point(show.legend = TRUE) shows a colour legend matching the points", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p + anno_track("bottom", height = 0.5,
+                      anno_point(ggplot2::aes(colour = group), size = 3,
+                                 shape = 17, show.legend = TRUE))
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g1", "g2", "group") %in% labs))
+
+  built <- ggplot2::ggplot_build(q)
+  rows <- attr(built, "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  expect_equal(rows$colour[rows$.key == "C1"], "#D51F26")
+  expect_equal(rows$colour[rows$.key == "C4"], "#272E6A")
+})
+
+test_that("annotation legends merge with the plot's own legend and follow theme", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) +
+    ggplot2::geom_col(ggplot2::aes(fill = group))
+  g0 <- ggplot2::ggplotGrob(p)
+  q <- p + anno_track("top", height = 0.5,
+                      anno_rect(ggplot2::aes(fill = group), width = 0.8,
+                                show.legend = TRUE))
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  ## one merged legend: keys g1 / g2 and a single title, not duplicated
+  expect_equal(sum(labs == "group"), 1L)
+  expect_equal(sum(labs == "g1"), 1L)
+  expect_equal(sum(labs == "g2"), 1L)
+
+  ## the plot's custom scale is reused, so legend and annotation agree
+  q2 <- p + ggplot2::scale_fill_manual(values = c(g1 = "red", g2 = "blue")) +
+    anno_track("top", height = 0.5,
+               anno_rect(ggplot2::aes(fill = group), width = 0.8,
+                         show.legend = TRUE))
+  rows <- attr(ggplot2::ggplot_build(q2), "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  expect_equal(rows$fill[rows$.key == "C1"], "red")
+  expect_equal(rows$fill[rows$.key == "C6"], "blue")
+
+  ## theme(legend.position = "none") hides it like any ggplot legend
+  q3 <- q + ggplot2::theme(legend.position = "none")
+  gb3 <- anno_guide_box(ggplot2::ggplotGrob(q3))
+  expect_true(inherits(gb3, "zeroGrob") || !length(anno_text_labels(gb3)))
+
+  ## legend.position = "bottom" moves it to the bottom guide box
+  q4 <- q + ggplot2::theme(legend.position = "bottom")
+  g4 <- ggplot2::ggplotGrob(q4)
+  gbb <- anno_guide_box(g4, "bottom")
+  expect_true(!inherits(gbb, "zeroGrob") &&
+                all(c("g1", "g2", "group") %in% anno_text_labels(gbb)))
+})
+
+test_that("no legend is added silently when no colour aesthetic varies", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q1 <- p + anno_track("top", height = 0.5,
+                       anno_rect(ggplot2::aes(fill = group), fill = "black",
+                                 show.legend = TRUE))
+  expect_silent(g1 <- ggplot2::ggplotGrob(q1))
+  gb1 <- anno_guide_box(g1)
+  expect_true(inherits(gb1, "zeroGrob") || !length(anno_text_labels(gb1)))
+  expect_length(q1$layers, length(p$layers))
+
+  q2 <- p + anno_track("bottom", height = 0.5,
+                       anno_point(show.legend = TRUE))
+  expect_silent(g2 <- ggplot2::ggplotGrob(q2))
+  gb2 <- anno_guide_box(g2)
+  expect_true(inherits(gb2, "zeroGrob") || !length(anno_text_labels(gb2)))
+  expect_length(q2$layers, length(p$layers))
+})
+
+test_that("show.legend must be a single logical value", {
+  expect_error(anno_rect(show.legend = "yes"), "show\\.legend")
+  expect_error(anno_point(show.legend = NA), "show\\.legend")
+})
+
+test_that("stacked annotation layers keep separate grouping legends with their own glyphs", {
+  d <- data.frame(
+    cat = factor(paste0("C", 1:12)),
+    value = c(4.2, 5.1, 4.8, 6.3, 3.9, 4.4, 5.6, 6.0, 2.8, 3.4, 4.1, 5.2),
+    pathway = rep(c("Pathway A", "Pathway B", "Pathway C"), each = 4),
+    stage = rep(c("Early", "Late"), times = 6),
+    response = rep(c("High", "Low"), each = 6)
+  )
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p +
+    anno_track("top", height = 0.7,
+               anno_rect(ggplot2::aes(fill = pathway), width = 0.86,
+                         show.legend = TRUE)) +
+    anno_track("top", height = 0.8,
+               anno_point(ggplot2::aes(shape = stage), size = 3,
+                          colour = "grey20", show.legend = TRUE)) +
+    anno_track("bottom", height = 0.7,
+               anno_point(ggplot2::aes(colour = response), size = 3,
+                          show.legend = TRUE))
+
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("pathway", "stage", "response", "Pathway A", "Pathway B",
+                    "Pathway C", "Early", "Late", "High", "Low") %in% labs))
+  expect_equal(sum(labs == "pathway"), 1L)
+  expect_equal(sum(labs == "stage"), 1L)
+  expect_equal(sum(labs == "response"), 1L)
+
+  ## only the two point layers contribute point glyphs (2 keys each); the
+  ## path layer's legend must not pick up extra glyphs from the other tracks
+  count_grob <- function(x, cls) {
+    n <- if (inherits(x, cls)) 1L else 0L
+    kids <- list()
+    if (!is.null(x$children)) kids <- c(kids, unclass(x$children))
+    if (!is.null(x$grobs)) kids <- c(kids, x$grobs)
+    for (k in kids) if (inherits(k, "grob")) n <- n + count_grob(k, cls)
+    n
+  }
+  expect_equal(count_grob(gb, "points"), 4L)
+
+  built <- ggplot2::ggplot_build(q)
+  tr <- attr(built, "ggutils_anno")
+  expect_length(tr, 3L)
+  r1 <- tr[[1]]$panels[[1]][[1]]$rows
+  r2 <- tr[[2]]$panels[[1]][[1]]$rows
+  r3 <- tr[[3]]$panels[[1]][[1]]$rows
+  ## the plot maps none of these columns, so the annotation keeps the local
+  ## palette and its legends show the same local values
+  expect_equal(r1$fill[r1$.key == "C1"], "#D51F26")
+  expect_equal(r1$fill[r1$.key == "C9"], "#208A42")
+  expect_equal(r2$shape[r2$.key == "C1"], 16)
+  expect_equal(r2$shape[r2$.key == "C2"], 17)
+  expect_equal(r3$colour[r3$.key == "C1"], "#D51F26")
+  expect_equal(r3$colour[r3$.key == "C7"], "#272E6A")
+})
+
+test_that("manual colour vectors show a standard legend labelled by group", {
+  ## `across = TRUE` on a left track connects categories across vertically
+  ## stacked facets (each panel holds its own subset of cell types).
+  lineages <- list(
+    "T cells" = c("Naive CD4 T", "Memory CD4 T", "CD8 T"),
+    "Myeloid" = c("DC", "CD14+ Mono", "FCGR3A+ Mono"),
+    "Other" = c("NK", "B", "Platelet")
+  )
+  cells <- unlist(lineages, use.names = FALSE)
+  d <- expand.grid(
+    gene = paste0("G", 1:5),
+    cell = cells,
+    stringsAsFactors = FALSE
+  )
+  d$value <- seq_len(nrow(d)) / nrow(d)
+  d$cell <- factor(d$cell, levels = cells)
+  d$cellGroup <- factor(
+    rep(names(lineages), times = lengths(lineages))[match(d$cell, cells)],
+    levels = names(lineages)
+  )
+  p <- ggplot2::ggplot(d, ggplot2::aes(gene, cell)) +
+    ggplot2::geom_point(ggplot2::aes(size = value, colour = value)) +
+    ggplot2::facet_wrap(~cellGroup, ncol = 1, scales = "free_y",
+                        strip.position = "right") +
+    ggplot2::scale_colour_viridis_c()
+
+  q <- p +
+    anno_track(
+      "left", height = 0.42, gap = 0.10, place = "outside",
+      across = TRUE,
+      anno_rect(
+        y = c("Naive CD4 T", "DC", "CD14+ Mono", "Platelet"),
+        group = c("g1", "g1", "g2", "g2"),
+        fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+        colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+        linewidth = 0.7, width = 0.8, show.legend = TRUE
+      )
+    )
+  expect_length(q$layers, length(p$layers) + 1L)
+
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g1", "g2", "group") %in% labs))
+  expect_equal(sum(labs == "group"), 1L)
+
+  ## the two legend keys carry the annotation's manual colours
+  fills <- character()
+  collect_fills <- function(x) {
+    if (inherits(x, "grob")) {
+      f <- tryCatch(x$gp$fill, error = function(e) NULL)
+      if (length(f)) fills <<- c(fills, f[!is.na(f)])
+    }
+    if (!is.null(x$children)) for (k in unclass(x$children)) collect_fills(k)
+    if (!is.null(x$grobs)) for (k in x$grobs) collect_fills(k)
+  }
+  collect_fills(gb)
+  expect_true(any(grepl("^#E31A1C", fills)))
+  expect_true(any(grepl("^#1E78B4", fills)))
+
+  ## the resolved cross-facet blocks use the same manual colours
+  tr <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]
+  expect_length(tr$cross[[1]]$groups, 2L)
+  expect_equal(vapply(tr$cross[[1]]$groups, function(z) z$fill[1], character(1)),
+               c("#E31A1C", "#1E78B4"))
+})
+
+test_that("manual colour vectors also work on points and without a group vector", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+
+  ## point colours per category, labels taken from the axis positions
+  q <- p + anno_track("bottom", height = 0.5,
+    anno_point(x = d$cat,
+               colour = c("#E31A1C", "#E31A1C", "#1E78B4",
+                          "#1E78B4", "#2CA02C", "#2CA02C"),
+               size = 3, show.legend = TRUE))
+  g <- ggplot2::ggplotGrob(q)
+  gb <- anno_guide_box(g)
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("C1", "C2", "C3", "C4", "C5", "C6", "colour") %in% labs))
+  rows <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  expect_equal(rows$colour[1], "#E31A1C")
+  expect_equal(rows$colour[3], "#1E78B4")
+
+  ## point colours grouped into g1 / g2 -> one key per group
+  q2 <- p + anno_track("bottom", height = 0.5,
+    anno_point(x = d$cat,
+               group = c("g1", "g1", "g1", "g2", "g2", "g2"),
+               colour = c("#E31A1C", "#E31A1C", "#E31A1C",
+                          "#1E78B4", "#1E78B4", "#1E78B4"),
+               size = 3, show.legend = TRUE))
+  labs2 <- anno_text_labels(anno_guide_box(ggplot2::ggplotGrob(q2)))
+  expect_true(all(c("g1", "g2", "group") %in% labs2))
+  expect_false("A" %in% labs2)
+})
+
+test_that("anno_segment show.legend supports mapped and manual colour vectors", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+
+  ## mapped colour -> standard line-key legend reusing the plot scale
+  q <- p + anno_track("top", height = 0.8,
+    anno_segment(ggplot2::aes(colour = group), width = 0.9,
+                 branch = TRUE, branch_dir = 1, show.legend = TRUE))
+  gb <- anno_guide_box(ggplot2::ggplotGrob(q))
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g1", "g2", "group") %in% labs))
+  expect_equal(sum(labs == "group"), 1L)
+
+  built <- ggplot2::ggplot_build(q)
+  rows <- attr(built, "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  ## plot has no colour mapping for `group`: local palette + local-key legend
+  expect_equal(rows$colour[rows$.key == "C1"], "#D51F26")
+  expect_equal(rows$colour[rows$.key == "C4"], "#272E6A")
+
+  ## manual colour vector + group labels
+  q2 <- p + anno_track("bottom", height = 0.8,
+    anno_segment(x = d$cat,
+                 group = c("g1", "g1", "g1", "g2", "g2", "g2"),
+                 colour = c("#E31A1C", "#E31A1C", "#E31A1C",
+                            "#1E78B4", "#1E78B4", "#1E78B4"),
+                 linewidth = 1.5, width = 0.9, show.legend = TRUE))
+  gb2 <- anno_guide_box(ggplot2::ggplotGrob(q2))
+  labs2 <- anno_text_labels(gb2)
+  expect_true(all(c("g1", "g2", "group") %in% labs2))
+  expect_equal(sum(labs2 == "group"), 1L)
+
+  ## the legend line keys carry the manual colours
+  cols <- character()
+  collect_cols <- function(x) {
+    if (inherits(x, "grob")) {
+      cc <- tryCatch(x$gp$col, error = function(e) NULL)
+      if (length(cc)) cols <<- c(cols, cc[!is.na(cc)])
+    }
+    if (!is.null(x$children)) for (k in unclass(x$children)) collect_cols(k)
+    if (!is.null(x$grobs)) for (k in x$grobs) collect_cols(k)
+  }
+  collect_cols(gb2)
+  expect_true(any(grepl("^#E31A1C", cols)))
+  expect_true(any(grepl("^#1E78B4", cols)))
+
+  rows2 <- attr(ggplot2::ggplot_build(q2), "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  expect_equal(rows2$colour, c("#E31A1C", "#1E78B4"))
+  expect_error(anno_segment(show.legend = "yes"), "show\\.legend")
+})
+
+test_that("a constant colour with a group vector yields one legend key per group", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p + anno_track("bottom", height = 0.6,
+    anno_rect(x = c("C1", "C2"), group = c("g5", "g5"),
+              fill = "#F47D2B", colour = "#F47D2B",
+              linewidth = 0.5, alpha = 0.75, width = 0.7))
+
+  gb <- anno_guide_box(ggplot2::ggplotGrob(q))
+  labs <- anno_text_labels(gb)
+  expect_true(all(c("g5", "group") %in% labs))
+  expect_equal(sum(labs == "g5"), 1L)
+  expect_equal(sum(labs == "group"), 1L)
+
+  fills <- character()
+  collect_fills <- function(x) {
+    if (inherits(x, "grob")) {
+      f <- tryCatch(x$gp$fill, error = function(e) NULL)
+      if (length(f)) fills <<- c(fills, f[!is.na(f)])
+    }
+    if (!is.null(x$children)) for (k in unclass(x$children)) collect_fills(k)
+    if (!is.null(x$grobs)) for (k in x$grobs) collect_fills(k)
+  }
+  collect_fills(gb)
+  expect_true(any(grepl("^#F47D2B", fills)))
+
+  rows <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]$panels[[1]][[1]]$rows
+  expect_equal(rows$fill, "#F47D2B")
+
+  ## segments behave the same way
+  q2 <- p + anno_track("top", height = 0.6,
+    anno_segment(x = c("C1", "C2"), group = c("g3", "g3"),
+                 colour = "#208A42", linewidth = 1.2, branch = TRUE))
+  labs2 <- anno_text_labels(anno_guide_box(ggplot2::ggplotGrob(q2)))
+  expect_true(all(c("g3", "group") %in% labs2))
+  expect_equal(sum(labs2 == "g3"), 1L)
+})
+
+test_that("manual and composite legend keys keep the native ggplot key size", {
+  d <- data.frame(cat = factor(paste0("C", 1:8)), value = 1:8)
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p
+  for (i in 1:8) {
+    gi <- paste0("g", i)
+    q <- q + anno_track("bottom", height = 0.2,
+      anno_rect(x = c(paste0("C", i), paste0("C", (i %% 8) + 1)),
+                group = rep(gi, 2), fill = rep(c("#E31A1C", "#1E78B4"), length.out = 2),
+                show.legend = TRUE),
+      anno_point(x = c(paste0("C", i), paste0("C", (i %% 8) + 1)),
+                 group = rep(gi, 2), colour = "#0C727C", show.legend = TRUE))
+  }
+  key_dims <- function(g) {
+    gb <- anno_guide_box(g)
+    ig <- gb$grobs[[which(gb$layout$name == "guides")[1]]]
+    idx <- grepl("^key-", ig$layout$name)
+    w <- as.numeric(ig$widths[ig$layout$l[idx]]) +
+      ifelse(ig$layout$l[idx] == ig$layout$r[idx], 0, as.numeric(ig$widths[ig$layout$r[idx]]))
+    h <- as.numeric(ig$heights[ig$layout$t[idx]]) +
+      ifelse(ig$layout$t[idx] == ig$layout$b[idx], 0, as.numeric(ig$heights[ig$layout$b[idx]]))
+    c(w, h)
+  }
+  dims <- key_dims(ggplot2::ggplotGrob(q))
+  ## every key cell stays at the default 1.2 lines (~0.61 cm), never stretched
+  ## by the mapped host aesthetic (which used to give 1.35..1.75 cm heights)
+  expect_true(all(dims > 0.55 & dims < 0.68))
+})

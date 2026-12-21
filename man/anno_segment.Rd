@@ -20,7 +20,8 @@ anno_segment(
   arrow = NULL,
   branch_arrow = NULL,
   group = FALSE,
-  inherit = "auto"
+  inherit = "auto",
+  show.legend = TRUE
 )
 }
 \arguments{
@@ -64,6 +65,18 @@ mapped column.  \code{"auto"} (default) reuses it only when the plot maps the
 same column to the same aesthetic, so annotation colours match the plot;
 \code{TRUE} always tries the plot scale; \code{FALSE} always uses the default
 palette.}
+
+\item{show.legend}{Whether to show a standard ggplot2 legend for the mapped
+or manual line aesthetics (\code{colour}, \code{linewidth}, \code{linetype}, \code{alpha}).
+\code{TRUE} (default) shows it whenever a varying colour / line aesthetic is
+available; a constant single colour without a \code{group} vector adds nothing
+(with \code{group} labels it gets one key for its group).  As with
+\code{\link[=anno_rect]{anno_rect()}}, constant colour vectors (e.g.
+\code{colour = c("#E31A1C", "#1E78B4")}) combined with a \code{group} vector also
+produce a standard legend with line keys labelled by \code{group}, and mapped
+colours with \code{inherit = FALSE} get keys from the local palette.  The key
+glyph is a horizontal line segment regardless of \code{branch}.  Set \code{FALSE} to
+suppress the legend.}
 }
 \value{
 An annotation element to be passed to \code{\link[=anno_track]{anno_track()}}.
@@ -79,6 +92,11 @@ df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
 p <- ggplot(df, aes(cat, value)) + geom_col()
 p + anno_track("top", height = 0.8,
   anno_segment(aes(colour = group), width = 0.9, branch = TRUE, branch_dir = 1)
+)
+## a standard ggplot2 legend for the segment colours
+p + anno_track("top", height = 0.8,
+  anno_segment(aes(colour = group), width = 0.9, branch = TRUE,
+               show.legend = TRUE)
 )
 }
 \seealso{

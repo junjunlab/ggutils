@@ -214,6 +214,32 @@ print.ggutils_anno_track <- function(x, ...) {
 #'   labels.  Angle in degrees (e.g. `45` for labels rotated by 45 degrees).
 #' @param shift Extra shift of the sheared block along the focal axis, as a
 #'   fraction of the track thickness (positive = right / up).
+#' @param show.legend Whether to show a standard ggplot2 legend for the mapped
+#'   or manual colour aesthetics (colour / fill and, for points, shape / size).
+#'   `TRUE` (default) adds the legend whenever a varying colour aesthetic is
+#'   available, so annotations with mapped colours or per-group colour vectors
+#'   show a legend out of the box; a constant single colour without a `group`
+#'   vector adds nothing (with a `group` vector such as
+#'   `fill = "#F47D2B", group = c("g5", "g5")` it shows one key labelled
+#'   `g5`).  When the legend applies, an invisible legend-only layer is added
+#'   to the plot, so the legend follows the usual ggplot2 rules: theme
+#'   placement, merging with existing legends, `guide_*()` settings and the
+#'   plot's trained scales.  If the plot does not map the same column, the
+#'   legend layer trains the scale from the annotation data, so the annotation
+#'   adopts that scale and its colours match the legend keys.  Alternatively,
+#'   **without `aes()`**, constant colour vectors such as
+#'   `fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4")` combined with
+#'   `group = c("g1", "g1", "g2", "g2")` (or one colour per category) also get
+#'   a standard legend: keys are labelled by the unique `group` values (or the
+#'   categories) and take the colours at each group's first appearance; the
+#'   legend title is `"group"` for a `group` vector, the column name when
+#'   `group` names a column, otherwise `"fill"` / `"colour"`.  Manual/local
+#'   legends that share a title across tracks are combined into one legend at
+#'   the plot level (a key overlays every geometry using that label and lays
+#'   out in 2 / 3 key columns once it has more than 5 / 10 keys), so several
+#'   annotation tracks still produce a single standard legend.  `inherit = FALSE`
+#'   mapped colours use the annotation's local palette, and the legend keys are
+#'   built from that same local palette.  Set `FALSE` to suppress the legend.
 #'
 #' @return An annotation element to be passed to [anno_track()].
 #' @seealso [anno_track()], [anno_point()], [ggutils::anno_text()], [anno_segment()],
@@ -238,6 +264,10 @@ print.ggutils_anno_track <- function(x, ...) {
 #' p + anno_track("bottom", height = 0.6,
 #'   anno_rect(aes(fill = group), gradient = TRUE, border = TRUE)
 #' )
+#' ## a standard ggplot2 legend for the annotation colours
+#' p + anno_track("top", height = 0.6,
+#'   anno_rect(aes(fill = group), width = 0.85, show.legend = TRUE)
+#' )
 anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                       width = 0.8, height = 1,
                       fill = NULL, colour = NULL, linewidth = NULL,
@@ -247,7 +277,10 @@ anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                       gradient = FALSE, gradient_cols = NULL,
                       gradient_n = 50, rev = FALSE,
                       border = FALSE, border_colour = NULL,
-                      rotate = 0, shift = 0) {
+                      rotate = 0, shift = 0, show.legend = TRUE) {
+  if (!is.logical(show.legend) || length(show.legend) != 1L || is.na(show.legend)) {
+    cli::cli_abort("{.arg show.legend} must be {.code TRUE} or {.code FALSE}.")
+  }
   params <- list(x = x, y = y, width = width, height = height,
                  fill = fill, colour = colour, linewidth = linewidth,
                  linetype = linetype, alpha = alpha,
@@ -255,7 +288,7 @@ anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                  gradient = gradient, gradient_cols = gradient_cols,
                  gradient_n = gradient_n, rev = rev,
                  border = border, border_colour = border_colour,
-                 rotate = rotate, shift = shift)
+                 rotate = rotate, shift = shift, show.legend = show.legend)
   .anno_new_elem("rect", mapping, data, params, group, inherit)
 }
 
@@ -281,11 +314,19 @@ anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #' p + anno_track("bottom", height = 0.5,
 #'   anno_point(aes(colour = group), size = 2.5)
 #' )
+#' ## a standard ggplot2 legend for the point colours
+#' p + anno_track("bottom", height = 0.5,
+#'   anno_point(aes(colour = group), size = 2.5, show.legend = TRUE)
+#' )
 anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                        size = 2.5, shape = NULL, colour = NULL, fill = NULL,
-                       alpha = NULL, group = FALSE, inherit = "auto") {
+                       alpha = NULL, group = FALSE, inherit = "auto",
+                       show.legend = TRUE) {
+  if (!is.logical(show.legend) || length(show.legend) != 1L || is.na(show.legend)) {
+    cli::cli_abort("{.arg show.legend} must be {.code TRUE} or {.code FALSE}.")
+  }
   params <- list(x = x, y = y, size = size, shape = shape, colour = colour,
-                 fill = fill, alpha = alpha)
+                 fill = fill, alpha = alpha, show.legend = show.legend)
   .anno_new_elem("point", mapping, data, params, group, inherit)
 }
 
@@ -357,6 +398,17 @@ anno_text <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #' @param arrow Optional [grid::arrow()] drawn at the ends of the segments.
 #' @param branch_arrow Optional [grid::arrow()] drawn at the ends of the
 #'   branch ticks.
+#' @param show.legend Whether to show a standard ggplot2 legend for the mapped
+#'   or manual line aesthetics (`colour`, `linewidth`, `linetype`, `alpha`).
+#'   `TRUE` (default) shows it whenever a varying colour / line aesthetic is
+#'   available; a constant single colour without a `group` vector adds nothing
+#'   (with `group` labels it gets one key for its group).  As with
+#'   [anno_rect()], constant colour vectors (e.g.
+#'   `colour = c("#E31A1C", "#1E78B4")`) combined with a `group` vector also
+#'   produce a standard legend with line keys labelled by `group`, and mapped
+#'   colours with `inherit = FALSE` get keys from the local palette.  The key
+#'   glyph is a horizontal line segment regardless of `branch`.  Set `FALSE` to
+#'   suppress the legend.
 #'
 #' @return An annotation element to be passed to [anno_track()].
 #' @seealso [anno_track()], [anno_rect()], [anno_point()], [ggutils::anno_text()],
@@ -371,17 +423,26 @@ anno_text <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #' p + anno_track("top", height = 0.8,
 #'   anno_segment(aes(colour = group), width = 0.9, branch = TRUE, branch_dir = 1)
 #' )
+#' ## a standard ggplot2 legend for the segment colours
+#' p + anno_track("top", height = 0.8,
+#'   anno_segment(aes(colour = group), width = 0.9, branch = TRUE,
+#'                show.legend = TRUE)
+#' )
 anno_segment <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                          width = 0.8, colour = NULL, linewidth = NULL,
                          linetype = NULL, alpha = NULL,
                          branch = FALSE, branch_dir = 1, branch_len = 0.3,
                          arrow = NULL, branch_arrow = NULL,
-                         group = FALSE, inherit = "auto") {
+                         group = FALSE, inherit = "auto",
+                         show.legend = TRUE) {
+  if (!is.logical(show.legend) || length(show.legend) != 1L || is.na(show.legend)) {
+    cli::cli_abort("{.arg show.legend} must be {.code TRUE} or {.code FALSE}.")
+  }
   params <- list(x = x, y = y, width = width, colour = colour,
                  linewidth = linewidth, linetype = linetype, alpha = alpha,
                  branch = branch, branch_dir = branch_dir,
                  branch_len = branch_len, arrow = arrow,
-                 branch_arrow = branch_arrow)
+                 branch_arrow = branch_arrow, show.legend = show.legend)
   .anno_new_elem("segment", mapping, data, params, group, inherit)
 }
 
@@ -492,6 +553,7 @@ ggplot_add.ggutils_anno_track <- function(object, plot, ...) {
   if (!inherits(plot, "ggplot")) {
     cli::cli_abort("{.arg plot} must be a {.cls ggplot} object.")
   }
+  plot <- .anno_add_legends(plot, object)
   plot$ggutils_anno_specs <- c(plot$ggutils_anno_specs %||% list(), list(object))
   cls <- class(plot)
   if (!"ggutils_anno_plot" %in% cls) {
