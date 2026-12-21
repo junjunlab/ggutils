@@ -56,7 +56,9 @@ real gtable row or column of its own, so it is never clipped and never
 overlaps the axis labels; anno_track() collects elements, and the
 elements (rect, point, text, segment, triangle) take aes() mappings like
 layers, reuse the plot’s trained scales, aggregate groups and follow
-facets, free scales, flipped and cluster-reordered axes.
+facets, free scales, flipped and cluster-reordered axes. anno_plot()
+embeds an existing ggplot, grob, patchwork / cowplot composition or base
+plot inside a track cell.
 
 - [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   [`print(`*`<ggutils_anno_track>`*`)`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
@@ -71,6 +73,8 @@ facets, free scales, flipped and cluster-reordered axes.
   : Segment annotation element
 - [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
   : Gradient triangle annotation element
+- [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+  : Embedded plot annotation element
 
 ## In-panel annotations
 

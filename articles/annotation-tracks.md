@@ -18,7 +18,8 @@ A track is built in two steps:
     [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
     [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
     [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
-    [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md))
+    [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+    [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md))
     are passed to
     [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
     and describe what is drawn inside it.
@@ -177,7 +178,8 @@ the labels.
 
 ## Common interface of all elements
 
-Every element
+Every element except
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
 ([`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
@@ -193,6 +195,10 @@ shares the same first arguments:
 | `group` | Aggregate categories into one block per group: `TRUE` uses the plot’s mapped colour / fill / group column, a column name (e.g. `"grp"`) aggregates by that column. Also `aes(group = grp)`. |
 | `inherit` | Scale inheritance: `"auto"` (default) reuses the plot’s trained scale only when the plot maps the same column to the same aesthetic; `TRUE` always tries the plot scale; `FALSE` always uses the default palette. |
 | constant aesthetics | e.g. `fill = "black"`, `colour = ...`. Constants override mapped values. |
+
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+is the exception: it embeds an existing plot object into the track cell,
+so it needs no positional key, data or mapping.
 
 ## Mapping and scale inheritance
 
@@ -399,6 +405,64 @@ p2 +
 ```
 
 ![](annotation-tracks_files/figure-html/triangle-1.png)
+
+### `anno_plot()`: embedded plots
+
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+embeds an existing plot object into the track cell. The object keeps its
+own theme, axes, background and labels; `anno_track(height = ...)` sets
+the size of the cell and `width` / `height` in
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+place the object inside it.
+
+| argument | meaning |
+|----|----|
+| `plot` | A `grid` grob, `ggplot`, `patchwork` / `cowplot` composition, base `recordedplot`, a list of objects (recycled per panel), or a function called with `panel = <panel id>`. |
+| `x`, `y` | Centre of the embedded plot inside the track cell, in npc (`0.5` = centre). |
+| `width`, `height` | Size of the embedded plot as a fraction of the track cell (`1` = fill). |
+
+A base `recordedplot` is rasterised with the `png` package so it stays
+inside the track. `across = TRUE` is not meaningful for embedded plots
+and is ignored.
+
+``` r
+
+spark <- ggplot(df2, aes(cat, value, group = 1)) +
+  geom_line(colour = "#E31A1C", linewidth = 1) +
+  geom_point(colour = "#E31A1C", size = 2) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7))
+
+p2 +
+  anno_track("top", height = 2.0, gap = 0.12,
+    anno_plot(spark, width = 0.96, height = 0.92)
+  )
+```
+
+![](annotation-tracks_files/figure-html/embed-plot-basic-1.png)
+
+Composed plots work too. Here a two-panel `patchwork` object is embedded
+in one track:
+
+``` r
+
+suppressPackageStartupMessages(library(patchwork))
+#> Warning: package 'patchwork' was built under R version 4.5.3
+spark_col <- ggplot(df2, aes(cat, value)) +
+  geom_col(fill = "#3BBCA8", width = 0.7) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7))
+pw <- spark / spark_col
+
+p2 +
+  anno_track("top", height = 2.8, gap = 0.12,
+    anno_plot(pw, width = 0.96, height = 0.95)
+  )
+```
+
+![](annotation-tracks_files/figure-html/embed-plot-patchwork-1.png)
 
 ## Grouping categories
 
@@ -620,6 +684,147 @@ gene_notes(
 ```
 
 ![](annotation-tracks_files/figure-html/cluster-heatmap-notes-1.png)
+
+#### Embedded plots in the heatmap
+
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+turns a summary plot into a track. The embedded object keeps its own
+theme, axes, background and labels; only the cell size is set by
+`anno_track(height = ...)`. Here the top track shows the mean z-score
+per sample and the bottom track a base density comparison of treated
+versus untreated samples.
+
+``` r
+
+sample_meta$z_mean <- vapply(sample_meta$sample, function(s) {
+  mean(d_hm$z_sample[d_hm$sample == s], na.rm = TRUE)
+}, numeric(1))
+
+sample_bar <- ggplot(sample_meta, aes(sample, z_mean, fill = dex)) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(values = c(trt = "#E31A1C", untrt = "#1E78B4"),
+                    guide = "none") +
+  labs(x = "sample", y = "mean z") +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7))
+
+z_trt <- d_hm$z_sample[
+  d_hm$sample %in% sample_meta$sample[sample_meta$dex == "trt"]
+]
+z_untrt <- d_hm$z_sample[
+  d_hm$sample %in% sample_meta$sample[sample_meta$dex == "untrt"]
+]
+grDevices::png(tempfile(fileext = ".png"), width = 900, height = 300)
+grDevices::dev.control(displaylist = "enable")
+plot(density(z_trt), col = "#E31A1C", lwd = 2, main = "",
+     xlab = "z-score", ylab = "density", xlim = range(d_hm$z_sample))
+lines(density(z_untrt), col = "#1E78B4", lwd = 2)
+legend("topright", legend = c("trt", "untrt"),
+       col = c("#E31A1C", "#1E78B4"), lwd = 2, bty = "n", cex = 0.8)
+base_density <- grDevices::recordPlot()
+grDevices::dev.off()
+#> agg_png 
+#>       2
+
+p_hm +
+  anno_track("top", height = 3.2, gap = 0.12, place = "outside",
+    anno_plot(sample_bar, width = 0.96, height = 0.92)
+  ) +
+  anno_track("bottom", height = 2.0, gap = 0.12, place = "outside",
+    anno_plot(base_density, width = 0.9, height = 0.9)
+  )
+```
+
+![](annotation-tracks_files/figure-html/cluster-heatmap-embed-top-base-1.png)
+
+Gene-level and cell-level summaries can be placed on the side tracks.
+Note that a left / right track is narrow, so the embedded plot may need
+a larger `height` to keep its labels readable.
+
+``` r
+
+gene_delta_box <- ggplot(gs, aes(x = gene_set, y = delta, fill = gene_set)) +
+  geom_boxplot(width = 0.5, outlier.size = 0.8) +
+  scale_fill_manual(values = c("#D24B27", "#3BBCA8"), guide = "none") +
+  coord_flip() +
+  labs(x = "gene set", y = "gene delta") +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7))
+
+cell_z <- aggregate(z_mean ~ cell, sample_meta, mean)
+sample_cell_bar <- ggplot(cell_z, aes(x = z_mean, y = reorder(cell, z_mean))) +
+  geom_col(fill = "#3BBCA8", width = 0.6) +
+  labs(x = "mean z", y = "cell line") +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7))
+
+p_hm +
+  anno_track("left", height = 3.0, gap = 0.12, place = "outside",
+    anno_plot(gene_delta_box, width = 0.95, height = 0.92)
+  ) +
+  anno_track("right", height = 3.8, gap = 0.12, place = "outside",
+    anno_plot(sample_cell_bar, width = 0.95, height = 0.92)
+  )
+```
+
+![](annotation-tracks_files/figure-html/cluster-heatmap-embed-sides-1.png)
+
+A composed plot can be embedded as one object. Here
+[`cowplot::plot_grid()`](https://wilkelab.org/cowplot/reference/plot_grid.html)
+combines the sample and cell-line z-score plots into a single top track.
+
+``` r
+
+suppressPackageStartupMessages(library(cowplot))
+#> Warning: package 'cowplot' was built under R version 4.5.3
+p_sample <- ggplot(sample_meta, aes(sample, z_mean)) +
+  geom_col(fill = "#E31A1C", width = 0.7) +
+  labs(x = "sample", y = "mean z", title = "sample z") +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7),
+        plot.title = element_text(size = 8, hjust = 0.5))
+p_cell <- ggplot(cell_z, aes(cell, z_mean)) +
+  geom_col(fill = "#3BBCA8", width = 0.6) +
+  labs(x = "cell line", y = "mean z", title = "cell-line z") +
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 7),
+        plot.title = element_text(size = 8, hjust = 0.5))
+cw_top <- cowplot::plot_grid(p_sample, p_cell, nrow = 1)
+
+p_hm +
+  anno_track("top", height = 3.6, gap = 0.12, place = "outside",
+    anno_plot(cw_top, width = 0.96, height = 0.95)
+  )
+```
+
+![](annotation-tracks_files/figure-html/cluster-heatmap-embed-composed-1.png)
+
+`plot` may also be a function called with the panel id, which is useful
+when each facet needs its own summary. Here the top track shows the
+`delta` distribution of the genes in the corresponding `gene_set` panel.
+
+``` r
+
+gs_levels <- levels(d_hm$gene_set)
+make_gene_plot <- function(panel) {
+  set <- gs_levels[panel]
+  d <- gs[gs$gene_set == set, ]
+  cols <- if (set == gs_levels[1]) "#D24B27" else "#3BBCA8"
+  ggplot(d, aes(delta)) +
+    geom_density(fill = cols, colour = cols, alpha = 0.5) +
+    geom_rug(colour = cols, alpha = 0.6) +
+    labs(x = "gene delta", y = "density") +
+    theme(axis.text = element_text(size = 6),
+          axis.title = element_text(size = 7))
+}
+
+p_hm +
+  anno_track("top", height = 3.2, gap = 0.12, place = "outside",
+    anno_plot(make_gene_plot, width = 0.96, height = 0.92)
+  )
+```
+
+![](annotation-tracks_files/figure-html/cluster-heatmap-embed-panels-1.png)
 
 ## In-panel annotations
 

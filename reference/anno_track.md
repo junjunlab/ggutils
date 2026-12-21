@@ -35,9 +35,10 @@ print(x, ...)
   [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
   [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
-  [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
+  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
   or
-  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md).
+  [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md).
   They are drawn in the order given.
 
 - height:
@@ -85,9 +86,11 @@ An object of class `ggutils_anno_track` to be added to a ggplot with
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
-[`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+[`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
 
 Other annotation tracks:
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),

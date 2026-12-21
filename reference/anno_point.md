@@ -82,6 +82,7 @@ An annotation element to be passed to
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
 
 Other annotation tracks:
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
@@ -97,7 +98,6 @@ Other annotation tracks:
 
 ``` r
 library(ggplot2)
-#> Warning: package 'ggplot2' was built under R version 4.5.3
 df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
                  group = rep(c("g1", "g2"), each = 3))
 p <- ggplot(df, aes(cat, value)) + geom_col(aes(fill = group))

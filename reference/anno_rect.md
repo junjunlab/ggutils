@@ -143,6 +143,7 @@ An annotation element to be passed to
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
 
 Other annotation tracks:
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),

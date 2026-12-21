@@ -59,6 +59,7 @@
 <code><a href="../reference/anno_segment.html">anno_segment()</a></code>：粗线段 + <code>branch</code> 分支 + <code>arrow</code> / <code>branch_arrow</code> 箭头； <code>branch = TRUE</code> 的括号改为整条 <code>polylineGrob</code>（斜接拐角），修复竖线与横线 拼接处的缺口。</li>
 <li>
 <code><a href="../reference/anno_triangle.html">anno_triangle()</a></code>：渐变三角形，<code>type = "RD" / "LU" / "RU" / "LD"</code> 四种朝向， <code>fill_cols</code> 自定义渐变色，<code>border</code> 描边。三角形按条带解析裁剪渐变（不再用 白色多边形盖在色块上），任意背景色下都正确。</li>
+<li>新增 <code><a href="../reference/anno_plot.html">anno_plot()</a></code>：在轨道 cell 中嵌入已有图形，支持 <code>ggplot</code>、<code>grid</code> grob、 <code>patchwork</code> / <code>cowplot</code> 拼图、base <code>recordedplot</code>、对象列表（按 panel 循环） 以及按 panel 调用的 function。<code>anno_track(height = )</code> 决定 cell 大小， <code>x</code> / <code>y</code> / <code>width</code> / <code>height</code> 决定对象在 cell 内的位置与占比；base 图通过 <code>png</code> 栅格化，避免 child viewport 溢出轨道。嵌入小图保留自身默认样式。</li>
 </ul></li>
 <li>
 <strong>可映射的注释</strong>：所有元素都像图层一样接受 <code>mapping = aes(...)</code> 与 <code>data =</code>， 在 <code><a href="https://ggplot2.tidyverse.org/reference/ggplot_build.html" class="external-link">ggplot_build()</a></code> 时求值：
@@ -85,7 +86,7 @@
 <li>渐变三角形（轨道与面板内）改为单张 raster 渐变 + 解析三角 alpha 蒙版 （<code>interpolate = TRUE</code>），彻底消除多色条拼接产生的白色竖线 / 接缝， 半透明时也不会出现色条叠加条纹。</li>
 <li>新增测试 <code>tests/testthat/test-anno-track.R</code>（覆盖映射复用、分组聚合、free 分面、 连续轴、<code><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip()</a></code>、聚类轴、渐变块、三角形、斜切矩形、面板选择、箭头、 面板内 rect / segment / text / triangle 等）。</li>
 <li>文档：原合并的英文长文拆分为独立文章页面（Smart axis guides / Coordinates / Cluster trees / Facets (facet_gridn) / Annotation tracks），Articles 菜单逐项链接； <code><a href="../reference/anno_track.html">anno_track()</a></code> 的 <code>place</code> 参数在参考页与文章中分别补充 <code>inside</code> / <code>outside</code> / <code>orig</code> 三种情况的示例。</li>
-<li>依赖：仅新增 <code>grDevices</code>；不再需要 <code>ggiraphExtra</code> / <code>dplyr</code> / <code>magrittr</code> / <code>magick</code>。</li>
+<li>依赖：仅新增 <code>grDevices</code>；<code>cowplot</code> / <code>png</code> / <code>patchwork</code> 为可选 <code>Suggests</code> （仅在 <code><a href="../reference/anno_plot.html">anno_plot()</a></code> 嵌入对应类型对象时需要）；不再需要 <code>ggiraphExtra</code> / <code>dplyr</code> / <code>magrittr</code> / <code>magick</code>。</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.3" id="ggutils-003">ggutils 0.0.3<a class="anchor" aria-label="anchor" href="#ggutils-003"></a></h2>
