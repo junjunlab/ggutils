@@ -845,21 +845,24 @@ test_that("anno_plot supports a function and a recycled list per panel", {
   expect_identical(panels[[2]][[1]]$rows$plot[[1]], s2)
 })
 
-test_that("anno_plot rasterises a base recordedplot inside the track", {
-  skip_if_not_installed("png")
+test_that("anno_plot redraws a base recordedplot as a vector grob", {
+  skip_if_not_installed("gridGraphics")
   d <- anno_base_data()
   p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
 
   grDevices::pdf(file = NULL)
   grDevices::dev.control(displaylist = "enable")
+  op <- par(mar = c(1.8, 1.8, 1.0, 0.4), cex = 0.7)
   plot(1:5, main = "base")
   rec <- grDevices::recordPlot()
+  par(op)
 
   q <- p + anno_track("top", height = 1.2, anno_plot(rec))
 
   g <- ggplot2::ggplotGrob(q)
   track <- g$grobs[[which(grepl("ggutils\\.anno-top-1-", g$layout$name))[1]]]
-  expect_length(anno_find_grob(track, "rastergrob"), 1L)
+  expect_length(anno_find_grob(track, "echogrob"), 1L)
+  expect_length(anno_find_grob(track, "rastergrob"), 0L)
 })
 
 test_that("anno_plot rejects unsupported objects", {

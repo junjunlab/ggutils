@@ -32,8 +32,8 @@ An annotation element to be passed to \code{\link[=anno_track]{anno_track()}}.
 \description{
 Embeds a plot object inside an \code{\link[=anno_track]{anno_track()}}.  The object can be a \code{grid}
 grob, a \code{ggplot}, a \code{patchwork} / \code{cowplot} composition, a base
-\code{recordedplot} (rasterised with \pkg{png}), or a function returning
-one of these.  A list of objects is recycled across panels.
+\code{recordedplot} (redrawn as a vector grob with \pkg{gridGraphics}), or a
+function returning one of these.  A list of objects is recycled across panels.
 }
 \examples{
 library(ggplot2)

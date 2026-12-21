@@ -20,6 +20,7 @@ Depends:
 Imports:
     cli,
     ggplot2 (>= 4.0.0),
+    gridGraphics,
     grDevices,
     grid,
     gtable,
@@ -32,7 +33,6 @@ Suggests:
     circlize,
     cowplot,
     knitr,
-    png,
     patchwork,
     pkgdown,
     ragg,

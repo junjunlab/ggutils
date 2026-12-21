@@ -444,8 +444,8 @@ anno_triangle <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #'
 #' Embeds a plot object inside an [anno_track()].  The object can be a `grid`
 #' grob, a `ggplot`, a `patchwork` / `cowplot` composition, a base
-#' `recordedplot` (rasterised with \pkg{png}), or a function returning
-#' one of these.  A list of objects is recycled across panels.
+#' `recordedplot` (redrawn as a vector grob with \pkg{gridGraphics}), or a
+#' function returning one of these.  A list of objects is recycled across panels.
 #'
 #' @inheritParams anno_track
 #' @param plot Plot object, list of plot objects, or a function returning one.

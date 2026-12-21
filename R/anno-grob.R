@@ -416,21 +416,15 @@ makeContent.ggutils_anno_rotrect <- function(x) {
     return(ggplot2::ggplotGrob(obj))
   }
   if (inherits(obj, "recordedplot")) {
-    if (!requireNamespace("png", quietly = TRUE)) {
+    if (!requireNamespace("gridGraphics", quietly = TRUE)) {
       cli::cli_abort(
-        "Embedding a base {.cls recordedplot} needs the {.pkg png} package."
+        "Embedding a base {.cls recordedplot} needs the {.pkg gridGraphics} package."
       )
     }
-    ## Rasterise the recorded base plot: replaying it as a grid grob ignores
-    ## the track viewport, while a rasterGrob always stays inside its cell.
-    tmp <- tempfile(fileext = ".png")
-    grDevices::png(tmp, width = 1000, height = 500, res = 150)
-    grDevices::dev.control(displaylist = "enable")
-    grDevices::replayPlot(obj)
-    grDevices::dev.off()
-    img <- png::readPNG(tmp)
-    return(grid::rasterGrob(img, x = 0.5, y = 0.5, width = 1, height = 1,
-                            interpolate = TRUE))
+    ## Redraw the base plot as a real vector grob.  gridGraphics replays the
+    ## display list at the size of the current viewport, so the result stays
+    ## inside the track cell and remains fully editable/vector.
+    return(gridGraphics::echoGrob(obj))
   }
   cli::cli_abort(c(
     "Unsupported embedded plot object: {.cls {class(obj)[1]}}.",
