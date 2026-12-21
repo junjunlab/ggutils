@@ -258,6 +258,13 @@
         "{.code group = TRUE} needs a mapped colour / fill / group column on the plot; nothing was aggregated."
       )
     }
+  } else if (is.null(grp_val) && is.character(elem$group) &&
+             length(elem$group) == n && n > 1L) {
+    ## explicit per-position grouping, e.g. group = c("g1", "g1", "g2", "g2")
+    grp_val <- elem$group
+  } else if (is.null(grp_val) && is.factor(elem$group) &&
+             length(elem$group) == n && n > 1L) {
+    grp_val <- as.character(elem$group)
   } else if (is.null(grp_val) && is.character(elem$group) && length(elem$group) == 1L) {
     if (!elem$group %in% names(d)) {
       cli::cli_abort("The {.arg group} column {.val {elem$group}} was not found in the data.")
@@ -465,8 +472,33 @@
   sel
 }
 
+## Collect resolved rows of one element into groups that span several panels.
+## `group` is already attached as `.group` by .anno_resolve_elem(); without one
+## every row stays independent (so nothing is connected across facets).
+.anno_make_cross <- function(elem, d, horiz, side) {
+  if (is.null(d) || !nrow(d)) return(NULL)
+  if (!elem$type %in% c("segment", "rect", "point")) {
+    cli::cli_warn(
+      "{.arg across} currently supports {.fn anno_segment}, {.fn anno_rect} and {.fn anno_point}; skipping {.val {elem$type}}."
+    )
+    return(NULL)
+  }
+  grp <- if (!is.null(d$.group)) as.character(d$.group) else {
+    paste0(".row", seq_len(nrow(d)))
+  }
+  groups <- lapply(unique(grp), function(g) {
+    z <- d[grp == g, , drop = FALSE]
+    if (length(unique(z$.pid)) < 2L) return(NULL)
+    z
+  })
+  groups <- Filter(Negate(is.null), groups)
+  if (!length(groups)) return(NULL)
+  list(type = elem$type, params = elem$params, groups = groups)
+}
+
 ## Resolve every track of a built plot.  Returns one entry per track with the
-## per-panel resolved elements.
+## per-panel resolved elements, or -- with `across = TRUE` -- the cross-facet
+## groups to be drawn as single grobs.
 .anno_resolve <- function(built, specs) {
   plot <- built$plot
   if (inherits(plot$coordinates, "CoordRadial")) {
@@ -484,6 +516,34 @@
       if (flipped) "x" else "y"
     }
     selected <- .anno_selected_panels(built, spec$panel)
+    across_ok <- isTRUE(spec$across) &&
+      !identical(spec$place %||% "inside", "orig")
+    if (isTRUE(spec$across) && length(pp) < 2L) {
+      cli::cli_warn("{.arg across} needs a facetted plot; drawing per panel instead.")
+    }
+    ## Resolve all panels first: the same data frame is reused for the normal
+    ## per-panel path and for the cross-facet grouping path.
+    raw <- vector("list", length(spec$elements))
+    for (pid in seq_along(pp)) {
+      if (!selected[pid]) next
+      view <- pp[[pid]][[if (horiz) "x" else "y"]]
+      if (is.null(view)) next
+      for (j in seq_along(spec$elements)) {
+        res <- .anno_resolve_elem(spec$elements[[j]], plot, data_plot,
+                                  mapping_plot, built, view, horiz, key_aes)
+        if (!is.null(res$rows) && nrow(res$rows)) {
+          d <- res$rows
+          d$.pid <- pid
+          raw[[j]] <- rbind(raw[[j]], d)
+        }
+      }
+    }
+    if (across_ok && length(pp) >= 2L) {
+      cross <- lapply(seq_along(spec$elements), function(j) {
+        .anno_make_cross(spec$elements[[j]], raw[[j]], horiz, spec$side)
+      })
+      return(list(spec = spec, horiz = horiz, cross = cross, selected = selected))
+    }
     panels <- lapply(seq_along(pp), function(pid) {
       if (!selected[pid]) return(NULL)
       view <- pp[[pid]][[if (horiz) "x" else "y"]]

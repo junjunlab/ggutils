@@ -11,7 +11,8 @@ anno_track(
   height = 0.8,
   gap = 0.1,
   panel = NULL,
-  place = c("inside", "outside", "orig")
+  place = c("inside", "outside", "orig"),
+  across = FALSE
 )
 
 \method{print}{ggutils_anno_track}(x, ...)
@@ -36,6 +37,11 @@ and the labels / facet strip; \code{"outside"} inserts it beyond the labels
 (between the labels and the axis title); \code{"orig"} draws the track
 directly on top of the original axis label layer (no new row / column,
 so \code{height} is ignored and the track uses the label layer's extent).}
+
+\item{across}{If \code{TRUE}, resolve elements \strong{across facets}: rows sharing
+the same \code{group} are connected by one annotation spanning several panels
+instead of being drawn separately in each panel.  Requires a facetted
+plot and a \code{group} on the element (\code{group = "col"} or \code{aes(group = col)}).}
 
 \item{x}{An \code{\link[=anno_track]{anno_track()}} object.}
 }

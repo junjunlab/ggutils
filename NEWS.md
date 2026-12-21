@@ -4,12 +4,20 @@
   轨道是 gtable 里独立的一行 / 一列：
   `anno_track("top", anno_rect(...), anno_point(...))` 用 `+` 加到图上，
   永不裁切、不压轴标签，逐面板对齐。
-  * `anno_track(side, ..., height, gap, panel, place)`：`side` 取 `"top"` / `"bottom"` /
+  * `anno_track(side, ..., height, gap, panel, place, across)`：`side` 取 `"top"` / `"bottom"` /
     `"left"` / `"right"`；`height` / `gap` 单位 cm；同侧多条 track 按添加顺序堆叠；
     `panel = "cell type1"` 只标注指定分面（默认全部面板）；`place = "inside"`
     （默认）新增行列插在面板与轴标签 / 分面条带之间，`"outside"` 新增行列插到
     轴标签外侧（标签与轴标题之间），`"orig"` 不新增行列、直接叠加在原轴标签
     图层上（画在该侧 `axis-*` 单元格、轴文字之上）。
+  * 新增 `across = TRUE`：跨分面注释。`anno_rect()` / `anno_segment()` /
+    `anno_point()` 中共享同一 `group` 的多个分面类别连成**一条**跨分面注释
+    （`group` 可为逐位置向量、列名或 `aes(group = )`）；`facet_wrap()` 与
+    `facet_grid()`（含二维网格）均支持，二维网格里用 `panel =` 锚定用于定位的
+    行 / 列；不同跨度重叠的组应拆成多条 `anno_track()` 并用不同 `height` 分层；
+    跨分面括号的端点 tick 与竖线合并为单条 mitred polyline，消除转角缺口。
+  * 文档新增 “Cross-facet annotations” 小节：跨分面分组、多层混合元素、
+    二维 `facet_grid()`（x / y / 四侧）以及重叠跨度分层示例。
   * `anno_rect()`：色块，支持 `round` / `radius` 圆角、`gradient` + `gradient_cols`
     + `gradient_n` + `rev` + `border` 渐变块（沿焦点轴渐变）、`rotate` 斜切
     平行四边形（随旋转的轴标签，按绘制时的物理尺寸自动求斜率）。

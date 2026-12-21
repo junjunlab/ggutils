@@ -26,6 +26,11 @@
     makeContent.ggutils_anno_bracket,
     envir = asNamespace("grid")
   )
+  registerS3method(
+    "makeContent", "ggutils_anno_cross",
+    makeContent.ggutils_anno_cross,
+    envir = asNamespace("grid")
+  )
 }
 
 .onUnload <- function(libpath) {

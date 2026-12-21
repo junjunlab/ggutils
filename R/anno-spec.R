@@ -56,6 +56,10 @@
 #'   (between the labels and the axis title); `"orig"` draws the track
 #'   directly on top of the original axis label layer (no new row / column,
 #'   so `height` is ignored and the track uses the label layer's extent).
+#' @param across If `TRUE`, resolve elements **across facets**: rows sharing
+#'   the same `group` are connected by one annotation spanning several panels
+#'   instead of being drawn separately in each panel.  Requires a facetted
+#'   plot and a `group` on the element (`group = "col"` or `aes(group = col)`).
 #'
 #' @return An object of class `ggutils_anno_track` to be added to a ggplot with
 #'   `+`.
@@ -109,9 +113,13 @@
 #'   anno_rect(aes(fill = group), width = 0.85, height = 0.4, alpha = 0.5))
 anno_track <- function(side = c("top", "bottom", "left", "right"),
                        ..., height = 0.8, gap = 0.1, panel = NULL,
-                       place = c("inside", "outside", "orig")) {
+                       place = c("inside", "outside", "orig"),
+                       across = FALSE) {
   side <- match.arg(side)
   place <- match.arg(place)
+  if (!is.logical(across) || length(across) != 1L || is.na(across)) {
+    cli::cli_abort("{.arg across} must be {.code TRUE} or {.code FALSE}.")
+  }
   if (!is.numeric(height) || length(height) != 1L || is.na(height) || height <= 0) {
     cli::cli_abort("{.arg height} must be a single positive number (cm).")
   }
@@ -134,7 +142,7 @@ anno_track <- function(side = c("top", "bottom", "left", "right"),
   }
   structure(
     list(side = side, height = as.numeric(height), gap = as.numeric(gap),
-         panel = panel, place = place, elements = elems),
+         panel = panel, place = place, across = across, elements = elems),
     class = "ggutils_anno_track"
   )
 }
@@ -151,6 +159,9 @@ print.ggutils_anno_track <- function(x, ...) {
   }
   if (!identical(x$place %||% "inside", "inside")) {
     cat("  place: ", x$place, "\n", sep = "")
+  }
+  if (isTRUE(x$across)) {
+    cat("  across: TRUE\n")
   }
   cat("  elements: ", paste(types, collapse = ", "), "\n", sep = "")
   invisible(x)
