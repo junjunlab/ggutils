@@ -24,7 +24,8 @@ anno_segment(
   arrow = NULL,
   branch_arrow = NULL,
   group = FALSE,
-  inherit = "auto"
+  inherit = "auto",
+  show.legend = TRUE
 )
 ```
 
@@ -94,6 +95,21 @@ anno_segment(
   to the same aesthetic, so annotation colours match the plot; `TRUE`
   always tries the plot scale; `FALSE` always uses the default palette.
 
+- show.legend:
+
+  Whether to show a standard ggplot2 legend for the mapped or manual
+  line aesthetics (`colour`, `linewidth`, `linetype`, `alpha`). `TRUE`
+  (default) shows it whenever a varying colour / line aesthetic is
+  available; a constant single colour without a `group` vector adds
+  nothing (with `group` labels it gets one key for its group). As with
+  [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+  constant colour vectors (e.g. `colour = c("#E31A1C", "#1E78B4")`)
+  combined with a `group` vector also produce a standard legend with
+  line keys labelled by `group`, and mapped colours with
+  `inherit = FALSE` get keys from the local palette. The key glyph is a
+  horizontal line segment regardless of `branch`. Set `FALSE` to
+  suppress the legend.
+
 ## Value
 
 An annotation element to be passed to
@@ -129,5 +145,11 @@ df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
 p <- ggplot(df, aes(cat, value)) + geom_col()
 p + anno_track("top", height = 0.8,
   anno_segment(aes(colour = group), width = 0.9, branch = TRUE, branch_dir = 1)
+)
+
+## a standard ggplot2 legend for the segment colours
+p + anno_track("top", height = 0.8,
+  anno_segment(aes(colour = group), width = 0.9, branch = TRUE,
+               show.legend = TRUE)
 )
 ```

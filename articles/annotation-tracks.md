@@ -88,10 +88,19 @@ p_sides +
   anno_track("left", height = 0.5,
     anno_rect(aes(fill = cell), width = 0.8)) +
   anno_track("right", height = 0.5,
-    anno_point(aes(colour = cell), size = 2.5))
+    anno_point(aes(colour = cell), size = 2.5)) +
+  ## four annotation legends plus the plot's own legends: lay the legend box
+  ## out in columns so every legend stays complete
+  theme(legend.box = "horizontal")
 ```
 
 ![](annotation-tracks_files/figure-html/sides-1.png)
+
+Each colour track adds its own standard legend by default. With four
+tracks plus the plot’s `value` legends there are several legends at
+once, so here the legend box is laid out horizontally
+(`theme(legend.box = "horizontal")`) as multiple columns instead of one
+tall stack; otherwise a tall stack can be clipped by the figure height.
 
 ### Stacking, `height` and `gap`
 
@@ -270,6 +279,7 @@ Draws one block per category (or per group). Parameters:
 | `gradient`, `gradient_cols`, `gradient_n`, `rev` | Gradient fill along the focal axis: `gradient_cols` is a colour vector or a list with one ramp per block, `gradient_n` the number of steps, `rev = TRUE` reverses the direction. |
 | `border`, `border_colour` | Outline around a gradient block. |
 | `rotate`, `shift` | Shear the block into a parallelogram following rotated axis labels (`rotate` in degrees); `shift` adds an extra offset in npc. |
+| `show.legend` | Draw a standard ggplot2 legend for the mapped or manual colour / fill aesthetics (default `TRUE`); see “Legends” below. |
 
 ``` r
 
@@ -304,6 +314,7 @@ p_rot + anno_track("bottom", height = 0.6,
 | `size` | Point size in mm. |
 | `shape` | ggplot2 shape code (or a mapped column). |
 | `colour`, `fill`, `alpha` | Point aesthetics. Shapes 21–25 use `fill` for the inside and `colour` for the border. |
+| `show.legend` | Draw a standard ggplot2 legend for the mapped colour / fill (and shape / size) aesthetics (default `TRUE`); see “Legends” below. |
 
 ``` r
 
@@ -318,6 +329,137 @@ p +
 
 Shape mappings with more than six groups still get visible symbols (the
 local palette has 25 shapes).
+
+### Legends: `show.legend`
+
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+and
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+show a **standard ggplot2 legend by default** (`show.legend = TRUE`).
+The legend appears whenever the element carries a varying colour
+aesthetic: a mapped `colour` / `fill` (plus `shape` / `size` for
+points), or a manual colour vector. A single constant colour aesthetic
+has nothing to legend and adds none; with a `group` vector such as
+`fill = "#F47D2B", group = c("g5", "g5")` it yields one key labelled
+`g5`. Set `show.legend = FALSE` to suppress the legend explicitly.
+
+The legend is a real ggplot2 legend: it lives in the plot’s legend box,
+follows `theme(legend.position = ...)`,
+[`guides()`](https://ggplot2.tidyverse.org/reference/guides.html) and
+`guide_*()`, honours `theme(legend.position = "none")`, and merges with
+the plot’s own legends when they describe the same scale. The key glyphs
+use the annotation’s own shapes: rect keys for
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+point keys for
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+and horizontal line keys for
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md).
+
+Colour matching follows the usual scale-inheritance rules:
+
+- when the plot maps the **same column to the same aesthetic**, the
+  annotation shares the plot’s scale and the legend merges with the
+  plot’s legend, so the keys show the plot colours;
+- when the annotation uses the local palette (`inherit = "auto"` without
+  a matching plot mapping, or `inherit = FALSE`), the annotation keeps
+  the local palette and the legend keys are built from that same local
+  palette;
+- `inherit = TRUE` shares the plot scale even for a different column;
+- manual / local legends that share the same title across tracks are
+  **combined into one legend** at plot level: a key labelled `g5`
+  overlays the block, bracket and point styles recorded for `g5`, and
+  larger legends flow into 2 or 3 key columns (\> 5 / \> 10 keys)
+  automatically;
+- `show.legend = FALSE` removes that element from the legend, and
+  `theme(legend.box = "horizontal")` lays several legends side by side
+  as columns when a figure still has to carry many.
+
+``` r
+
+p + anno_track("top", height = 0.5,
+  anno_rect(aes(fill = group), width = 0.85))
+```
+
+![](annotation-tracks_files/figure-html/legend-1.png)
+
+``` r
+
+
+pm + anno_track("bottom", height = 0.6,
+  anno_point(aes(colour = group), size = 2.8))
+```
+
+![](annotation-tracks_files/figure-html/legend-2.png)
+
+``` r
+
+
+## opt out
+p + anno_track("bottom", height = 0.6,
+  anno_point(aes(colour = group), size = 2.8, show.legend = FALSE))
+```
+
+![](annotation-tracks_files/figure-html/legend-3.png)
+
+Several annotation layers can carry different groupings at once; each
+mapped aesthetic gets its own standard legend (rect keys for `fill`,
+point keys for `colour` and `shape`), and the keys only show the glyph
+of the layer they belong to:
+
+``` r
+
+dfl <- data.frame(
+  cat = factor(paste0("C", 1:12)),
+  value = c(4.2, 5.1, 4.8, 6.3, 3.9, 4.4, 5.6, 6.0, 2.8, 3.4, 4.1, 5.2),
+  pathway = rep(c("Pathway A", "Pathway B", "Pathway C"), each = 4),
+  stage = rep(c("Early", "Late"), times = 6),
+  response = rep(c("High", "Low"), each = 6)
+)
+pl <- ggplot(dfl, aes(cat, value)) + geom_col(width = 0.72, fill = "grey75")
+pl +
+  anno_track("top", height = 0.7,
+    anno_rect(aes(fill = pathway), width = 0.86)) +
+  anno_track("top", height = 0.8,
+    anno_point(aes(shape = stage), size = 3, colour = "grey20")) +
+  anno_track("bottom", height = 0.7,
+    anno_point(aes(colour = response), size = 3))
+```
+
+![](annotation-tracks_files/figure-html/legend-layers-1.png)
+
+Manual colour vectors work as well without
+[`aes()`](https://ggplot2.tidyverse.org/reference/aes.html): `group`
+labels the keys and the colour at each group’s first position becomes
+its key colour.
+
+``` r
+
+dm <- data.frame(cat = factor(paste0("C", 1:4)), value = c(3, 5, 2, 4))
+pm0 <- ggplot(dm, aes(cat, value)) + geom_col(width = 0.7, fill = "grey75")
+pm0 + anno_track("bottom", height = 0.6,
+  anno_rect(x = c("C1", "C2", "C3", "C4"),
+            group = c("g1", "g1", "g2", "g2"),
+            fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+            colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+            linewidth = 0.7, width = 0.8))
+```
+
+![](annotation-tracks_files/figure-html/legend-manual-1.png)
+
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+supports the same two ways, with line keys:
+
+``` r
+
+pm0 + anno_track("bottom", height = 0.8,
+  anno_segment(x = c("C1", "C2", "C3", "C4"),
+               group = c("g1", "g1", "g2", "g2"),
+               colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
+               linewidth = 1.2, width = 0.9))
+```
+
+![](annotation-tracks_files/figure-html/legend-segment-1.png)
 
 ### `anno_text()`: labels
 
@@ -359,6 +501,7 @@ for the rotated text.
 | `branch_dir` | Direction of the ticks: `1` up / right, `-1` down / left. |
 | `branch_len` | Tick length as a fraction of the track thickness. |
 | `arrow`, `branch_arrow` | Optional [`grid::arrow()`](https://rdrr.io/r/grid/arrow.html) heads on the segment / on the bracket ticks. |
+| `show.legend` | Draw a standard ggplot2 legend for the mapped or manual line aesthetics, with horizontal line keys (default `TRUE`); see “Legends” above. |
 
 ``` r
 
@@ -633,14 +776,14 @@ sample_notes <- function(p) {
       anno_rect(
         x = sample_levels, group = sample_dex,
         fill = dex_cols, colour = dex_cols,
-        linewidth = 0.4, width = 0.9
+        linewidth = 0.4, width = 0.9, show.legend = FALSE
       )
     ) +
     anno_track(
       "top", height = 0.28, gap = 0.04, place = "inside",
       anno_point(
         x = sample_levels, colour = cell_cols,
-        size = 1.8, shape = 16
+        size = 1.8, shape = 16, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -660,7 +803,7 @@ gene_notes <- function(p, set) {
       anno_rect(
         y = gene_levels, group = gene_set_levels,
         fill = set_cols, colour = set_cols,
-        linewidth = 0.5, alpha = 0.8, width = 0.7
+        linewidth = 0.5, alpha = 0.8, width = 0.7, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -668,7 +811,7 @@ gene_notes <- function(p, set) {
       panel = set,
       anno_point(
         y = mark_genes, colour = mark_cols,
-        size = 1.8, shape = 18
+        size = 1.8, shape = 18, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -1063,7 +1206,7 @@ p_dot +
               size = 3.4, fontface = "bold", width = 0.5)) +
   anno_track("top", height = 0.45,
     anno_segment(aes(colour = class), group = "class", width = 0.5,
-                 linewidth = 2, branch = TRUE, branch_dir = -1))
+                 linewidth = 2, branch = TRUE, branch_dir = -1, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-segment-top-1.png)
@@ -1082,7 +1225,7 @@ The same idea on the vertical axis annotates the cell types:
 p_dot +
   anno_track("left", height = 0.45,
     anno_segment(aes(colour = cellGroup), group = "cellGroup", width = 0.5,
-                 linewidth = 2)) +
+                 linewidth = 2, show.legend = FALSE)) +
   anno_track("left", height = 1.3,
     anno_text(aes(label = cellGroup, group = cellGroup), rot = 90,
               size = 3.2))
@@ -1109,7 +1252,7 @@ p_dot +
               rot = 45, hjust = 0, anchor = "center", offset = 0.06,
               size = 3.4, fontface = "bold")) +
   anno_track("top", height = 0.5,
-    anno_rect(aes(fill = class), group = "class", width = 0.8))
+    anno_rect(aes(fill = class), group = "class", width = 0.8, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-rect-top-1.png)
@@ -1119,9 +1262,9 @@ p_dot +
 p_dot +
   anno_track("top", height = 0.5,
     anno_rect(aes(fill = class), group = "class", width = 0.8,
-              round = TRUE, radius = 0.5)) +
+              round = TRUE, radius = 0.5, show.legend = FALSE)) +
   anno_track("bottom", height = 0.5,
-    anno_rect(aes(fill = class), group = "class", width = 0.8, alpha = 0.35))
+    anno_rect(aes(fill = class), group = "class", width = 0.8, alpha = 0.35, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-rect-round-1.png)
@@ -1131,7 +1274,7 @@ p_dot +
 p_dot +
   anno_track("left", height = 0.6,
     anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.8,
-              alpha = 0.3)) +
+              alpha = 0.3, show.legend = FALSE)) +
   anno_track("left", height = 1.3,
     anno_text(aes(label = cellGroup, group = cellGroup), rot = 90, size = 3.2))
 ```
@@ -1153,7 +1296,7 @@ a list with one ramp per block.
 p_dot +
   anno_track("bottom", height = 0.5,
     anno_rect(aes(fill = class), group = "class", width = 0.8,
-              gradient = TRUE, border = TRUE))
+              gradient = TRUE, border = TRUE, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/gradient-blocks-1.png)
@@ -1167,7 +1310,7 @@ p_dot +
               gradient_cols = list(
                 colorRampPalette(c("#FFFFFF", "#A6CDE2", "#1E78B4"))(9),
                 colorRampPalette(c("#FFFFFF", "#74C476", "#34A047"))(9),
-                colorRampPalette(c("#FFFFFF", "#F59899", "#E11E26"))(9))))
+                colorRampPalette(c("#FFFFFF", "#F59899", "#E11E26"))(9)), show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/gradient-left-1.png)
@@ -1189,7 +1332,7 @@ p_dot_top <- p_dot + scale_x_discrete(position = "top") +
 p_dot_top +
   anno_track("top", height = 0.8,
     anno_rect(aes(fill = class), group = "class", width = 0.8,
-              rotate = 60, alpha = 0.5))
+              rotate = 60, alpha = 0.5, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-rot-top-1.png)
@@ -1201,7 +1344,7 @@ p_dot_bot <- p_dot +
 p_dot_bot +
   anno_track("bottom", height = 0.8,
     anno_rect(aes(fill = class), group = "class", width = 0.8,
-              rotate = 45, alpha = 0.5))
+              rotate = 45, alpha = 0.5, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-rot-bottom-1.png)
@@ -1222,7 +1365,7 @@ p_dot +
               rot = 45, hjust = 0, anchor = "center", offset = 0.06,
               size = 3.4, fontface = "bold")) +
   anno_track("top", height = 0.45,
-    anno_point(aes(colour = class, shape = class), size = 2.2))
+    anno_point(aes(colour = class, shape = class), size = 2.2, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-point-top-1.png)
@@ -1231,7 +1374,7 @@ p_dot +
 
 p_dot +
   anno_track("left", height = 0.45,
-    anno_point(aes(colour = cellGroup, shape = cellGroup), size = 2.4))
+    anno_point(aes(colour = cellGroup, shape = cellGroup), size = 2.4, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/dot-point-left-1.png)
@@ -1344,7 +1487,7 @@ pf <- ggplot(df3, aes(cat, value)) +
 
 pf +
   anno_track("top", height = 0.5,
-    anno_rect(aes(fill = grp), group = "grp", width = 0.9)) +
+    anno_rect(aes(fill = grp), group = "grp", width = 0.9, show.legend = FALSE)) +
   anno_track("top", height = 0.45, panel = "P2",
     anno_text(size = 2.8))
 ```
@@ -1381,9 +1524,9 @@ p_facet
 
 p_facet +
   anno_track("top", height = 0.45, panel = "T cells",
-    anno_point(aes(colour = class), size = 2)) +
+    anno_point(aes(colour = class), size = 2, show.legend = FALSE)) +
   anno_track("bottom", height = 0.45, panel = "Other",
-    anno_point(aes(colour = class), size = 2))
+    anno_point(aes(colour = class), size = 2, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-point-1.png)
@@ -1403,7 +1546,7 @@ p_facet_class <- p_dot + theme(aspect.ratio = NULL) +
   theme(strip.text = element_text(size = 6.5))
 p_facet_class +
   anno_track("left", height = 0.5, panel = "Naive CD4 T",
-    anno_point(aes(colour = cellGroup, shape = cellGroup), size = 2))
+    anno_point(aes(colour = cellGroup, shape = cellGroup), size = 2, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-point-class-1.png)
@@ -1420,7 +1563,7 @@ p_facet +
   anno_track("top", height = 0.5, panel = "T cells",
     anno_segment(aes(colour = class), group = "class", width = 0.8,
                  linewidth = 2,
-                 arrow = arrow(ends = "both", length = unit(0.12, "cm"))))
+                 arrow = arrow(ends = "both", length = unit(0.12, "cm")), show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-segment-1.png)
@@ -1431,7 +1574,7 @@ p_facet_class +
   anno_track("left", height = 0.5, panel = "Naive CD4 T",
     anno_segment(aes(colour = cellGroup), group = "cellGroup", width = 0.8,
                  linewidth = 2, branch = TRUE, branch_len = 0.45,
-                 branch_arrow = arrow(length = unit(0.12, "cm"))))
+                 branch_arrow = arrow(length = unit(0.12, "cm")), show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-segment-left-1.png)
@@ -1446,9 +1589,9 @@ p_facet +
               rot = 45, hjust = 0, anchor = "center", offset = 0.06,
               size = 3.2, fontface = "bold")) +
   anno_track("top", height = 0.5, panel = "T cells",
-    anno_rect(aes(fill = class), group = "class", width = 0.8)) +
+    anno_rect(aes(fill = class), group = "class", width = 0.8, show.legend = FALSE)) +
   anno_track("bottom", height = 0.5, panel = "Other",
-    anno_rect(aes(fill = class), group = "class", width = 0.9, alpha = 0.5))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, alpha = 0.5, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-rect-1.png)
@@ -1458,7 +1601,7 @@ p_facet +
 p_facet_class +
   anno_track("left", height = 0.6, panel = "Naive CD4 T",
     anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9,
-              alpha = 0.3))
+              alpha = 0.3, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-dot-rect-left-1.png)
@@ -1470,7 +1613,7 @@ A gradient block on a faceted plot (only the first panel is annotated):
 p_facet_class +
   anno_track("left", height = 0.6, panel = "Naive CD4 T",
     anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9,
-              gradient = TRUE, border = TRUE, rev = TRUE))
+              gradient = TRUE, border = TRUE, rev = TRUE, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/gradient-facet-1.png)
@@ -1519,7 +1662,7 @@ categories in every panel.
 
 p_grid + facet_grid(row ~ col, scales = "fixed") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = cat), width = 0.8))
+    anno_rect(aes(fill = cat), width = 0.8, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-bar-fixed-1.png)
@@ -1533,7 +1676,7 @@ still aligns to the categories.
 
 p_grid + facet_grid(row ~ col, scales = "free_y") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = cat), width = 0.8))
+    anno_rect(aes(fill = cat), width = 0.8, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-bar-free-y-1.png)
@@ -1553,9 +1696,9 @@ p_grid2 <- ggplot(grid_df2, aes(cat, value)) +
   theme(legend.position = "none")
 p_grid2 + facet_grid(row ~ col, scales = "free_x") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = cat), width = 0.8)) +
+    anno_rect(aes(fill = cat), width = 0.8, show.legend = FALSE)) +
   anno_track("top", height = 0.4,
-    anno_point(aes(colour = cat), size = 2.2))
+    anno_point(aes(colour = cat), size = 2.2, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-bar-free-x-1.png)
@@ -1568,9 +1711,9 @@ Both x and y are free per panel; each panel gets its own tracks.
 
 p_grid2 + facet_grid(row ~ col, scales = "free") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = cat), width = 0.8)) +
+    anno_rect(aes(fill = cat), width = 0.8, show.legend = FALSE)) +
   anno_track("top", height = 0.4,
-    anno_point(aes(colour = cat), size = 2.2))
+    anno_point(aes(colour = cat), size = 2.2, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-bar-free-1.png)
@@ -1615,7 +1758,7 @@ the top track spans all 9 gene classes in every panel.
 
 p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "fixed") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-fixed-1.png)
@@ -1629,7 +1772,7 @@ track only the 3 classes of that column.
 
 p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free_x") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-free-x-1.png)
@@ -1643,7 +1786,7 @@ shared.
 
 p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free_y") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-free-y-1.png)
@@ -1657,7 +1800,7 @@ types, and its top track only its own 3 classes.
 
 p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-free-1.png)
@@ -1676,7 +1819,7 @@ columns; the top track follows each column’s own 6 genes:
 
 p_dot_grid + facet_grid(. ~ gene_group, scales = "free_x") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9))
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-xy-x-1.png)
@@ -1688,7 +1831,7 @@ rows; the left track follows each row’s 3 cell types:
 
 p_dot_grid + facet_grid(cellGroup ~ ., scales = "free_y") +
   anno_track("left", height = 0.5,
-    anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9))
+    anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-xy-y-1.png)
@@ -1703,9 +1846,9 @@ aligned with that row’s cell types:
 
 p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free") +
   anno_track("top", height = 0.45,
-    anno_rect(aes(fill = class), group = "class", width = 0.9)) +
+    anno_rect(aes(fill = class), group = "class", width = 0.9, show.legend = FALSE)) +
   anno_track("left", height = 0.5, panel = "T-cell markers",
-    anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9))
+    anno_rect(aes(fill = cellGroup), group = "cellGroup", width = 0.9, show.legend = FALSE))
 ```
 
 ![](annotation-tracks_files/figure-html/facet-grid-xy-both-1.png)
@@ -1742,7 +1885,7 @@ p_cross +
       group = c("g1", "g1", "g2", "g2"),
       fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
       colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
-      linewidth = 0.7, width = 0.8
+      linewidth = 0.7, width = 0.8, show.legend = FALSE
     )
   )
 ```
@@ -1778,7 +1921,7 @@ p_cross +
       group = c("g1", "g1", "g2", "g2"),
       fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
       colour = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4"),
-      linewidth = 0.7, width = 0.8
+      linewidth = 0.7, width = 0.8, show.legend = FALSE
     )
   ) +
   anno_track(
@@ -1788,7 +1931,7 @@ p_cross +
       y = c("Memory CD4 T", "FCGR3A+ Mono"),
       group = c("g3", "g3"),
       colour = "#208A42", linewidth = 0.8,
-      branch = TRUE, branch_dir = 1, branch_len = 0.4
+      branch = TRUE, branch_dir = 1, branch_len = 0.4, show.legend = FALSE
     )
   ) +
   anno_track(
@@ -1798,7 +1941,7 @@ p_cross +
       y = c("CD8 T", "B"),
       group = c("g4", "g4"),
       colour = "#89288F", linewidth = 0.8,
-      branch = TRUE, branch_dir = 1, branch_len = 0.4
+      branch = TRUE, branch_dir = 1, branch_len = 0.4, show.legend = FALSE
     )
   ) +
   anno_track(
@@ -1808,7 +1951,7 @@ p_cross +
       y = c("CD14+ Mono", "NK"),
       group = c("g5", "g5"),
       fill = "#F47D2B", colour = "#F47D2B",
-      linewidth = 0.5, alpha = 0.75, width = 0.7
+      linewidth = 0.5, alpha = 0.75, width = 0.7, show.legend = FALSE
     )
   )
 ```
@@ -2215,7 +2358,7 @@ p_gap_wrap +
     anno_rect(
       x = gene_levels, group = gene_groups,
       fill = gene_cols, colour = gene_cols,
-      linewidth = 0.6, alpha = 0.8, width = 0.7
+      linewidth = 0.6, alpha = 0.8, width = 0.7, show.legend = FALSE
     )
   ) +
   anno_track(
@@ -2224,7 +2367,7 @@ p_gap_wrap +
     anno_segment(
       x = gene_levels, group = gene_classes,
       colour = class_cols, linewidth = 0.8,
-      branch = TRUE, branch_dir = 1, branch_len = 0.4
+      branch = TRUE, branch_dir = 1, branch_len = 0.4, show.legend = FALSE
     )
   )
 ```
@@ -2251,7 +2394,7 @@ row_gap_layers <- function(p) {
       anno_rect(
         x = gene_levels, group = gene_groups,
         fill = gene_cols, colour = gene_cols,
-        linewidth = 0.6, alpha = 0.85, width = 0.7
+        linewidth = 0.6, alpha = 0.85, width = 0.7, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2269,7 +2412,7 @@ row_gap_layers <- function(p) {
         x = c("AQP3", "FCER1A", "SH2D1B"),
         group = c("p1", "p2", "p3"),
         colour = c("#E31A1C", "#208A42", "#1E78B4"),
-        size = 1.8, shape = 16
+        size = 1.8, shape = 16, show.legend = FALSE
       )
     ) +
     ## lower gap: translucent blocks + brackets + points
@@ -2279,7 +2422,7 @@ row_gap_layers <- function(p) {
       anno_rect(
         x = gene_levels, group = gene_classes,
         fill = class_cols, colour = NA,
-        linewidth = 0, alpha = 0.25, width = 0.6
+        linewidth = 0, alpha = 0.25, width = 0.6, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2288,7 +2431,7 @@ row_gap_layers <- function(p) {
       anno_segment(
         x = gene_levels, group = gene_classes,
         colour = class_cols, linewidth = 0.8,
-        branch = TRUE, branch_dir = 1, branch_len = 0.4
+        branch = TRUE, branch_dir = 1, branch_len = 0.4, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2296,7 +2439,7 @@ row_gap_layers <- function(p) {
       panel = "Myeloid",
       anno_point(
         x = gene_levels, colour = class_cols,
-        size = 1.6, shape = 16
+        size = 1.6, shape = 16, show.legend = FALSE
       )
     )
 }
@@ -2363,7 +2506,7 @@ col_gap_layers <- function(p) {
       anno_rect(
         y = cell_levels, group = cell_group_levels,
         fill = row_cols, colour = row_cols,
-        linewidth = 0.6, alpha = 0.85, width = 0.7
+        linewidth = 0.6, alpha = 0.85, width = 0.7, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2381,7 +2524,7 @@ col_gap_layers <- function(p) {
         y = c("Memory CD4 T", "FCGR3A+ Mono", "NK"),
         group = c("q1", "q2", "q3"),
         colour = c("#E31A1C", "#208A42", "#1E78B4"),
-        size = 1.8, shape = 16
+        size = 1.8, shape = 16, show.legend = FALSE
       )
     ) +
     ## column gap 2: translucent blocks + brackets + points
@@ -2391,7 +2534,7 @@ col_gap_layers <- function(p) {
       anno_rect(
         y = cell_levels, group = cell_group_levels,
         fill = row_cols, colour = NA,
-        linewidth = 0, alpha = 0.25, width = 0.6
+        linewidth = 0, alpha = 0.25, width = 0.6, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2400,7 +2543,7 @@ col_gap_layers <- function(p) {
       anno_segment(
         y = cell_levels, group = cell_group_levels,
         colour = row_cols, linewidth = 0.8,
-        branch = TRUE, branch_dir = -1, branch_len = 0.4
+        branch = TRUE, branch_dir = -1, branch_len = 0.4, show.legend = FALSE
       )
     ) +
     anno_track(
@@ -2408,7 +2551,7 @@ col_gap_layers <- function(p) {
       panel = "Myeloid markers",
       anno_point(
         y = cell_levels, colour = row_cols,
-        size = 1.5, shape = 16
+        size = 1.5, shape = 16, show.legend = FALSE
       )
     )
 }

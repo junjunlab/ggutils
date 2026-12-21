@@ -65,7 +65,8 @@ branch ticks at both ends (as in a bracket / dendrogram annotation).</p>
 <span>  arrow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  branch_arrow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  inherit <span class="op">=</span> <span class="st">"auto"</span></span>
+<span>  inherit <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  show.legend <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -137,6 +138,20 @@ same column to the same aesthetic, so annotation colours match the plot;
 <code>TRUE</code> always tries the plot scale; <code>FALSE</code> always uses the default
 palette.</p></dd>
 
+
+<dt id="arg-show-legend">show.legend<a class="anchor" aria-label="anchor" href="#arg-show-legend"></a></dt>
+<dd><p>Whether to show a standard ggplot2 legend for the mapped
+or manual line aesthetics (<code>colour</code>, <code>linewidth</code>, <code>linetype</code>, <code>alpha</code>).
+<code>TRUE</code> (default) shows it whenever a varying colour / line aesthetic is
+available; a constant single colour without a <code>group</code> vector adds nothing
+(with <code>group</code> labels it gets one key for its group).  As with
+<code><a href="anno_rect.html">anno_rect()</a></code>, constant colour vectors (e.g.
+<code>colour = c("#E31A1C", "#1E78B4")</code>) combined with a <code>group</code> vector also
+produce a standard legend with line keys labelled by <code>group</code>, and mapped
+colours with <code>inherit = FALSE</code> get keys from the local palette.  The key
+glyph is a horizontal line segment regardless of <code>branch</code>.  Set <code>FALSE</code> to
+suppress the legend.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -170,6 +185,12 @@ palette.</p></dd>
 <span class="r-in"><span>  <span class="fu">anno_segment</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.9</span>, branch <span class="op">=</span> <span class="cn">TRUE</span>, branch_dir <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="anno_segment-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## a standard ggplot2 legend for the segment colours</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
+<span class="r-in"><span>  <span class="fu">anno_segment</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.9</span>, branch <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>               show.legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="anno_segment-2.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -72,7 +72,8 @@ group is used) inside an anno_track()."><meta property="og:image" content="https
 <span>  border <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  border_colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rotate <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  shift <span class="op">=</span> <span class="fl">0</span></span>
+<span>  shift <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  show.legend <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -174,6 +175,35 @@ labels.  Angle in degrees (e.g. <code>45</code> for labels rotated by 45 degrees
 <dd><p>Extra shift of the sheared block along the focal axis, as a
 fraction of the track thickness (positive = right / up).</p></dd>
 
+
+<dt id="arg-show-legend">show.legend<a class="anchor" aria-label="anchor" href="#arg-show-legend"></a></dt>
+<dd><p>Whether to show a standard ggplot2 legend for the mapped
+or manual colour aesthetics (colour / fill and, for points, shape / size).
+<code>TRUE</code> (default) adds the legend whenever a varying colour aesthetic is
+available, so annotations with mapped colours or per-group colour vectors
+show a legend out of the box; a constant single colour without a <code>group</code>
+vector adds nothing (with a <code>group</code> vector such as
+<code>fill = "#F47D2B", group = c("g5", "g5")</code> it shows one key labelled
+<code>g5</code>).  When the legend applies, an invisible legend-only layer is added
+to the plot, so the legend follows the usual ggplot2 rules: theme
+placement, merging with existing legends, <code>guide_*()</code> settings and the
+plot's trained scales.  If the plot does not map the same column, the
+legend layer trains the scale from the annotation data, so the annotation
+adopts that scale and its colours match the legend keys.  Alternatively,
+<strong>without <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code></strong>, constant colour vectors such as
+<code>fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4")</code> combined with
+<code>group = c("g1", "g1", "g2", "g2")</code> (or one colour per category) also get
+a standard legend: keys are labelled by the unique <code>group</code> values (or the
+categories) and take the colours at each group's first appearance; the
+legend title is <code>"group"</code> for a <code>group</code> vector, the column name when
+<code>group</code> names a column, otherwise <code>"fill"</code> / <code>"colour"</code>.  Manual/local
+legends that share a title across tracks are combined into one legend at
+the plot level (a key overlays every geometry using that label and lays
+out in 2 / 3 key columns once it has more than 5 / 10 keys), so several
+annotation tracks still produce a single standard legend.  <code>inherit = FALSE</code>
+mapped colours use the annotation's local palette, and the legend keys are
+built from that same local palette.  Set <code>FALSE</code> to suppress the legend.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -219,6 +249,11 @@ fraction of the track thickness (positive = right / up).</p></dd>
 <span class="r-in"><span>  <span class="fu">anno_rect</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, gradient <span class="op">=</span> <span class="cn">TRUE</span>, border <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="anno_rect-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## a standard ggplot2 legend for the annotation colours</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.6</span>,</span></span>
+<span class="r-in"><span>  <span class="fu">anno_rect</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.85</span>, show.legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="anno_rect-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

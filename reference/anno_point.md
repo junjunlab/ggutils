@@ -17,7 +17,8 @@ anno_point(
   fill = NULL,
   alpha = NULL,
   group = FALSE,
-  inherit = "auto"
+  inherit = "auto",
+  show.legend = TRUE
 )
 ```
 
@@ -68,6 +69,38 @@ anno_point(
   to the same aesthetic, so annotation colours match the plot; `TRUE`
   always tries the plot scale; `FALSE` always uses the default palette.
 
+- show.legend:
+
+  Whether to show a standard ggplot2 legend for the mapped or manual
+  colour aesthetics (colour / fill and, for points, shape / size).
+  `TRUE` (default) adds the legend whenever a varying colour aesthetic
+  is available, so annotations with mapped colours or per-group colour
+  vectors show a legend out of the box; a constant single colour without
+  a `group` vector adds nothing (with a `group` vector such as
+  `fill = "#F47D2B", group = c("g5", "g5")` it shows one key labelled
+  `g5`). When the legend applies, an invisible legend-only layer is
+  added to the plot, so the legend follows the usual ggplot2 rules:
+  theme placement, merging with existing legends, `guide_*()` settings
+  and the plot's trained scales. If the plot does not map the same
+  column, the legend layer trains the scale from the annotation data, so
+  the annotation adopts that scale and its colours match the legend
+  keys. Alternatively, **without
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html)**,
+  constant colour vectors such as
+  `fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4")` combined with
+  `group = c("g1", "g1", "g2", "g2")` (or one colour per category) also
+  get a standard legend: keys are labelled by the unique `group` values
+  (or the categories) and take the colours at each group's first
+  appearance; the legend title is `"group"` for a `group` vector, the
+  column name when `group` names a column, otherwise `"fill"` /
+  `"colour"`. Manual/local legends that share a title across tracks are
+  combined into one legend at the plot level (a key overlays every
+  geometry using that label and lays out in 2 / 3 key columns once it
+  has more than 5 / 10 keys), so several annotation tracks still produce
+  a single standard legend. `inherit = FALSE` mapped colours use the
+  annotation's local palette, and the legend keys are built from that
+  same local palette. Set `FALSE` to suppress the legend.
+
 ## Value
 
 An annotation element to be passed to
@@ -103,5 +136,10 @@ df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
 p <- ggplot(df, aes(cat, value)) + geom_col(aes(fill = group))
 p + anno_track("bottom", height = 0.5,
   anno_point(aes(colour = group), size = 2.5)
+)
+
+## a standard ggplot2 legend for the point colours
+p + anno_track("bottom", height = 0.5,
+  anno_point(aes(colour = group), size = 2.5, show.legend = TRUE)
 )
 ```

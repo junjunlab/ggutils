@@ -2,10 +2,47 @@
 
 ## ggutils 0.0.4
 
+- [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
+  /
+  [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+  /
+  [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  新增 `show.legend` 参数（默认
+  `TRUE`）：当元素带有变化的颜色美学（映射的 `colour` / `fill`，点的
+  `shape` / `size`，或手动色值向量）时，默认显示**标准 ggplot2
+  图例**；单一常量颜色未配 `group` 向量不生成图例（配
+  `group = c("g5","g5")` 则生成一个 `g5` 键）， 也可用
+  `show.legend = FALSE`
+  关闭。[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+  支持 `colour` / `linewidth` / `linetype` /
+  `alpha`，图例键为标准水平线段。图例由 ggplot2 自身的 guide
+  体系生成，因此位置、主题、`guide_*()` 设置以及和主图已有图例的合并
+  都与普通 ggplot 图例一致。颜色匹配遵循 scale
+  继承规则：主图把**同一列映射到 同一美学**时注释复用主图
+  scale（图例与主图图例合并）；否则注释保持原有本地 调色板（含
+  `inherit = FALSE`），图例键用该本地调色板生成，因此注释颜色不变且
+  与图例一致；`inherit = TRUE` 始终共享主图
+  scale。`theme(legend.position = "none")` 照常隐藏。除
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html)
+  映射外，**手动色值向量**同样支持图例：
+  `fill = c("#E31A1C", ..., "#1E78B4", ...)` / `colour = c(...)` 配合
+  `group = c("g1", "g1", "g2", "g2")`（或每类一个颜色）时，按 `group`
+  首个出现 位置取色生成标准图例，键标签为唯一 `group` 值（标题
+  `"group"`）；无 `group` 时以类别名为标签（标题 `"fill"` /
+  `"colour"`）。同一标题的手动/本地图例 （如多条
+  [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  都按 `group` 分组）会**在 plot 级合并为一个标准图例**：
+  同一标签的键叠加矩形 / 线段 / 点图元，键数 \> 5 / \> 10 时自动排成 2 /
+  3 列； 单条轨道的手动色值图例也走这套合成键。示例图
+  `cross-facet-grid-xy`、
+  `cross-facet-overlap`、`cross-facet-full`、`gap-grid-cross`
+  已启用并展示该图例。
+
 - 新增**注释轨道（annotation tracks）**：在面板旁（上 / 下 / 左 /
   右）添加注释。 轨道是 gtable 里独立的一行 / 一列：
   `anno_track("top", anno_rect(...), anno_point(...))` 用 `+` 加到图上，
   永不裁切、不压轴标签，逐面板对齐。
+
   - `anno_track(side, ..., height, gap, panel, place, across)`：`side`
     取 `"top"` / `"bottom"` / `"left"` / `"right"`；`height` / `gap`
     单位 cm；同侧多条 track 按添加顺序堆叠； `panel = "cell type1"`
@@ -65,10 +102,12 @@
     内的位置与占比；base 图通过 `gridGraphics` 重绘为矢量
     grob（不使用图片），因此保持可编辑并与轨道 cell
     对齐。嵌入小图保留自身默认样式。
+
 - **可映射的注释**：所有元素都像图层一样接受 `mapping = aes(...)` 与
   `data =`， 在
   [`ggplot_build()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html)
   时求值：
+
   - 位置键默认取图的 x / y
     映射（[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
     下自动跟随面板水平轴），与 `panel_params` 的 breaks
@@ -90,8 +129,10 @@
     文字）：按该面板实际类别顺序取组内最小 / 最大位置，
     组在轴上不连续时给出告警并跨整段。
   - 同一键映射多个值时告警并取首行；常量 aesthetic 覆盖映射值。
+
 - 新增**面板内注释图层**（数据坐标，普通 ggplot 图层，跟随 scale / facet
   / coord，映射使用主图 scale 与图例）：
+
   - [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md)（`GeomAnnoPoint`）：画点，默认按行取离散调色板，支持
     `colour` / `fill` / `shape` / `size` / `alpha` 映射；
   - [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md)（`GeomAnnoRect`）：矩形，`xmin`
@@ -107,28 +148,34 @@
     = `RD` / `LU` / `RU` /
     `LD`、`fill_cols`、`border*`、`alpha`、`n_bins`），单张 raster
     渐变 + 解析三角 alpha 蒙版，任意背景可用。
+
 - 修复旋转矩形方向：底 / 左轨道的远端按标签方向反向偏移（顶 /
   右轨道远端向 右 / 上偏移），靠面板的边始终贴住类别。
+
 - 新增 `R/anno-spec.R`（规格对象与
   `ggplot_add`）、`R/anno-resolve.R`（位置 /
   映射解析）、`R/anno-grob.R`（grob 原语与 gtable 注入，`ggplot_build` /
   `ggplot_gtable` S3 方法）、`R/anno-geom.R`（面板内注释图层）；
   `makeContent.ggutils_anno_rotrect` / `ggutils_anno_roundrect` /
   `ggutils_anno_bracket` 在 `.onLoad()` 注册。
+
 - 渐变三角形（轨道与面板内）改为单张 raster 渐变 + 解析三角 alpha 蒙版
   （`interpolate = TRUE`），彻底消除多色条拼接产生的白色竖线 / 接缝，
   半透明时也不会出现色条叠加条纹。
+
 - 新增测试
   `tests/testthat/test-anno-track.R`（覆盖映射复用、分组聚合、free
   分面、
   连续轴、[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)、聚类轴、渐变块、三角形、斜切矩形、面板选择、箭头、
   面板内 rect / segment / text / triangle 等）。
+
 - 文档：原合并的英文长文拆分为独立文章页面（Smart axis guides /
   Coordinates / Cluster trees / Facets (facet_gridn) / Annotation
   tracks），Articles 菜单逐项链接；
   [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   的 `place` 参数在参考页与文章中分别补充 `inside` / `outside` / `orig`
   三种情况的示例。
+
 - 依赖：新增 `gridGraphics`（base 图矢量重绘）与 `grDevices`；`cowplot`
   / `patchwork` 为可选 `Suggests`（仅在
   [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)

@@ -164,7 +164,10 @@ real gtable row or column of its own, so it is never clipped and never
 overlaps the axis labels; anno_track() collects elements, and the
 elements (rect, point, text, segment, triangle) take aes() mappings like
 layers, reuse the plot’s trained scales, aggregate groups and follow
-facets, free scales, flipped and cluster-reordered axes. anno_plot()
+facets, free scales, flipped and cluster-reordered axes. Colour
+annotations show standard ggplot2 legends by default
+(`show.legend = TRUE`, mapped aesthetics or manual colour vectors);
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
 embeds an existing ggplot, grob, patchwork / cowplot composition or base
 plot inside a track cell.
 
