@@ -421,9 +421,13 @@ place the object inside it.
 | `x`, `y` | Centre of the embedded plot inside the track cell, in npc (`0.5` = centre). |
 | `width`, `height` | Size of the embedded plot as a fraction of the track cell (`1` = fill). |
 
-A base `recordedplot` is rasterised with the `png` package so it stays
-inside the track. `across = TRUE` is not meaningful for embedded plots
-and is ignored.
+A base `recordedplot` is redrawn as a vector grob with `gridGraphics`,
+so it stays inside the track and remains editable. Because
+`gridGraphics` replays the display list at the actual track-cell size,
+record base plots with compact margins,
+e.g. `par(mar = c(1.8, 1.8, 1.0, 0.4))`, before calling
+[`grDevices::recordPlot()`](https://rdrr.io/r/grDevices/recordplot.html).
+`across = TRUE` is not meaningful for embedded plots and is ignored.
 
 ``` r
 
@@ -714,14 +718,16 @@ z_trt <- d_hm$z_sample[
 z_untrt <- d_hm$z_sample[
   d_hm$sample %in% sample_meta$sample[sample_meta$dex == "untrt"]
 ]
-grDevices::png(tempfile(fileext = ".png"), width = 900, height = 300)
+grDevices::pdf(NULL)
 grDevices::dev.control(displaylist = "enable")
+op <- par(mar = c(1.8, 1.8, 0.8, 0.4), cex = 0.7)
 plot(density(z_trt), col = "#E31A1C", lwd = 2, main = "",
      xlab = "z-score", ylab = "density", xlim = range(d_hm$z_sample))
 lines(density(z_untrt), col = "#1E78B4", lwd = 2)
 legend("topright", legend = c("trt", "untrt"),
-       col = c("#E31A1C", "#1E78B4"), lwd = 2, bty = "n", cex = 0.8)
+       col = c("#E31A1C", "#1E78B4"), lwd = 2, bty = "n", cex = 0.7)
 base_density <- grDevices::recordPlot()
+par(op)
 grDevices::dev.off()
 #> agg_png 
 #>       2

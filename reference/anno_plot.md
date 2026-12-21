@@ -3,8 +3,9 @@
 Embeds a plot object inside an
 [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md).
 The object can be a `grid` grob, a `ggplot`, a `patchwork` / `cowplot`
-composition, a base `recordedplot` (rasterised with png), or a function
-returning one of these. A list of objects is recycled across panels.
+composition, a base `recordedplot` (redrawn as a vector grob with
+gridGraphics), or a function returning one of these. A list of objects
+is recycled across panels.
 
 ## Usage
 

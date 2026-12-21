@@ -62,8 +62,9 @@
     `cowplot` 拼图、base `recordedplot`、对象列表（按 panel 循环）
     以及按 panel 调用的 function。`anno_track(height = )` 决定 cell
     大小， `x` / `y` / `width` / `height` 决定对象在 cell
-    内的位置与占比；base 图通过 `png` 栅格化，避免 child viewport
-    溢出轨道。嵌入小图保留自身默认样式。
+    内的位置与占比；base 图通过 `gridGraphics` 重绘为矢量
+    grob（不使用图片），因此保持可编辑并与轨道 cell
+    对齐。嵌入小图保留自身默认样式。
 - **可映射的注释**：所有元素都像图层一样接受 `mapping = aes(...)` 与
   `data =`， 在
   [`ggplot_build()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html)
@@ -128,11 +129,11 @@
   [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   的 `place` 参数在参考页与文章中分别补充 `inside` / `outside` / `orig`
   三种情况的示例。
-- 依赖：仅新增 `grDevices`；`cowplot` / `png` / `patchwork` 为可选
-  `Suggests` （仅在
+- 依赖：新增 `gridGraphics`（base 图矢量重绘）与 `grDevices`；`cowplot`
+  / `patchwork` 为可选 `Suggests`（仅在
   [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
-  嵌入对应类型对象时需要）；不再需要 `ggiraphExtra` / `dplyr` /
-  `magrittr` / `magick`。
+  嵌入对应类型对象时需要）； 不再需要 `ggiraphExtra` / `dplyr` /
+  `magrittr` / `magick` / `png`。
 
 ## ggutils 0.0.3
 
