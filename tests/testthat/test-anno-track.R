@@ -774,3 +774,97 @@ test_that("gap sits between the panel and the track on all four sides", {
   pr <- gr$layout$l[grepl("^panel", gr$layout$name)][1]
   expect_equal(tr, pr + 2L)
 })
+
+## ---------------------------------------------------------------------------
+## anno_plot(): embedded plots inside a track cell
+## ---------------------------------------------------------------------------
+
+test_that("anno_plot validates its parameters", {
+  d <- anno_base_data()
+  spark <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_line()
+
+  expect_error(anno_plot(), "Supply a plot object")
+  expect_error(anno_plot(spark, x = NA_real_), "finite")
+  expect_error(anno_plot(spark, width = 0), "positive")
+  expect_error(anno_plot(spark, height = -1), "positive")
+  expect_error(anno_plot(spark, width = c(0.5, 0.8)), "finite")
+})
+
+test_that("anno_plot embeds a ggplot and honours the viewport parameters", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  spark <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_line()
+
+  q <- p + anno_track("top", height = 1.5,
+                      anno_plot(spark, x = 0.3, y = 0.7,
+                                width = 0.8, height = 0.6))
+  b <- ggplot2::ggplot_build(q)
+  r <- attr(b, "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_identical(r$type, "plot")
+  expect_s3_class(r$rows$plot[[1]], "ggplot")
+  expect_equal(unlist(r$params[c("x", "y", "width", "height")]),
+               c(x = 0.3, y = 0.7, width = 0.8, height = 0.6))
+
+  g <- ggplot2::ggplotGrob(q)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-top-1-", g$layout$name))[1]]]
+  gt <- anno_find_grob(track, "gtable")[[1]]
+  expect_equal(as.numeric(gt$vp$x), 0.3)
+  expect_equal(as.numeric(gt$vp$y), 0.7)
+  expect_equal(as.numeric(gt$vp$width), 0.8)
+  expect_equal(as.numeric(gt$vp$height), 0.6)
+})
+
+test_that("anno_plot supports a function and a recycled list per panel", {
+  d <- anno_base_data()
+  d2 <- rbind(
+    transform(d, facet = "A"),
+    transform(d, facet = "B")
+  )
+  pf <- ggplot2::ggplot(d2, ggplot2::aes(cat, value)) +
+    ggplot2::geom_col() + ggplot2::facet_wrap(~facet)
+  s1 <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  s2 <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_line()
+
+  seen <- integer()
+  mk <- function(panel) {
+    seen <<- c(seen, panel)
+    if (identical(as.integer(panel), 2L)) s2 else s1
+  }
+  bf <- ggplot2::ggplot_build(pf + anno_track("top", height = 1.2, anno_plot(mk)))
+  panels <- attr(bf, "ggutils_anno")[[1]]$panels
+  expect_length(panels, 2L)
+  expect_setequal(seen, c(1L, 2L))
+  expect_identical(panels[[1]][[1]]$rows$plot[[1]], s1)
+  expect_identical(panels[[2]][[1]]$rows$plot[[1]], s2)
+
+  bl <- ggplot2::ggplot_build(
+    pf + anno_track("top", height = 1.2, anno_plot(list(s1, s2)))
+  )
+  panels <- attr(bl, "ggutils_anno")[[1]]$panels
+  expect_identical(panels[[1]][[1]]$rows$plot[[1]], s1)
+  expect_identical(panels[[2]][[1]]$rows$plot[[1]], s2)
+})
+
+test_that("anno_plot rasterises a base recordedplot inside the track", {
+  skip_if_not_installed("png")
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+
+  grDevices::pdf(file = NULL)
+  grDevices::dev.control(displaylist = "enable")
+  plot(1:5, main = "base")
+  rec <- grDevices::recordPlot()
+
+  q <- p + anno_track("top", height = 1.2, anno_plot(rec))
+
+  g <- ggplot2::ggplotGrob(q)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-top-1-", g$layout$name))[1]]]
+  expect_length(anno_find_grob(track, "rastergrob"), 1L)
+})
+
+test_that("anno_plot rejects unsupported objects", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  q <- p + anno_track("top", height = 1, anno_plot(1:5))
+  expect_error(ggplot2::ggplotGrob(q), "Unsupported embedded plot object")
+})

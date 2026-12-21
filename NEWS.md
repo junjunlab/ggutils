@@ -35,6 +35,11 @@
   * `anno_triangle()`：渐变三角形，`type = "RD" / "LU" / "RU" / "LD"` 四种朝向，
     `fill_cols` 自定义渐变色，`border` 描边。三角形按条带解析裁剪渐变（不再用
     白色多边形盖在色块上），任意背景色下都正确。
+  * 新增 `anno_plot()`：在轨道 cell 中嵌入已有图形，支持 `ggplot`、`grid` grob、
+    `patchwork` / `cowplot` 拼图、base `recordedplot`、对象列表（按 panel 循环）
+    以及按 panel 调用的 function。`anno_track(height = )` 决定 cell 大小，
+    `x` / `y` / `width` / `height` 决定对象在 cell 内的位置与占比；base 图通过
+    `png` 栅格化，避免 child viewport 溢出轨道。嵌入小图保留自身默认样式。
 * **可映射的注释**：所有元素都像图层一样接受 `mapping = aes(...)` 与 `data =`，
   在 `ggplot_build()` 时求值：
   * 位置键默认取图的 x / y 映射（`coord_flip()` 下自动跟随面板水平轴），与
@@ -82,8 +87,9 @@
   Cluster trees / Facets (facet_gridn) / Annotation tracks），Articles 菜单逐项链接；
   `anno_track()` 的 `place` 参数在参考页与文章中分别补充 `inside` / `outside` /
   `orig` 三种情况的示例。
-* 依赖：仅新增 `grDevices`；不再需要 `ggiraphExtra` / `dplyr` / `magrittr` /
-  `magick`。
+* 依赖：仅新增 `grDevices`；`cowplot` / `png` / `patchwork` 为可选 `Suggests`
+  （仅在 `anno_plot()` 嵌入对应类型对象时需要）；不再需要 `ggiraphExtra` /
+  `dplyr` / `magrittr` / `magick`。
 
 # ggutils 0.0.3
 

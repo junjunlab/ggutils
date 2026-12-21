@@ -167,9 +167,35 @@
   .anno_local_map(aes, vals)
 }
 
+## Resolve an embedded plot element.  No positional key is needed: the plot
+## fills its track cell.  A function may generate one object per panel; a list
+## of objects is recycled across panels.
+.anno_resolve_plot <- function(elem, panel) {
+  params <- elem$params
+  obj <- params$plot
+  if (is.function(obj)) {
+    obj <- tryCatch(
+      obj(panel = panel),
+      error = function(e) {
+        msg <- conditionMessage(e)
+        if (grepl("unused argument", msg, fixed = TRUE)) return(obj())
+        cli::cli_abort("Failed to build the embedded plot: {msg}")
+      }
+    )
+  } else if (is.list(obj) && !grid::is.grob(obj) &&
+             !inherits(obj, "ggplot") && !inherits(obj, "patchwork") &&
+             !inherits(obj, "recordedplot") && !inherits(obj, "gtable")) {
+    if (!length(obj)) cli::cli_abort("{.arg plot} list is empty.")
+    obj <- obj[[((panel - 1L) %% length(obj)) + 1L]]
+  }
+  rows <- data.frame(pos = 0.5, half = 0.5)
+  rows$plot <- list(obj)
+  list(type = "plot", params = params, rows = rows)
+}
+
 ## Resolve one element against one panel.
 .anno_resolve_elem <- function(elem, plot, data_plot, mapping_plot, built,
-                               view, horiz, key_aes) {
+                               view, horiz, key_aes, panel = NULL) {
   m <- elem$mapping
   params <- elem$params
   d <- elem$data %||% data_plot
@@ -180,6 +206,9 @@
   }
   if (identical(elem$type, "triangle")) {
     return(.anno_resolve_triangle(elem, plot, data_plot, view, key_aes))
+  }
+  if (identical(elem$type, "plot")) {
+    return(.anno_resolve_plot(elem, panel))
   }
 
   ## ---- 1. focal key -------------------------------------------------------
@@ -530,7 +559,8 @@
       if (is.null(view)) next
       for (j in seq_along(spec$elements)) {
         res <- .anno_resolve_elem(spec$elements[[j]], plot, data_plot,
-                                  mapping_plot, built, view, horiz, key_aes)
+                                  mapping_plot, built, view, horiz, key_aes,
+                                  panel = pid)
         if (!is.null(res$rows) && nrow(res$rows)) {
           d <- res$rows
           d$.pid <- pid
@@ -550,7 +580,7 @@
       if (is.null(view)) return(NULL)
       lapply(spec$elements, function(elem) {
         res <- .anno_resolve_elem(elem, plot, data_plot, mapping_plot, built,
-                                  view, horiz, key_aes)
+                                  view, horiz, key_aes, panel = pid)
         res$side <- spec$side
         res
       })

@@ -80,6 +80,7 @@ p + geom_anno_triangle(x = c(2, 5), y = c(2, 5), type = "RD",
 \code{\link[=geom_anno_text]{geom_anno_text()}}, \code{\link[=anno_triangle]{anno_triangle()}}
 
 Other annotation tracks: 
+\code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},
 \code{\link{anno_segment}()},

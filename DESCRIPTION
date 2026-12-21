@@ -30,7 +30,9 @@ Imports:
 Suggests:
     ComplexHeatmap,
     circlize,
+    cowplot,
     knitr,
+    png,
     patchwork,
     pkgdown,
     ragg,

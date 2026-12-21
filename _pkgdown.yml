@@ -52,7 +52,9 @@ reference:
       overlaps the axis labels; anno_track() collects elements, and the
       elements (rect, point, text, segment, triangle) take aes() mappings like
       layers, reuse the plot's trained scales, aggregate groups and follow
-      facets, free scales, flipped and cluster-reordered axes.
+      facets, free scales, flipped and cluster-reordered axes. anno_plot()
+      embeds an existing ggplot, grob, patchwork / cowplot composition or base
+      plot inside a track cell.
     contents:
       - anno_track
       - anno_rect
@@ -60,6 +62,7 @@ reference:
       - anno_text
       - anno_segment
       - anno_triangle
+      - anno_plot
 
   - title: In-panel annotations
     desc: >

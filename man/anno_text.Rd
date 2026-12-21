@@ -98,6 +98,7 @@ p + anno_track("top", height = 0.5,
 \code{\link[=anno_triangle]{anno_triangle()}}
 
 Other annotation tracks: 
+\code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},
 \code{\link{anno_segment}()},

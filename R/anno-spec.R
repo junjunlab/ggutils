@@ -44,8 +44,8 @@
 #'
 #' @param side Side of the panel to attach the track to.
 #' @param ... Annotation elements created by [anno_rect()], [anno_point()],
-#'   [ggutils::anno_text()], [anno_segment()] or [anno_triangle()].  They are drawn in
-#'   the order given.
+#'   [ggutils::anno_text()], [anno_segment()], [anno_triangle()] or
+#'   [anno_plot()].  They are drawn in the order given.
 #' @param height Thickness of the track in cm (perpendicular to the axis).
 #' @param gap Distance between the panel and the track in cm.
 #' @param panel Facet value(s) to annotate, e.g. `panel = "cell type1"`.
@@ -64,7 +64,7 @@
 #' @return An object of class `ggutils_anno_track` to be added to a ggplot with
 #'   `+`.
 #' @seealso [anno_rect()], [anno_point()], [ggutils::anno_text()], [anno_segment()],
-#'   [anno_triangle()]
+#'   [anno_triangle()], [anno_plot()]
 #' @family annotation tracks
 #' @export
 #' @examples
@@ -137,7 +137,7 @@ anno_track <- function(side = c("top", "bottom", "left", "right"),
   if (!all(ok)) {
     cli::cli_abort(c(
       "All arguments in {.code ...} must be annotation elements.",
-      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_text}, {.fn anno_segment} or {.fn anno_triangle}."
+      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_text}, {.fn anno_segment}, {.fn anno_triangle} or {.fn anno_plot}."
     ))
   }
   structure(
@@ -438,6 +438,53 @@ anno_triangle <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                  linewidth = linewidth, linetype = linetype, alpha = alpha,
                  n_bins = n_bins, extend = extend)
   .anno_new_elem("triangle", mapping, data, params, FALSE, inherit)
+}
+
+#' Embedded plot annotation element
+#'
+#' Embeds a plot object inside an [anno_track()].  The object can be a `grid`
+#' grob, a `ggplot`, a `patchwork` / `cowplot` composition, a base
+#' `recordedplot` (rasterised with \pkg{png}), or a function returning
+#' one of these.  A list of objects is recycled across panels.
+#'
+#' @inheritParams anno_track
+#' @param plot Plot object, list of plot objects, or a function returning one.
+#'   A function is called with `panel = <panel id>`; use `function(...) ...`
+#'   when the panel id is not needed.
+#' @param x,y Centre of the embedded plot inside the track cell, in npc
+#'   coordinates (`0.5` = centre).
+#' @param width,height Size of the embedded plot as a fraction of the track
+#'   cell (`1` = fill the cell).
+#' @param inherit Unused; kept for symmetry with the other elements.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [anno_point()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:5)), value = 1:5)
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' spark <- ggplot(df, aes(cat, value)) + geom_line() + theme_void()
+#' p + anno_track("top", height = 1.5, anno_plot(spark))
+anno_plot <- function(plot = NULL, x = 0.5, y = 0.5, width = 1, height = 1,
+                      inherit = "auto") {
+  if (is.null(plot)) {
+    cli::cli_abort("Supply a plot object to {.fn anno_plot}.")
+  }
+  num1 <- function(v, nm, positive = FALSE) {
+    if (!is.numeric(v) || length(v) != 1L || !is.finite(v) ||
+        (positive && v <= 0)) {
+      cli::cli_abort("{.arg {nm}} must be a single finite {if (positive) 'positive' else ''} number.")
+    }
+    as.numeric(v)
+  }
+  x <- num1(x, "x")
+  y <- num1(y, "y")
+  width <- num1(width, "width", TRUE)
+  height <- num1(height, "height", TRUE)
+  params <- list(plot = plot, x = x, y = y, width = width, height = height)
+  .anno_new_elem("plot", NULL, NULL, params, FALSE, inherit)
 }
 
 #' @exportS3Method ggplot2::ggplot_add

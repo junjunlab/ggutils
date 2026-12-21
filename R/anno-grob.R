@@ -404,6 +404,55 @@ makeContent.ggutils_anno_rotrect <- function(x) {
                      arrow = p$arrow)
 }
 
+## Convert a user-supplied plot object into a grid grob for an embedded plot.
+.anno_object_to_grob <- function(obj) {
+  if (grid::is.grob(obj)) return(obj)
+  if (inherits(obj, "ggplot")) return(ggplot2::ggplotGrob(obj))
+  if (inherits(obj, "patchwork")) {
+    if (requireNamespace("patchwork", quietly = TRUE)) {
+      g <- tryCatch(patchwork::patchworkGrob(obj), error = function(e) NULL)
+      if (!is.null(g)) return(g)
+    }
+    return(ggplot2::ggplotGrob(obj))
+  }
+  if (inherits(obj, "recordedplot")) {
+    if (!requireNamespace("png", quietly = TRUE)) {
+      cli::cli_abort(
+        "Embedding a base {.cls recordedplot} needs the {.pkg png} package."
+      )
+    }
+    ## Rasterise the recorded base plot: replaying it as a grid grob ignores
+    ## the track viewport, while a rasterGrob always stays inside its cell.
+    tmp <- tempfile(fileext = ".png")
+    grDevices::png(tmp, width = 1000, height = 500, res = 150)
+    grDevices::dev.control(displaylist = "enable")
+    grDevices::replayPlot(obj)
+    grDevices::dev.off()
+    img <- png::readPNG(tmp)
+    return(grid::rasterGrob(img, x = 0.5, y = 0.5, width = 1, height = 1,
+                            interpolate = TRUE))
+  }
+  cli::cli_abort(c(
+    "Unsupported embedded plot object: {.cls {class(obj)[1]}}.",
+    i = "Supply a {.cls grob}, {.cls ggplot}, {.cls patchwork}, {.cls cowplot} or base {.cls recordedplot} object."
+  ))
+}
+
+.anno_grob_plot <- function(r, horiz) {
+  p <- r$params
+  obj <- r$rows$plot[[1L]]
+  g <- .anno_object_to_grob(obj)
+  vp <- grid::viewport(
+    x = p$x %||% 0.5, y = p$y %||% 0.5,
+    width = p$width %||% 1, height = p$height %||% 1,
+    just = "centre", clip = "on"
+  )
+  ## Put the viewport on the converted grob itself: base plots captured by
+  ## gridGraphics carry child viewports that otherwise ignore a wrapper gTree.
+  g$vp <- vp
+  g
+}
+
 .anno_panel_grob <- function(elems, horiz) {
   grobs <- list()
   for (r in elems) {
@@ -415,6 +464,7 @@ makeContent.ggutils_anno_rotrect <- function(x) {
       text = .anno_grob_text(r, horiz),
       segment = .anno_grob_segment(r, horiz),
       triangle = .anno_grob_triangle(r, horiz),
+      plot = .anno_grob_plot(r, horiz),
       NULL
     )
     if (!is.null(g)) grobs <- c(grobs, list(g))

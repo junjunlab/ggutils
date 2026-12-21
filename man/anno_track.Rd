@@ -21,8 +21,8 @@ anno_track(
 \item{side}{Side of the panel to attach the track to.}
 
 \item{...}{Annotation elements created by \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}},
-\code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}} or \code{\link[=anno_triangle]{anno_triangle()}}.  They are drawn in
-the order given.}
+\code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}} or
+\code{\link[=anno_plot]{anno_plot()}}.  They are drawn in the order given.}
 
 \item{height}{Thickness of the track in cm (perpendicular to the axis).}
 
@@ -102,9 +102,10 @@ p + anno_track("bottom", height = 0.5, place = "orig",
 }
 \seealso{
 \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}}, \code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}},
-\code{\link[=anno_triangle]{anno_triangle()}}
+\code{\link[=anno_triangle]{anno_triangle()}}, \code{\link[=anno_plot]{anno_plot()}}
 
 Other annotation tracks: 
+\code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},
 \code{\link{anno_segment}()},
