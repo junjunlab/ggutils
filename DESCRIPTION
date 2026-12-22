@@ -6,14 +6,19 @@ Authors@R:
            email = "1138976957@qq.com")
 Author: Zhang Jun [aut, cre]
 Maintainer: Zhang Jun <1138976957@qq.com>
-Description: A collection of utility functions for 'ggplot2'. It currently
-    provides 'guide_axis_smart()', a smart axis guide for discrete axes with
-    many categories: it selects which labels to show, arranges them
-    overlap-free over several rows or columns, and connects each label to
-    its tick with a leader line. The package is meant to grow with further
-    'ggplot2' helpers. The overlap-free one-dimensional arrangement is a
-    port of the 'smartAlign' algorithm from the 'circlize' package and of
-    the box arrangement from the 'ComplexHeatmap' package.
+Description: Utilities extending 'ggplot2' with annotation tracks, smart
+    axis labelling and non-standard plot layouts. Annotation tracks place
+    rectangles, points, segments, text, triangles, custom plots and zoomed
+    panel insets around the main panel, with mapped or manual legends,
+    facet-aware placement and optional connectors to the main panel. Axis
+    helpers include a smart discrete-axis guide that selects and arranges
+    labels without overlap over several rows or columns with leader lines,
+    and clustered guides and scales that follow dendrogram-reordered axes.
+    Spiral coordinates and grid faceting with independent row and column
+    counts provide additional layouts; lower-level helpers expose
+    overlap-free label arrangement, box packing and cluster ordering. The
+    overlap-free arrangement ports the 'smartAlign' algorithm from
+    'circlize' and the box arrangement from 'ComplexHeatmap'.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true

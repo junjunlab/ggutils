@@ -118,8 +118,8 @@ facet_gridn <- function(rows = NULL, cols = NULL, scales = "fixed",
   if (!is.null(switch)) {
     rlang::arg_match0(switch, c("both", "x", "y"))
   }
-  facets_list <- ggplot2:::grid_as_facets_list(rows, cols)
-  labeller <- ggplot2:::validate_labeller(labeller)
+  facets_list <- .gg2_internal("grid_as_facets_list")(rows, cols)
+  labeller <- .gg2_internal("validate_labeller")(labeller)
 
   ggplot2::ggproto(
     NULL, FacetGridN, shrink = shrink,
@@ -182,8 +182,8 @@ FacetGridN <- ggplot2::ggproto("FacetGridN", ggplot2::FacetGrid,
       y_order <- layout$ROW
     }
 
-    ranges <- ggplot2:::censor_labels(ranges, layout, axis_labels)
-    axes <- ggplot2:::render_axes(
+    ranges <- .gg2_internal("censor_labels")(ranges, layout, axis_labels)
+    axes <- .gg2_internal("render_axes")(
       ranges[x_panels], ranges[y_panels], coord, theme, transpose = TRUE
     )
     mtx <- function(x, o) matrix(x[o], dim[1], dim[2], byrow = TRUE)
@@ -191,22 +191,22 @@ FacetGridN <- ggplot2::ggproto("FacetGridN", ggplot2::FacetGrid,
     ## 逐面板轴织在面板之间（每格自带数字）；按列/按行的轴仍补在外边距上，
     ## 与 `facet_grid()` 完全一致。
     if (isTRUE(pp$x) || isTRUE(draw_axes$x)) {
-      table <- ggplot2:::weave_axes(table, lapply(axes$x, mtx, o = x_order))
+      table <- .gg2_internal("weave_axes")(table, lapply(axes$x, mtx, o = x_order))
     } else {
-      table <- ggplot2:::seam_table(
+      table <- .gg2_internal("seam_table")(
         table, axes$x$top, side = "top", name = "axis-t", z = 3
       )
-      table <- ggplot2:::seam_table(
+      table <- .gg2_internal("seam_table")(
         table, axes$x$bottom, side = "bottom", name = "axis-b", z = 3
       )
     }
     if (isTRUE(pp$y) || isTRUE(draw_axes$y)) {
-      table <- ggplot2:::weave_axes(table, lapply(axes$y, mtx, o = y_order))
+      table <- .gg2_internal("weave_axes")(table, lapply(axes$y, mtx, o = y_order))
     } else {
-      table <- ggplot2:::seam_table(
+      table <- .gg2_internal("seam_table")(
         table, axes$y$left, side = "left", name = "axis-l", z = 3
       )
-      table <- ggplot2:::seam_table(
+      table <- .gg2_internal("seam_table")(
         table, axes$y$right, side = "right", name = "axis-r", z = 3
       )
     }

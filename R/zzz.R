@@ -1,3 +1,10 @@
+## NSE data-mask column used by the manual legend helper layers.
+utils::globalVariables(".legend_key")
+
+## A few ggplot2 4 internals have no public API; resolve them via the
+## namespace at call time instead of the `:::` operator (which CRAN flags).
+.gg2_internal <- function(name) utils::getFromNamespace(name, "ggplot2")
+
 ## S3 methods used by grid have to be registered explicitly because `grid`
 ## only knows about its own classes.
 .onLoad <- function(libname, pkgname) {

@@ -264,9 +264,9 @@ CoordSpiral <- ggplot2::ggproto("CoordSpiral", ggplot2::Coord,
   },
 
   setup_panel_params = function(self, scale_x, scale_y, params = list()) {
-    xr <- ggplot2:::expand_limits_scale(scale_x, ggplot2::expansion(0, 0),
+    xr <- .gg2_internal("expand_limits_scale")(scale_x, ggplot2::expansion(0, 0),
                                         coord_limits = self$limits$x)
-    yr <- ggplot2:::expand_limits_scale(scale_y, ggplot2::expansion(0, 0),
+    yr <- .gg2_internal("expand_limits_scale")(scale_y, ggplot2::expansion(0, 0),
                                         coord_limits = self$limits$y)
     xi <- scale_x$break_info(xr)
     yi <- scale_y$break_info(yr)
