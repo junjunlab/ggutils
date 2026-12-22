@@ -4,6 +4,8 @@ Version: 0.0.4
 Authors@R:
     person("Zhang Jun", role = c("aut", "cre"),
            email = "1138976957@qq.com")
+Author: Zhang Jun [aut, cre]
+Maintainer: Zhang Jun <1138976957@qq.com>
 Description: A collection of utility functions for 'ggplot2'. It currently
     provides 'guide_axis_smart()', a smart axis guide for discrete axes with
     many categories: it selects which labels to show, arranges them
@@ -19,6 +21,7 @@ Depends:
     R (>= 4.1.0)
 Imports:
     cli,
+    S7,
     ggplot2 (>= 4.0.0),
     gridGraphics,
     grDevices,

@@ -447,6 +447,199 @@ makeContent.ggutils_anno_rotrect <- function(x) {
   g
 }
 
+## Axis style (text + ticks) taken from the main plot theme so the overlay
+## axes of a zoom inset look identical to the main plot's axes.
+.anno_zoom_axis_style <- function(plot) {
+  th <- tryCatch(plot$theme, error = function(e) NULL)
+  el <- function(nm) {
+    tryCatch(ggplot2::calc_element(nm, th), error = function(e) NULL)
+  }
+  text_style <- function(x) {
+    if (is.null(x) || inherits(x, "element_blank")) return(NULL)
+    pr <- tryCatch(S7::props(x), error = function(e) NULL)
+    if (is.null(pr)) return(NULL)
+    list(
+      family = if (!is.null(pr$family) && nzchar(pr$family)) pr$family else "",
+      face = pr$face %||% "plain",
+      colour = pr$colour %||% "grey20",
+      size = pr$size %||% 8.8,
+      angle = pr$angle %||% 0,
+      hjust = pr$hjust %||% 0.5,
+      vjust = pr$vjust %||% 0.5,
+      margin = pr$margin
+    )
+  }
+  line_style <- function(x) {
+    if (is.null(x) || inherits(x, "element_blank")) return(NULL)
+    pr <- tryCatch(S7::props(x), error = function(e) NULL)
+    if (is.null(pr)) return(NULL)
+    list(colour = pr$colour %||% "grey20",
+         linewidth = pr$linewidth %||% 0.5,
+         linetype = pr$linetype %||% 1,
+         lineend = pr$lineend %||% "butt")
+  }
+  tick_len <- function(a) {
+    u <- el(paste0("axis.ticks.length.", a))
+    if (is.null(u) || inherits(u, "element_blank")) grid::unit(2.75, "pt") else u
+  }
+  list(
+    x = list(text = text_style(el("axis.text.x.bottom")),
+             tick = line_style(el("axis.ticks.x.bottom")),
+             tick_len = tick_len("x")),
+    y = list(text = text_style(el("axis.text.y.left")),
+             tick = line_style(el("axis.ticks.y.left")),
+             tick_len = tick_len("y"))
+  )
+}
+
+## Pre-compute tick positions / labels of the zoom plot (npc in its panel)
+## so both the padding calculation and the overlay axis drawing can reuse one
+## ggplot_build().
+.anno_zoom_axes_data <- function(zp) {
+  if (!inherits(zp, "ggplot")) return(NULL)
+  zb <- tryCatch(ggplot2::ggplot_build(zp), error = function(e) NULL)
+  if (is.null(zb)) return(NULL)
+  pp <- tryCatch(zb$layout$panel_params[[1L]], error = function(e) NULL)
+  if (is.null(pp)) return(NULL)
+  axis_df <- function(a) {
+    vs <- pp[[a]]
+    if (is.null(vs)) return(NULL)
+    br <- tryCatch(vs$get_breaks(), error = function(e) NULL)
+    lb <- tryCatch(vs$get_labels(), error = function(e) NULL)
+    pos <- tryCatch(vs$rescale(br), error = function(e) NULL)
+    if (!length(br) || is.null(pos)) return(NULL)
+    pos <- suppressWarnings(as.numeric(pos))
+    n <- length(pos)
+    if (length(lb) < n) lb <- rep_len(lb, n)
+    lb <- as.character(lb[seq_len(n)])
+    keep <- is.finite(pos) & pos >= 0 & pos <= 1 &
+      !is.na(lb) & nzchar(lb)
+    if (!any(keep)) return(NULL)
+    data.frame(label = lb[keep], pos = pos[keep], stringsAsFactors = FALSE)
+  }
+  list(x = axis_df("x"), y = axis_df("y"))
+}
+
+.anno_unit_cm <- function(u, default = 0) {
+  if (is.null(u)) return(default)
+  v <- tryCatch(grid::convertWidth(u, "cm", valueOnly = TRUE),
+                error = function(e) NA_real_)
+  if (!is.finite(v)) return(default)
+  v
+}
+
+## Space (cm) needed outside the zoom box on the bottom (x labels) and left
+## (y labels) edges, derived from the overlay axis style and label lengths.
+.anno_zoom_axes_pad <- function(data, style, p) {
+  out <- c(x = 0, y = 0)
+  for (a in c("x", "y")) {
+    df <- data[[a]]
+    if (is.null(df) || !nrow(df)) next
+    st <- style[[a]] %||% list()
+    tx <- st$text
+    tick_cm <- .anno_unit_cm(st$tick_len, 2.75 / 72.27 * 2.54)
+    size_pt <- if (!is.null(p$axes_size)) p$axes_size * .anno_pt else
+      (if (!is.null(tx)) tx$size else 8.8)
+    if (!is.null(tx) && !is.null(tx$margin)) {
+      m <- if (identical(a, "x")) tx$margin[1] else tx$margin[2]
+      marg_cm <- .anno_unit_cm(m, 0)
+    } else {
+      marg_cm <- 2.2 / 72.27 * 2.54
+    }
+    if (identical(a, "x")) {
+      txt_cm <- size_pt * 1.2 / 72.27 * 2.54
+    } else {
+      txt_cm <- max(nchar(df$label)) * size_pt * 0.52 / 72.27 * 2.54
+    }
+    out[a] <- tick_cm + marg_cm + txt_cm + 0.10
+  }
+  out
+}
+
+## Draw small axis ticks / tick labels just OUTSIDE the zoom box (bottom and
+## left edges, like the main plot's axes) when `align_panel = TRUE` and
+## `axes = TRUE`: the plot panel still fills the whole track cell (aligned
+## with the main panel) and the coordinates sit outside the border.  Font
+## size / colour / face / family / angle, tick length / colour / line type
+## and label margins follow the main plot's axis theme elements.
+.anno_zoom_overlay_axes <- function(data, p, style, x, y, w, h) {
+  fallback_text <- list(family = "", face = "plain", colour = "grey20",
+                        size = 8.8, angle = 0, hjust = 0.5, vjust = 0.5,
+                        margin = NULL)
+  fallback_tick <- list(colour = "grey20", linewidth = 0.5, linetype = 1,
+                        lineend = "butt")
+  left <- grid::unit(x - w / 2, "npc")
+  bottom <- grid::unit(y - h / 2, "npc")
+  out <- list()
+  xa <- data$x
+  if (!is.null(xa) && nrow(xa)) {
+    st <- style$x
+    tx <- if (is.null(st)) fallback_text else st$text
+    tk <- if (is.null(st)) fallback_tick else (st$tick %||% fallback_tick)
+    tl <- if (is.null(st)) grid::unit(2.75, "pt") else
+      (st$tick_len %||% grid::unit(2.75, "pt"))
+    fs <- if (!is.null(p$axes_size)) p$axes_size * .anno_pt else tx$size
+    xn <- grid::unit(x - w / 2 + xa$pos * w, "npc")
+    gp_txt <- grid::gpar(
+      col = tx$colour, fontsize = fs,
+      fontfamily = tx$family, fontface = tx$face
+    )
+    y_lab <- bottom - tl
+    if (!is.null(tx$margin)) y_lab <- y_lab - tx$margin[1]
+    hj <- ifelse(xa$pos < 0.02, 0, ifelse(xa$pos > 0.98, 1, tx$hjust))
+    gr <- list()
+    if (!is.null(tx)) {
+      gr <- c(gr, list(grid::textGrob(
+        xa$label, x = xn, y = y_lab,
+        hjust = hj, vjust = tx$vjust, rot = tx$angle,
+        gp = gp_txt
+      )))
+    }
+    if (!is.null(st$tick) || is.null(style)) {
+      gr <- c(list(grid::segmentsGrob(
+        x0 = xn, y0 = bottom, x1 = xn, y1 = bottom - tl,
+        gp = grid::gpar(col = tk$colour, lwd = tk$linewidth * .anno_pt,
+                        lty = tk$linetype, lineend = tk$lineend)
+      )), gr)
+    }
+    out <- c(out, gr)
+  }
+  ya <- data$y
+  if (!is.null(ya) && nrow(ya)) {
+    st <- style$y
+    tx <- if (is.null(st)) fallback_text else st$text
+    tk <- if (is.null(st)) fallback_tick else (st$tick %||% fallback_tick)
+    tl <- if (is.null(st)) grid::unit(2.75, "pt") else
+      (st$tick_len %||% grid::unit(2.75, "pt"))
+    fs <- if (!is.null(p$axes_size)) p$axes_size * .anno_pt else tx$size
+    yn <- grid::unit(y - h / 2 + ya$pos * h, "npc")
+    gp_txt <- grid::gpar(
+      col = tx$colour, fontsize = fs,
+      fontfamily = tx$family, fontface = tx$face
+    )
+    x_lab <- left - tl
+    if (!is.null(tx$margin)) x_lab <- x_lab - tx$margin[2]
+    vj <- ifelse(ya$pos > 0.98, 1, ifelse(ya$pos < 0.02, 0, tx$vjust))
+    gr <- list()
+    if (!is.null(tx)) {
+      gr <- c(gr, list(grid::textGrob(
+        ya$label, x = x_lab, y = yn,
+        hjust = tx$hjust, vjust = vj, rot = tx$angle,
+        gp = gp_txt
+      )))
+    }
+    if (!is.null(st$tick) || is.null(style)) {
+      gr <- c(list(grid::segmentsGrob(
+        x0 = left, y0 = yn, x1 = left - tl, y1 = yn,
+        gp = grid::gpar(col = tk$colour, lwd = tk$linewidth * .anno_pt,
+                        lty = tk$linetype, lineend = tk$lineend)
+      )), gr)
+    }
+    out <- c(out, gr)
+  }
+  out
+}
+
 ## Zoom inset: border / background box + the rebuilt zoom plot clipped to the
 ## box + optional text label.  Position and size follow anno_plot(): cell npc.
 .anno_grob_zoom <- function(r, horiz) {
@@ -494,6 +687,10 @@ makeContent.ggutils_anno_rotrect <- function(x) {
     )))
   }
   grobs <- c(grobs, list(g))
+  if (isTRUE(p$align_panel) && isTRUE(p$axes) && !is.null(r$axes_data)) {
+    grobs <- c(grobs, .anno_zoom_overlay_axes(r$axes_data, p, r$axes_style,
+                                              x, y, w, h))
+  }
   if (isTRUE(p$border)) {
     grobs <- c(grobs, list(grid::rectGrob(
       x = x, y = y, width = w, height = h,
@@ -1111,7 +1308,26 @@ makeContent.ggutils_anno_cross <- function(x) {
 
 ## Inject one track.  The panel cells are recomputed on every call because the
 ## previous track has shifted the panel rows / columns.
-.anno_inject_one <- function(g, built, track, side, id = 1L) {
+## Effective padding (cm) needed by zoom elements with outside axes in one
+## track: x = space below the box (bottom/top tracks), y = space left of the
+## box (right/left tracks).
+.anno_track_axes_pad <- function(track) {
+  out <- c(x = 0, y = 0)
+  if (is.null(track$panels)) return(out)
+  for (elems in track$panels) {
+    if (is.null(elems)) next
+    for (r in elems) {
+      if (is.null(r) || !identical(r$type, "zoom")) next
+      if (!isTRUE(r$params$align_panel) || !isTRUE(r$params$axes)) next
+      if (is.null(r$axes_data) || is.null(r$axes_style)) next
+      pad <- .anno_zoom_axes_pad(r$axes_data, r$axes_style, r$params)
+      out <- pmax(out, pad)
+    }
+  }
+  out
+}
+
+.anno_inject_one <- function(g, built, track, side, id = 1L, pad_below = 0) {
   cells <- .anno_cells(g, built)
   if (is.null(cells) || !nrow(cells)) return(g)
   sel <- track$selected
@@ -1128,6 +1344,35 @@ makeContent.ggutils_anno_cross <- function(x) {
   }
   height <- track$spec$height
   gap <- track$spec$gap
+  ## Zoom insets with outside axes need a little extra clearance: x labels
+  ## below / above the box on top / bottom tracks, y labels left of the box
+  ## on right tracks (left tracks get a dedicated padding column instead).
+  axpad <- .anno_track_axes_pad(track)
+  gap_x <- gap + 0
+  gap_y <- gap + 0
+  if (identical(side, "top") && axpad[["x"]] > 0) {
+    gap_y <- max(gap, axpad[["x"]])
+  }
+  if (axpad[["y"]] > 0) gap_x <- max(gap, axpad[["y"]])
+  ## Vertical tracks (left / right) draw the inset's x tick labels below the
+  ## box: insert a padding row under every panel row so those labels sit
+  ## between the panel and whatever follows (facet strips, bottom track, or
+  ## the main x axis row) instead of being overdrawn by it.
+  if (side %in% c("left", "right") && axpad[["x"]] > 0) {
+    ## Only upper facet rows need a pad row: the bottom-most row already has
+    ## the main x-axis row beneath it.  Adding one everywhere would detach
+    ## the main plot's x tick labels from the bottom of its panel.
+    bs <- sort(unique(cells$b), decreasing = TRUE)
+    if (length(bs) > 1L) {
+      for (bb in bs[-1L]) {
+        g <- gtable::gtable_add_rows(g, grid::unit(axpad[["x"]], "cm"),
+                                     pos = bb)
+      }
+      cells <- .anno_cells(g, built)
+      if (!is.null(sel)) cells <- cells[sel[cells$panel], , drop = FALSE]
+      if (!nrow(cells)) return(g)
+    }
+  }
   outside <- identical(place, "outside")
   cells$anchor <- if (outside) {
     .anno_outer_anchor(g, cells, side)
@@ -1161,11 +1406,18 @@ makeContent.ggutils_anno_cross <- function(x) {
     }
     if (horiz) {
       if (before) {
-        g <- gtable::gtable_add_rows(g, grid::unit(gap, "cm"), pos = pos)
+        g <- gtable::gtable_add_rows(g, grid::unit(gap_y, "cm"), pos = pos)
         g <- gtable::gtable_add_rows(g, grid::unit(height, "cm"), pos = pos)
       } else {
         g <- gtable::gtable_add_rows(g, grid::unit(height, "cm"), pos = pos)
-        g <- gtable::gtable_add_rows(g, grid::unit(gap, "cm"), pos = pos)
+        gap_b <- if (identical(side, "bottom")) max(gap, pad_below) else gap
+        g <- gtable::gtable_add_rows(g, grid::unit(gap_b, "cm"), pos = pos)
+        if (identical(side, "bottom") && axpad[["x"]] > 0) {
+          ## Extra row below a bottom track holds the inset's x tick labels
+          ## (between the track and the main plot's own x axis row).
+          g <- gtable::gtable_add_rows(g, grid::unit(axpad[["x"]], "cm"),
+                                       pos = at)
+        }
       }
       for (k in ks) {
         g <- gtable::gtable_add_grob(
@@ -1178,9 +1430,16 @@ makeContent.ggutils_anno_cross <- function(x) {
       if (before) {
         g <- gtable::gtable_add_cols(g, grid::unit(gap, "cm"), pos = pos)
         g <- gtable::gtable_add_cols(g, grid::unit(height, "cm"), pos = pos)
+        if (identical(side, "left") && axpad[["y"]] > 0) {
+          ## Extra column between the main y-axis labels and the zoom track
+          ## holds the inset's own y tick labels.
+          g <- gtable::gtable_add_cols(g, grid::unit(axpad[["y"]], "cm"),
+                                       pos = pos)
+          at <- at + 1L
+        }
       } else {
         g <- gtable::gtable_add_cols(g, grid::unit(height, "cm"), pos = pos)
-        g <- gtable::gtable_add_cols(g, grid::unit(gap, "cm"), pos = pos)
+        g <- gtable::gtable_add_cols(g, grid::unit(gap_x, "cm"), pos = pos)
       }
       for (k in ks) {
         g <- gtable::gtable_add_grob(
@@ -1493,7 +1752,18 @@ makeContent.ggutils_anno_zoom_conn <- function(x) {
     idx <- which(vapply(tracks, function(tr) identical(tr$spec$side, side), logical(1)))
     if (!length(idx)) next
     if (side %in% c("bottom", "right")) idx <- rev(idx)
-    for (i in idx) g <- .anno_inject_one(g, built, tracks[[i]], side, id = i)
+    pad_below <- 0
+    if (identical(side, "bottom")) {
+      for (tr in tracks) {
+        if (!(tr$spec$side %in% c("left", "right"))) next
+        ax <- .anno_track_axes_pad(tr)
+        pad_below <- max(pad_below, ax[["x"]])
+      }
+    }
+    for (i in idx) {
+      g <- .anno_inject_one(g, built, tracks[[i]], side, id = i,
+                            pad_below = pad_below)
+    }
   }
   g
 }
