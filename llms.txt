@@ -169,7 +169,11 @@ annotations show standard ggplot2 legends by default
 (`show.legend = TRUE`, mapped aesthetics or manual colour vectors);
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
 embeds an existing ggplot, grob, patchwork / cowplot composition or base
-plot inside a track cell.
+plot inside a track cell, and
+[`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
+magnifies a data region of the plot with a highlight rectangle and a
+rebuilt inset panel (continuous, discrete, flipped, log and faceted
+plots supported).
 
 - [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   [`print(`*`<ggutils_anno_track>`*`)`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
@@ -186,6 +190,8 @@ plot inside a track cell.
   : Gradient triangle annotation element
 - [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
   : Embedded plot annotation element
+- [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
+  : Zoomed inset annotation element
 
 ## In-panel annotations
 
