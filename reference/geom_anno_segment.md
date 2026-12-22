@@ -37,8 +37,8 @@ geom_anno_segment(
 - mapping:
 
   Aesthetic mapping created with
-  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html);
-  `x`, `y`, `xend` and `yend` are required, `colour`, `linewidth`,
+  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html); `x`,
+  `y`, `xend` and `yend` are required, `colour`, `linewidth`,
   `linetype`, `alpha` are understood.
 
 - data:
@@ -80,7 +80,7 @@ geom_anno_segment(
 - ...:
 
   Passed on to
-  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html).
+  [`ggplot2::layer()`](https://rdrr.io/pkg/ggplot2/man/layer.html).
 
 - na.rm:
 

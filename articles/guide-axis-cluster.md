@@ -185,9 +185,9 @@ position = ‘right’: tree to the right of the panel
 The tree can leave the labels because it no longer goes through a
 secondary axis: it is drawn straight into the final gtable, the only
 place that knows the geometry of every panel. That is also why
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-works – row facets own the y axis and column facets own the x axis, so
-each tree lands under its own strip.
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) works
+– row facets own the y axis and column facets own the x axis, so each
+tree lands under its own strip.
 
 ### No matrix needed
 
@@ -285,9 +285,8 @@ own strip
 
 ### The four `scales` modes: when the tree is recomputed
 
-[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
-/
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) /
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
 `scales` are picked up automatically; whether the tree is recomputed per
 panel depends only on whether that axis is free:
 
@@ -404,13 +403,11 @@ facet_wrap(nrow = 2): the 4 x trees land under their own panel’s strip
 
 ### `facet_grid()`: rows own y, columns own x
 
-In
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-the row facet decides y and the column facet decides x, so the **x tree
-sits under the column strip and the y tree on the left of each row**.
-Add two categorical columns and build a 2x2: `grp` splits the clusters
-in two (rows) and `prog` splits the genes into two marker sets
-(columns):
+In [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) the
+row facet decides y and the column facet decides x, so the **x tree sits
+under the column strip and the y tree on the left of each row**. Add two
+categorical columns and build a 2x2: `grp` splits the clusters in two
+(rows) and `prog` splits the genes into two marker sets (columns):
 
 ``` r
 
@@ -445,7 +442,7 @@ visible** – a discrete y axis drops empty levels per panel by default,
 and once it does, `fixed` and `free_y` look identical; without dropping,
 `fixed` tiles all clusters into every panel. And **the number of y trees
 does not change with `free` inside
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)**,
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)**,
 because the row itself is the y facet, so every row always has one y
 axis – `fixed` vs `free_y` only changes how many leaves a tree has.
 
@@ -507,14 +504,14 @@ is drawn once and lines up with both panels.
 
 Around a circle there is no “row above the panel” to put a tree in, so
 on a
-[`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
+[`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
 theta axis
 [`scale_x_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
 draws a **ring dendrogram**: leaves sit on a ring, every merge is an arc
 at another radius joined to its children by radial stubs
 (`type = "triangle"` uses straight chords to the merge point instead).
 The labels keep their normal
-[`guide_axis_theta()`](https://ggplot2.tidyverse.org/reference/guide_axis_theta.html)
+[`guide_axis_theta()`](https://rdrr.io/pkg/ggplot2/man/guide_axis_theta.html)
 look.
 
 `position` decides which side the ring tree goes to:
@@ -647,10 +644,9 @@ the r-axis tree can be combined with an x tree on the same plot.
 ### Facet scales: the trees follow the facet
 
 The previous sections all used
-[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
+[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html).
 Switching to
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-or
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) or
 [`facet_gridn()`](https://junjunlab.github.io/ggutils/reference/facet_gridn.md)
 needs no `free = TRUE`: `scale_*_cluster()` reads the facet’s `scales`
 directly, and whether the tree is per panel depends only on whether that

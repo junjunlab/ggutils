@@ -87,6 +87,8 @@ the inset looks inside the track cell.</p>
 <span>  label <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  label_size <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  align_panel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  axes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  axes_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  connect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  connect_colour <span class="op">=</span> <span class="st">"grey50"</span>,</span>
 <span>  connect_linewidth <span class="op">=</span> <span class="fl">0.6</span>,</span>
@@ -190,13 +192,33 @@ inset.</p></dd>
 
 
 <dt id="arg-align-panel">align_panel<a class="anchor" aria-label="anchor" href="#arg-align-panel"></a></dt>
-<dd><p>If <code>TRUE</code> (default), hide the inset's axes / tick labels / titles
-and zero its plot margins so the inset's data panel fills the whole track
-cell.  On a right / left track the cell height equals the main panel
-height and on a top / bottom track the cell width equals the main panel
-width, so the zoomed panel then lines up with the main panel along that
-axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
-<code>label</code> is drawn on top of the panel instead of reserving a title band.</p></dd>
+<dd><p>If <code>TRUE</code> (default), suppress the inset's native ggplot
+axes / titles and zero its plot margins so the inset's data panel fills
+the whole track cell.  On a right / left track the cell height equals the
+main panel height and on a top / bottom track the cell width equals the
+main panel width, so the zoomed panel lines up with the main panel along
+that axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
+<code>label</code> is drawn on top of the panel instead of reserving a title band.
+Set <code>FALSE</code> to keep the inset's native axes and title band (in which
+case <code>axes</code> is ignored).</p></dd>
+
+
+<dt id="arg-axes">axes<a class="anchor" aria-label="anchor" href="#arg-axes"></a></dt>
+<dd><p>If <code>TRUE</code> (default, with <code>align_panel = TRUE</code>), draw tick marks
+and tick labels just OUTSIDE the inset box (x below the box, y to its
+left), like the main plot's axes.  Their font size / colour / family /
+face / angle / margins and tick length / colour / line width / line type
+are copied from the main plot's axis theme.  The enclosing track
+automatically reserves the needed clearance (gap, padding row or column,
+and padding rows below upper facet rows) so the main plot's own x axis
+stays attached to its panel.  Set <code>FALSE</code> to hide the outside axes.
+Ignored when <code>align_panel = FALSE</code> or when a custom <code>zoom_plot</code> is
+supplied (the custom plot keeps its own axes).</p></dd>
+
+
+<dt id="arg-axes-size">axes_size<a class="anchor" aria-label="anchor" href="#arg-axes-size"></a></dt>
+<dd><p>Font size (mm) of the outside axis tick labels.  <code>NULL</code>
+(default) uses the main plot's axis text size; a number overrides it.</p></dd>
 
 
 <dt id="arg-connect">connect<a class="anchor" aria-label="anchor" href="#arg-connect"></a></dt>
@@ -258,6 +280,7 @@ flipped plot follows the swapped panel axes automatically.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>package 'ggplot2' was built under R version 4.5.3</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">df</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.2</span><span class="op">)</span></span></span>
@@ -280,6 +303,12 @@ flipped plot follows the swapped panel axes automatically.</p>
 <span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">4</span>, gap <span class="op">=</span> <span class="fl">0.3</span>,</span></span>
 <span class="r-in"><span>  <span class="fu">anno_zoom</span><span class="op">(</span>y <span class="op">=</span> <span class="fl">0.7</span>, height <span class="op">=</span> <span class="fl">0.5</span>, label <span class="op">=</span> <span class="st">"overview"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="anno_zoom-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## axis ticks / labels outside the inset box, styled like the main plot</span></span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">4</span>, gap <span class="op">=</span> <span class="fl">0.3</span>,</span></span>
+<span class="r-in"><span>  <span class="fu">anno_zoom</span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>            label <span class="op">=</span> <span class="st">"axes outside"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="anno_zoom-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -39,8 +39,8 @@ geom_anno_triangle(
 - mapping:
 
   Aesthetic mapping created with
-  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html);
-  `xmin`, `xmax`, `ymin` and `ymax` are required.
+  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html); `xmin`,
+  `xmax`, `ymin` and `ymax` are required.
 
 - data:
 
@@ -82,7 +82,7 @@ geom_anno_triangle(
 - ...:
 
   Passed on to
-  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html).
+  [`ggplot2::layer()`](https://rdrr.io/pkg/ggplot2/man/layer.html).
 
 - na.rm:
 

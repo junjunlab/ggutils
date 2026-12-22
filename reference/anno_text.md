@@ -35,9 +35,9 @@ anno_text(
 - mapping:
 
   Optional aesthetic mapping created with
-  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
-  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
-  The positional key defaults to the plot's own axis mapping, so
+  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). `fill`,
+  `colour`, `linewidth`, `linetype` and `alpha` are understood. The
+  positional key defaults to the plot's own axis mapping, so
   `anno_rect(aes(fill = group))` colours every category by `group`.
 
 - data:
@@ -58,7 +58,7 @@ anno_text(
 - size:
 
   Font size in mm (as in
-  [`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html)).
+  [`ggplot2::geom_text()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html)).
 
 - colour, alpha:
 

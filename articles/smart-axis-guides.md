@@ -7,16 +7,15 @@ the axis**.
 
 `ggplot2` draws panels, ticks and legends beautifully, but a few
 everyday situations still force you into hand-written
-[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) calls,
-`gtable` surgery, or simply giving up: 50 or 200 levels on a discrete
-axis piling up into an unreadable block; a cluster tree that has to hang
-beside a discrete axis with its leaves in the same order as the labels;
-facets where every panel should be scaled to its own data.
+[`theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html) calls, `gtable`
+surgery, or simply giving up: 50 or 200 levels on a discrete axis piling
+up into an unreadable block; a cluster tree that has to hang beside a
+discrete axis with its leaves in the same order as the labels; facets
+where every panel should be scaled to its own data.
 
 `ggutils` collects those into a handful of `guide_*()`, `scale_*()` and
 `facet_*()` functions, and it stays inside the `ggplot2` idiom — your
-layers and
-[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) are
+layers and [`theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html) are
 untouched, only the axis and facet layer gains something.
 
 | What you are facing | What to reach for |
@@ -35,8 +34,8 @@ remotes::install_github("junjunlab/ggutils")
 ```
 
 Once installed, one extra
-[`guides()`](https://ggplot2.tidyverse.org/reference/guides.html) line
-on any plot is enough — see the comparison in the next section.
+[`guides()`](https://rdrr.io/pkg/ggplot2/man/guides.html) line on any
+plot is enough — see the comparison in the next section.
 
 A suggested reading order: two short sections to see “crowded” versus
 “not crowded”, then a section per argument of
@@ -91,8 +90,7 @@ It takes over label drawing on a discrete axis and does three things:
 
 ## Quick start
 
-Add one
-[`guides()`](https://ggplot2.tidyverse.org/reference/guides.html) line
+Add one [`guides()`](https://rdrr.io/pkg/ggplot2/man/guides.html) line
 to an existing plot:
 
 ``` r
@@ -119,11 +117,10 @@ the labels itself.
 ### Two ways to attach the guide
 
 [`guide_axis_smart()`](https://junjunlab.github.io/ggutils/reference/guide_axis_smart.md)
-can go into
-[`guides()`](https://ggplot2.tidyverse.org/reference/guides.html) or
+can go into [`guides()`](https://rdrr.io/pkg/ggplot2/man/guides.html) or
 into the `guide` argument of a scale (under
-[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
-the two are not equivalent, see below):
+[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html) the
+two are not equivalent, see below):
 
 ``` r
 
@@ -166,8 +163,8 @@ scale_x_discrete(guide = …) below
 The arguments fall into four groups: **which labels**, **how they are
 laid out**, **how the leader lines are drawn**, and **the rest, passed
 on to
-[`guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html)**.
-In practice you only touch five of them: `which`, `n`, `nrow`,
+[`guide_axis()`](https://rdrr.io/pkg/ggplot2/man/guide_axis.html)**. In
+practice you only touch five of them: `which`, `n`, `nrow`,
 `connection_style` and `angle`.
 
 | Parameter | Default | Meaning |
@@ -195,12 +192,12 @@ In practice you only touch five of them: `which`, `n`, `nrow`,
 | `hjust`, `vjust` | `NULL` | label justification inside its box; `NULL` centres it, which keeps the leader on the visual centre of the text |
 | **Radial only** |  |  |
 | `theta_side` | `"outside"` | labels outside the circle (`"outside"`) or attached to the inner ring of `coord_radial(inner.radius =)` (`"inside"`) |
-| **Passed to [`guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html)** |  |  |
-| `title` | [`waiver()`](https://ggplot2.tidyverse.org/reference/waiver.html) | axis title |
+| **Passed to [`guide_axis()`](https://rdrr.io/pkg/ggplot2/man/guide_axis.html)** |  |  |
+| `title` | [`waiver()`](https://rdrr.io/pkg/ggplot2/man/waiver.html) | axis title |
 | `minor.ticks` | `FALSE` | draw minor ticks |
 | `cap` | `"none"` | axis line end style |
 | `order` | `0` | drawing order among guides |
-| `position` | [`waiver()`](https://ggplot2.tidyverse.org/reference/waiver.html) | axis position (top/bottom/left/right); rarely changed |
+| `position` | [`waiver()`](https://rdrr.io/pkg/ggplot2/man/waiver.html) | axis position (top/bottom/left/right); rarely changed |
 | `theme` | `NULL` | theme elements that apply to this guide only |
 
 Four combinations that cover most plots:
@@ -615,7 +612,7 @@ y axis: nrow = 3, three columns make room for more labels
 
 ## Radial coordinates: `coord_radial()`
 
-[`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
+[`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
 renames the position scales to `theta` and `r`, so the guide is attached
 with `guides(theta = ...)`. On this axis `ggutils` lays the labels out
 the way
@@ -729,11 +726,9 @@ to the inner radius
 
 ### Facets: one circle per panel
 
-With
-[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
-/
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-every panel is its own circle and lays its labels out independently:
+With [`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) /
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) every
+panel is its own circle and lays its labels out independently:
 
 ``` r
 
@@ -883,8 +878,8 @@ lines
 
 “Label only a few rows and hide the rest” is the typical `anno_mark()`
 use case. Switch the main axis off, duplicate it with
-[`dup_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html),
-and attach the smart guide to the copy.
+[`dup_axis()`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html), and
+attach the smart guide to the copy.
 
 This section uses the data set bundled with the package,
 **`airway_heatmap`**: real RNA-seq from GEO
@@ -976,7 +971,7 @@ Key points:
   `guide = guide_none()` and put
   [`guide_axis_smart()`](https://junjunlab.github.io/ggutils/reference/guide_axis_smart.md)
   on the axis created by
-  [`dup_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html);
+  [`dup_axis()`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html);
 - with hundreds of rows the effect is easiest to see: labels that crowd
   into the same strip are staggered vertically and each leader line goes
   back to its own row, while isolated labels get a longer horizontal
@@ -985,10 +980,9 @@ Key points:
   independently; use a function for `which`
   (`function(labels, positions)`) so that every panel only matches the
   labels that exist in it;
-- [`dup_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html)
-  is not drawn per panel in a faceted plot; attach the smart guide
-  directly with `scale_y_discrete(position = "right", guide = ...)`
-  instead;
+- [`dup_axis()`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html) is not
+  drawn per panel in a faceted plot; attach the smart guide directly
+  with `scale_y_discrete(position = "right", guide = ...)` instead;
 - `airway_heatmap` ships with the package (`data/airway_heatmap.rda`),
   so no `airway` or `SummarizedExperiment` dependency is needed at
   render time; the processing steps are documented in
@@ -1262,19 +1256,18 @@ faceted heatmap: the bundled real data, each panel labels its own genes
   columns share y);
 - crowding: a narrower panel uses more rows automatically, or force it
   with `nrow`;
-- facets +
-  [`dup_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html)
+- facets + [`dup_axis()`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html)
   do not work (the copy is not drawn per panel); attach the guide with
   `scale_*_discrete(position =, guide =)` instead.
 
 ### coord_flip: supported, but mapping to the y axis is recommended
 
-[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
-has been superseded since ggplot2 4.0; map the discrete variable to the
-y axis instead (see above).
+[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html) has
+been superseded since ggplot2 4.0; map the discrete variable to the y
+axis instead (see above).
 
 If old code still uses
-[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html),
+[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html),
 **attach the guide to the scale**: in the flipped coordinate system
 `guides(x = ...)` looks up the guide by position, so it ends up on the
 numeric axis at the bottom instead of the discrete axis on the left.
@@ -1304,8 +1297,8 @@ flipping, the discrete axis’s guide slot moves to `y`.
 
 Colour, size, font family and face of the labels are inherited from
 `axis.text.x` / `axis.text.y`, so
-[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) code
-keeps working:
+[`theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html) code keeps
+working:
 
 ``` r
 
@@ -1353,9 +1346,9 @@ inherits that blank element verbatim and all labels disappear.
 - **Never blank the labels with `axis.text.*`**: the guide inherits the
   blank element and draws no text; to hide labels, do not use the guide
   at all.
-- **[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
-  is superseded**: for new code map the discrete variable to the y axis.
-  In old code attach the guide to the scale
+- **[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html) is
+  superseded**: for new code map the discrete variable to the y axis. In
+  old code attach the guide to the scale
   (`scale_x_discrete(guide = ...)`) or use `guides(y = ...)`;
   `guides(x = ...)` lands on the numeric axis after flipping.
 - **`plot.margin` is only needed when `extend > 0`**: with the default

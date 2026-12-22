@@ -59,7 +59,7 @@ Read this plot from the inside out:
 | `...` | One or more annotation elements (see below), drawn in the order given. |
 | `height` | Track thickness in cm, perpendicular to the axis. |
 | `gap` | Distance between the panel and the track in cm (default `0.1`). |
-| `panel` | Facet value(s) to annotate, e.g. `panel = "P2"`. `NULL` (default) annotates every panel. In a two-dimensional [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) use one facet value to anchor a track to a row or column (e.g. `panel = "T-cell markers"`); with `place = "inside"` on a panel without labels on that side, the track is inserted between two panels. |
+| `panel` | Facet value(s) to annotate, e.g. `panel = "P2"`. `NULL` (default) annotates every panel. In a two-dimensional [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) use one facet value to anchor a track to a row or column (e.g. `panel = "T-cell markers"`); with `place = "inside"` on a panel without labels on that side, the track is inserted between two panels. |
 | `place` | Where to insert the track relative to the axis labels: `"inside"` (default) between the panel and the labels, `"outside"` beyond the labels (between the labels and the axis title), `"orig"` on top of the original label layer without adding a row / column. |
 | `across` | If `TRUE`, rows sharing the same `group` are connected into one cross-facet annotation spanning several panels; works with [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md), [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md) and [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md). `FALSE` (default) resolves every panel independently. |
 
@@ -198,7 +198,7 @@ shares the same first arguments:
 
 | argument | meaning |
 |----|----|
-| `mapping` | Aesthetic mapping created with [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html), evaluated like a layer. The positional key defaults to the plot’s x mapping on `"top"` / `"bottom"` tracks and to the plot’s y mapping on `"left"` / `"right"` tracks. |
+| `mapping` | Aesthetic mapping created with [`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html), evaluated like a layer. The positional key defaults to the plot’s x mapping on `"top"` / `"bottom"` tracks and to the plot’s y mapping on `"left"` / `"right"` tracks. |
 | `data` | Optional data frame for the mapping. Defaults to the plot data. |
 | `x`, `y` | Explicit positions along the focal axis (data values or category names). `x` for horizontal tracks, `y` for vertical tracks. |
 | `group` | Aggregate categories into one block per group: `TRUE` uses the plot’s mapped colour / fill / group column, a column name (e.g. `"grp"`) aggregates by that column. Also `aes(group = grp)`. |
@@ -346,7 +346,7 @@ has nothing to legend and adds none; with a `group` vector such as
 
 The legend is a real ggplot2 legend: it lives in the plot’s legend box,
 follows `theme(legend.position = ...)`,
-[`guides()`](https://ggplot2.tidyverse.org/reference/guides.html) and
+[`guides()`](https://rdrr.io/pkg/ggplot2/man/guides.html) and
 `guide_*()`, honours `theme(legend.position = "none")`, and merges with
 the plot’s own legends when they describe the same scale. The key glyphs
 use the annotation’s own shapes: rect keys for
@@ -429,9 +429,9 @@ pl +
 ![](annotation-tracks_files/figure-html/legend-layers-1.png)
 
 Manual colour vectors work as well without
-[`aes()`](https://ggplot2.tidyverse.org/reference/aes.html): `group`
-labels the keys and the colour at each group’s first position becomes
-its key colour.
+[`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html): `group` labels the
+keys and the colour at each group’s first position becomes its key
+colour.
 
 ``` r
 
@@ -619,7 +619,7 @@ is an annotation element for
 it magnifies a data rectangle (`xlim` / `ylim`) of the main plot inside
 the track cell and draws a highlight rectangle around the source region
 on the panel. The inset is rebuilt from the main plot with
-[`coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)
+[`coord_cartesian()`](https://rdrr.io/pkg/ggplot2/man/coord_cartesian.html)
 (vector output, same layers / scales / theme), with the main title and
 duplicate legend removed by default. `x` / `y` / `width` / `height`
 position the inset inside the track cell with the same npc convention as
@@ -690,8 +690,8 @@ pd + anno_track("right", height = 4.0, gap = 0.3,
 ![](annotation-tracks_files/figure-html/zoom-discrete-1.png)
 
 The inset follows
-[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
-and log-scaled axes automatically:
+[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html) and
+log-scaled axes automatically:
 
 ``` r
 
@@ -728,7 +728,7 @@ pz +
     anno_zoom(xlim = c(7, 9), ylim = c(-0.5, 1.1), label = "right")) +
   anno_track("bottom", height = 2.2, gap = 0.2,
     anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), label = "bottom")) +
-  anno_track("left", height = 2.4, gap = 0.2,
+  anno_track("left", height = 2.4, gap = 0.2, place = "outside",
     anno_zoom(xlim = c(1, 4), ylim = c(-1.2, 0.5), label = "left"))
 ```
 
@@ -752,17 +752,62 @@ pz + anno_track("right", height = 3.8, gap = 0.28,
 
 ![](annotation-tracks_files/figure-html/zoom-custom-1.png)
 
+With `align_panel = TRUE`, the default `axes = TRUE` redraws the inset’s
+coordinates just OUTSIDE the inset box: x ticks / labels below the box
+and y ticks / labels to its left, like the main plot’s axes. Their font
+size, colour, family, face, angle and margins, plus tick length, colour,
+line width and line type, are all copied from the main plot’s axis
+theme. The enclosing track automatically reserves the needed clearance:
+a wider gap on right / top tracks, a padding row below a bottom track, a
+padding column on a left track (use `place = "outside"` so the inset’s y
+labels do not collide with the main y labels), and padding rows below
+upper facet rows only, so the main plot’s own x axis stays attached to
+its panel. `axes_size` overrides the tick label size in mm (`NULL`
+follows the theme); `axes = FALSE` removes the outside axes;
+`align_panel = FALSE` keeps the native ggplot axes and ignores `axes`; a
+custom `zoom_plot` keeps its own axes.
+
+``` r
+
+pz + anno_track("right", height = 4.2, gap = 0.30,
+  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
+            rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12,
+            label = "axes outside"))
+```
+
+![](annotation-tracks_files/figure-html/zoom-axes-1.png)
+
+The outside axes follow a customised main theme too:
+
+``` r
+
+pz + theme(
+  axis.text.x = element_text(colour = "#E31A1C", face = "bold", size = 11),
+  axis.text.y = element_text(colour = "#1E78B4", face = "italic", size = 9),
+  axis.ticks = element_line(colour = "#208A42", linewidth = 0.8,
+                            linetype = 2),
+  axis.ticks.length = grid::unit(4, "pt")
+) +
+  anno_track("right", height = 4.2, gap = 0.30,
+    anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
+              label = "theme style"))
+```
+
+![](annotation-tracks_files/figure-html/zoom-axes-theme-1.png)
+
 On faceted plots the enclosing track’s `panel =` selects the facet panel
 whose data is magnified (the inset data is subset to that panel and the
 facet is dropped). Several `anno_zoom(panel = ...)` elements can share
 one track so different sub-panels get different regions; on a two-way
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
-a named vector such as `panel = c(grp = "G1", treat = "T1")` targets one
-exact panel combination. `align_panel = TRUE` (default) removes the
-inset’s axes / margins so its data panel fills the track cell and lines
-up with the main panel; `connect = TRUE` (default) draws two dashed
-connectors from the source rectangle corners to the panel border at
-positions aligned with the zoom box edges (staying inside the main
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html), a
+named vector such as `panel = c(grp = "G1", treat = "T1")` targets one
+exact panel combination. `align_panel = TRUE` (default) suppresses the
+inset’s native ggplot axes / margins so its data panel fills the track
+cell and lines up with the main panel; `axes = TRUE` (default) then
+redraws tick marks and tick labels outside the inset box in the main
+plot’s axis style (see below). `connect = TRUE` (default) draws two
+dashed connectors from the source rectangle corners to the panel border
+at positions aligned with the zoom box edges (staying inside the main
 panel):
 
 ``` r
@@ -785,8 +830,8 @@ pfz + anno_track("right", height = 4.2, gap = 0.3, panel = "Panel A",
 ![](annotation-tracks_files/figure-html/zoom-facet-1.png)
 
 On a two-way
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
-a named vector `panel = c(grp = ..., treat = ...)` picks one exact row /
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html), a
+named vector `panel = c(grp = ..., treat = ...)` picks one exact row /
 column combination, so every sub-panel can get its own magnified region
 in the same track:
 
@@ -1674,10 +1719,9 @@ e.g. `geom_anno_point(data = df, aes(x = x, y = y, colour = g))`.
 ## Facets
 
 Every track is resolved panel by panel, so
-[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
-/
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-with free scales work directly. `panel =` restricts a track to one facet
+[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) /
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) with
+free scales work directly. `panel =` restricts a track to one facet
 value.
 
 ``` r
@@ -1839,8 +1883,8 @@ p_facet +
 
 ### `facet_grid()` scales
 
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-frees scales per row / column (`"free_x"`, `"free_y"`) or per panel
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) frees
+scales per row / column (`"free_x"`, `"free_y"`) or per panel
 (`"free"`). Every track is resolved against the panel it is drawn on, so
 annotations follow each panel’s own axis range and categories.
 
@@ -1927,8 +1971,8 @@ p_grid2 + facet_grid(row ~ col, scales = "free") +
 
 ### `facet_grid()` with the dot plot data
 
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-lays panels out in rows and columns and can free scales per row / column
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) lays
+panels out in rows and columns and can free scales per row / column
 (`"free_x"`, `"free_y"`) or per panel (`"free"`). Using the marker dot
 plot above, we classify the cell types into three lineages (`cellGroup`)
 and the genes into three groups by the lineage of the cell type they
@@ -2015,8 +2059,8 @@ p_dot_grid + facet_grid(cellGroup ~ gene_group, scales = "free") +
 #### Annotating the x axis, the y axis or both
 
 With a discrete axis on both sides of
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
-a track can annotate the genes on the x axis (`"top"` / `"bottom"`), the
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html), a
+track can annotate the genes on the x axis (`"top"` / `"bottom"`), the
 cell types on the y axis (`"left"` / `"right"`), or both at once.
 
 **x axis only** — `facet_grid(. ~ gene_group)` puts the gene groups in
@@ -2874,7 +2918,7 @@ p_gap_grid +
 
 ## Notes
 
-- [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
+- [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
   is not supported by annotation tracks yet (a clear error is raised).
 - A gradient block or triangle is drawn along the focal axis; the track
   `height` sets its thickness.

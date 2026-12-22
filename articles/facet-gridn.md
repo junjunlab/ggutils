@@ -17,15 +17,15 @@ range and its own axis.
 | `"free_x"` | **per panel** | one axis per panel | one global axis |
 | `"free_y"` | **per panel** | one global axis | one axis per panel |
 | `"free"` | **per panel** | one axis per panel | one axis per panel |
-| `"free_x_bycol"` | same as [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) | one axis per column | one global axis |
-| `"free_y_byrow"` | same as [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) | one global axis | one axis per row |
+| `"free_x_bycol"` | same as [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) | one axis per column | one global axis |
+| `"free_y_byrow"` | same as [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) | one global axis | one axis per row |
 
 The last two are compatibility values: `free_x_bycol` / `free_y_byrow`
 are exactly the stock `free_x` / `free_y`, which is what you want when
 one figure has to mix both kinds of freedom (x shared per column, y
 independent per panel). `scales = "fixed"` matches
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
-pixel for pixel and can be swapped in at any time.
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) pixel
+for pixel and can be swapped in at any time.
 
 All examples below use `mpg` (`drv`: 3 rows x `year`: 2 columns = 6
 panels):

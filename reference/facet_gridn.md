@@ -1,7 +1,7 @@
 # A `facet_grid()` that can free scales panel by panel
 
 `facet_gridn()` lays panels out exactly like
-[`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+[`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
 (rows and columns of facets, row strips on the right, column strips on
 top), but `scales = "free_x"` / `"free_y"` / `"free"` free the axis
 **for every single panel** instead of once per column / row. Each panel
@@ -39,15 +39,15 @@ An object of class `FacetGridN` (inherits from `FacetGrid`, `Facet`,
 - rows, cols:
 
   A set of variables or expressions quoted by
-  [`ggplot2::vars()`](https://ggplot2.tidyverse.org/reference/vars.html)
-  and defining faceting groups on the rows or columns dimension.
+  [`ggplot2::vars()`](https://rdrr.io/pkg/ggplot2/man/vars.html) and
+  defining faceting groups on the rows or columns dimension.
 
 - scales:
 
   One of `"fixed"` (default), `"free_x"`, `"free_y"` or `"free"` for
   **per-panel** freedom, or `"free_x_bycol"` / `"free_y_byrow"` for the
   stock
-  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
   behaviour (x per column, y per row).
 
 - space:
@@ -60,7 +60,7 @@ An object of class `FacetGridN` (inherits from `FacetGrid`, `Facet`,
 
   If `TRUE`, will shrink scales to fit output of statistics, not raw
   data. Passed on to
-  [`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
+  [`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
 
 - labeller:
 
@@ -84,14 +84,14 @@ An object of class `FacetGridN` (inherits from `FacetGrid`, `Facet`,
 - margins:
 
   Passed on to
-  [`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
+  [`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
 
 - axes, axis.labels:
 
   Where to draw axes and labels, as in
-  [`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
+  [`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
   The defaults (`"margins"`) are what
-  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
   uses; when an axis is freed **per panel** the matching axes are drawn
   for every panel regardless, because one axis per row / column could
   not label the other cells.
@@ -99,16 +99,16 @@ An object of class `FacetGridN` (inherits from `FacetGrid`, `Facet`,
 ## Value
 
 A `FacetGridN` ggproto object, usable in the same places as
-[`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
+[`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
 
 ## Details
 
 The two stock behaviours are still available as `"free_x_bycol"` and
 `"free_y_byrow"`: they free x per column / y per row exactly like
-[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
-which is handy when one figure has to mix both kinds of freedom.
+[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html), which
+is handy when one figure has to mix both kinds of freedom.
 
-## How it differs from [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+## How it differs from [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
 
 `facet_grid(scales = "free_x")` frees x per **column**: panels stacked
 in the same column still share one x scale, because the layout assigns
@@ -122,8 +122,8 @@ cell of the grid is independent:
 | `"free_x"` | **per panel** | one per panel | one global |
 | `"free_y"` | **per panel** | one global | one per panel |
 | `"free"` | **per panel** | one per panel | one per panel |
-| `"free_x_bycol"` | same as [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) | one per column | one global |
-| `"free_y_byrow"` | same as [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html) | one global | one per row |
+| `"free_x_bycol"` | same as [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) | one per column | one global |
+| `"free_y_byrow"` | same as [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) | one global | one per row |
 
 Because a panel's range is its own, panels are no longer comparable
 through a shared axis: read each panel's own axis labels. `"fixed"` is
@@ -132,8 +132,8 @@ anything else.
 
 ## See also
 
-[`ggplot2::facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html),
-[`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+[`ggplot2::facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html),
+[`ggplot2::facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)
 
 ## Examples
 

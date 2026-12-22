@@ -34,9 +34,9 @@ anno_segment(
 - mapping:
 
   Optional aesthetic mapping created with
-  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
-  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
-  The positional key defaults to the plot's own axis mapping, so
+  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). `fill`,
+  `colour`, `linewidth`, `linetype` and `alpha` are understood. The
+  positional key defaults to the plot's own axis mapping, so
   `anno_rect(aes(fill = group))` colours every category by `group`.
 
 - data:

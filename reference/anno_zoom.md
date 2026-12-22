@@ -90,7 +90,7 @@ anno_zoom(
 - theme:
 
   Optional
-  [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
+  [`ggplot2::theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html)
   object added to the automatic zoom inset, e.g. smaller axis text.
 
 - panel:
@@ -103,7 +103,7 @@ anno_zoom(
   variable equals one of them), or a **named** vector / list matching
   every facet variable, e.g. `c(grp = "G1", treat = "T1")` for one panel
   of a two-way
-  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
+  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
   Ignored on unfacetted plots; intersects with the enclosing track's
   `panel`.
 
@@ -145,14 +145,33 @@ anno_zoom(
 
 - align_panel:
 
-  If `TRUE` (default), hide the inset's axes / tick labels / titles and
-  zero its plot margins so the inset's data panel fills the whole track
-  cell. On a right / left track the cell height equals the main panel
-  height and on a top / bottom track the cell width equals the main
-  panel width, so the zoomed panel then lines up with the main panel
+  If `TRUE` (default), suppress the inset's native ggplot axes / titles
+  and zero its plot margins so the inset's data panel fills the whole
+  track cell. On a right / left track the cell height equals the main
+  panel height and on a top / bottom track the cell width equals the
+  main panel width, so the zoomed panel lines up with the main panel
   along that axis (e.g. facet_grid zoom insets aligned with their
   sub-panels). Any `label` is drawn on top of the panel instead of
-  reserving a title band.
+  reserving a title band. Set `FALSE` to keep the inset's native axes
+  and title band (in which case `axes` is ignored).
+
+- axes:
+
+  If `TRUE` (default, with `align_panel = TRUE`), draw tick marks and
+  tick labels just OUTSIDE the inset box (x below the box, y to its
+  left), like the main plot's axes. Their font size / colour / family /
+  face / angle / margins and tick length / colour / line width / line
+  type are copied from the main plot's axis theme. The enclosing track
+  automatically reserves the needed clearance (gap, padding row or
+  column, and padding rows below upper facet rows) so the main plot's
+  own x axis stays attached to its panel. Set `FALSE` to hide the
+  outside axes. Ignored when `align_panel = FALSE` or when a custom
+  `zoom_plot` is supplied (the custom plot keeps its own axes).
+
+- axes_size:
+
+  Font size (mm) of the outside axis tick labels. `NULL` (default) uses
+  the main plot's axis text size; a number overrides it.
 
 - connect:
 
@@ -178,7 +197,7 @@ An annotation element to be passed to
 ## Details
 
 The inset is produced by rebuilding the main plot with
-[`ggplot2::coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)
+[`ggplot2::coord_cartesian()`](https://rdrr.io/pkg/ggplot2/man/coord_cartesian.html)
 set to the requested limits, so it stays a vector graphic and keeps the
 plot's layers, scales and theme. By default the inset drops the main
 title / subtitle / caption / tag and hides the legend (which already
@@ -239,4 +258,10 @@ p + anno_track("top", height = 3, gap = 0.3,
 ## no xlim / ylim -> full-plot overview inset
 p + anno_track("right", height = 4, gap = 0.3,
   anno_zoom(y = 0.7, height = 0.5, label = "overview"))
+
+
+## axis ticks / labels outside the inset box, styled like the main plot
+p + anno_track("right", height = 4, gap = 0.3,
+  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
+            label = "axes outside"))
 ```
