@@ -1312,3 +1312,484 @@ test_that("manual and composite legend keys keep the native ggplot key size", {
   ## by the mapped host aesthetic (which used to give 1.35..1.75 cm heights)
   expect_true(all(dims > 0.55 & dims < 0.68))
 })
+
+## ---- anno_zoom(): magnified insets inside a track -------------------------
+
+anno_zoom_data <- function() {
+  d <- data.frame(x = seq(1, 10, length.out = 40))
+  d$y <- sin(d$x)
+  d
+}
+
+test_that("anno_zoom validates its region and style arguments", {
+  expect_error(anno_zoom(xlim = 1), "two finite")
+  expect_error(anno_zoom(xlim = c(3, 1)), "increasing")
+  expect_error(anno_zoom(xlim = c(1, NA)), "two finite")
+  expect_error(anno_zoom(xlim = c("C1", NA)), "category names")
+  expect_error(anno_zoom(xlim = c(1, 2), expand = "yes"), "expand")
+  expect_error(anno_zoom(xlim = c(1, 2), clean = NA), "clean")
+  expect_error(anno_zoom(xlim = c(1, 2), align_panel = "yes"), "align_panel")
+  expect_error(anno_zoom(xlim = c(1, 2), connect = "yes"), "connect")
+  expect_error(anno_zoom(xlim = c(1, 2), connect_linewidth = -1),
+               "connect_linewidth")
+  expect_error(anno_zoom(xlim = c(1, 2), width = -1), "width")
+  expect_error(anno_zoom(xlim = c(1, 2), height = 0), "height")
+  expect_error(anno_zoom(xlim = c(1, 2), zoom_plot = 1), "zoom_plot")
+  expect_error(anno_zoom(xlim = c(1, 2), panel = 1), "panel")
+  expect_error(anno_zoom(xlim = c(1, 2), panel = list("T1")), "names")
+  expect_error(anno_zoom(xlim = c(1, 2), theme = 1), "theme")
+  expect_error(anno_zoom(xlim = c(1, 2), label = 1), "label")
+  expect_error(anno_zoom(xlim = c(1, 2), border_linewidth = -0.1),
+               "non-negative")
+
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  expect_error(
+    p + anno_track("top", place = "orig", anno_zoom(xlim = c(2, 4))),
+    "orig"
+  )
+  expect_error(
+    ggplot2::ggplotGrob(p + anno_track("top", anno_zoom(
+      xlim = c("C1", "C2")
+    ))),
+    "continuous"
+  )
+})
+
+test_that("anno_zoom draws the source rectangle and a rebuilt zoom inset", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) +
+    ggplot2::geom_point() +
+    ggplot2::labs(title = "Main title")
+  g0 <- ggplot2::ggplotGrob(p)
+  b0 <- ggplot2::ggplot_build(p)
+  crx <- b0$layout$panel_params[[1]]$x$continuous_range
+  cry <- b0$layout$panel_params[[1]]$y$continuous_range
+  xlim <- c(3, 5)
+  ylim <- c(-0.8, 0.6)
+  q <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = xlim, ylim = ylim,
+              x = 0.5, y = 0.75, width = 0.9, height = 0.4,
+              rect_fill = "#E31A1C", rect_alpha = 0.12,
+              label = "zoom"))
+  g <- ggplot2::ggplotGrob(q)
+  expect_equal(length(g$widths), length(g0$widths) + 2L)
+  expect_true(any(grepl("^ggutils\\.anno-right-1-", g$layout$name)))
+
+  ## highlight rectangle on the panel at the requested data limits
+  rn <- grep("^ggutils\\.anno-zoom-rect-", g$layout$name, value = TRUE)
+  expect_length(rn, 1L)
+  rg <- g$grobs[[which(g$layout$name == rn)]]
+  eu <- (xlim - crx[1]) / diff(crx)
+  ev <- (ylim - cry[1]) / diff(cry)
+  expect_equal(as.numeric(rg$x), mean(eu), tolerance = 1e-6)
+  expect_equal(as.numeric(rg$width), diff(eu), tolerance = 1e-6)
+  expect_equal(as.numeric(rg$y), mean(ev), tolerance = 1e-6)
+  expect_equal(as.numeric(rg$height), diff(ev), tolerance = 1e-6)
+  ## default highlight is a grey dashed outline
+  expect_equal(rg$gp$col, "grey50")
+  expect_equal(rg$gp$lty, 2)
+
+  ## resolved zoom element: bounds + prepared plot
+  built <- ggplot2::ggplot_build(q)
+  res <- attr(built, "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_equal(res$type, "zoom")
+  expect_equal(as.numeric(res$rows[1, ]),
+               c(eu[1], eu[2], ev[1], ev[2]), tolerance = 1e-6)
+  expect_equal(res$coord_xlim, xlim)
+  expect_equal(res$coord_ylim, ylim)
+  zp <- res$zoom_plot
+  expect_s3_class(zp, "ggplot")
+  expect_false("ggutils_anno_plot" %in% class(zp))
+  expect_null(zp$ggutils_anno_specs)
+  expect_null(zp$labels$title)
+  zb <- ggplot2::ggplot_build(zp)
+  expect_equal(zb$layout$panel_params[[1]]$x$continuous_range, xlim)
+  expect_equal(zb$layout$panel_params[[1]]$y$continuous_range, ylim)
+  ## continuous inset axes pick a sparse break set inside the zoomed range
+  xb <- as.numeric(zb$layout$panel_params[[1]]$x$get_breaks())
+  yb <- as.numeric(zb$layout$panel_params[[1]]$y$get_breaks())
+  expect_lte(length(xb), 4L)
+  expect_lte(length(yb), 4L)
+  expect_true(all(xb >= xlim[1] & xb <= xlim[2]))
+  expect_true(all(yb >= ylim[1] & yb <= ylim[2]))
+})
+
+test_that("anno_zoom supports full-axis defaults, top tracks and custom plots", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  g0 <- ggplot2::ggplotGrob(p)
+
+  ## only xlim: the highlight covers the full panel height
+  q <- p + anno_track("top", height = 3, gap = 0.25,
+    anno_zoom(xlim = c(2, 4), width = 0.3, height = 0.9))
+  g <- ggplot2::ggplotGrob(q)
+  expect_equal(length(g$heights), length(g0$heights) + 2L)
+  expect_true(any(grepl("^ggutils\\.anno-top-1-", g$layout$name)))
+  res <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_equal(as.numeric(res$rows$v0), 0)
+  expect_equal(as.numeric(res$rows$v1), 1)
+  expect_equal(res$coord_xlim, c(2, 4))
+  expect_length(res$coord_ylim, 2L)
+  expect_equal(
+    ggplot2::ggplot_build(res$zoom_plot)$layout$panel_params[[1]]$y$continuous_range,
+    ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$continuous_range
+  )
+
+  ## custom zoom plot is used as-is; rect = FALSE adds no panel overlay
+  spark <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_line()
+  q2 <- p + anno_track("bottom", height = 3,
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1), rect = FALSE,
+              zoom_plot = spark, border = FALSE, bg = NA, label = "custom"))
+  g2 <- ggplot2::ggplotGrob(q2)
+  expect_false(any(grepl("^ggutils\\.anno-zoom-rect-", g2$layout$name)))
+  res2 <- attr(ggplot2::ggplot_build(q2), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_identical(res2$zoom_plot, spark)
+
+  ## a zoom element can coexist with ordinary elements in the same track
+  q3 <- p + anno_track("right", height = 4,
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1), width = 0.6, height = 0.5),
+    anno_point(x = 5, y = 0.5, colour = "red", size = 3))
+  expect_silent(ggplot2::ggplotGrob(q3))
+})
+
+test_that("anno_zoom handles discrete axes, flipped plots and log scales", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  b0 <- ggplot2::ggplot_build(p)
+  crx <- b0$layout$panel_params[[1]]$x$continuous_range
+  cry <- b0$layout$panel_params[[1]]$y$continuous_range
+
+  ## discrete x axis: category names become level boundaries
+  q <- p + anno_track("right", height = 4,
+    anno_zoom(xlim = c("C2", "C4"), ylim = c(2, 7)))
+  res <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_equal(res$coord_xlim, c(1.5, 4.5))
+  expect_equal(res$coord_ylim, c(2, 7))
+  expect_equal(as.numeric(res$rows$u0), (1.5 - crx[1]) / diff(crx))
+  expect_equal(as.numeric(res$rows$u1), (4.5 - crx[1]) / diff(crx))
+  zb <- ggplot2::ggplot_build(res$zoom_plot)
+  expect_equal(zb$layout$panel_params[[1]]$x$continuous_range, c(1.5, 4.5))
+  ## out-of-range category labels (C1 / C5 / C6) are dropped from the inset axis
+  expect_equal(as.character(zb$layout$panel_params[[1]]$x$get_breaks()),
+               c("C2", "C3", "C4"))
+  expect_equal(as.character(zb$layout$panel_params[[1]]$x$get_labels()),
+               c("C2", "C3", "C4"))
+  ## numeric level indices are equivalent
+  qn <- p + anno_track("right", height = 4,
+    anno_zoom(xlim = c(2, 4), ylim = c(2, 7)))
+  resn <- attr(ggplot2::ggplot_build(qn), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_equal(resn$coord_xlim, c(1.5, 4.5))
+  expect_error(
+    ggplot2::ggplotGrob(p + anno_track("right",
+      anno_zoom(xlim = c("C2", "C9"), ylim = c(2, 7)))),
+    "not on the discrete axis"
+  )
+  expect_silent(ggplot2::ggplotGrob(p + anno_track("top", height = 3,
+    anno_zoom(xlim = c("C3", "C5"), ylim = NULL))))
+
+  ## coord_flip: highlight and inset follow the swapped axes
+  df <- anno_zoom_data()
+  pf <- ggplot2::ggplot(df, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::coord_flip()
+  qf <- pf + anno_track("top", height = 3,
+    anno_zoom(xlim = c(4, 6), ylim = c(-1, 1)))
+  bf <- ggplot2::ggplot_build(qf)
+  ppf <- bf$layout$panel_params[[1]]
+  resf <- attr(bf, "ggutils_anno")[[1]]$panels[[1]][[1]]
+  ## screen horizontal = original y, screen vertical = original x
+  ev <- (c(-1, 1) - ppf$x$continuous_range[1]) / diff(ppf$x$continuous_range)
+  eu <- (c(4, 6) - ppf$y$continuous_range[1]) / diff(ppf$y$continuous_range)
+  expect_equal(as.numeric(resf$rows$u0), min(ev), tolerance = 1e-6)
+  expect_equal(as.numeric(resf$rows$u1), max(ev), tolerance = 1e-6)
+  expect_equal(as.numeric(resf$rows$v0), min(eu), tolerance = 1e-6)
+  expect_equal(as.numeric(resf$rows$v1), max(eu), tolerance = 1e-6)
+  expect_silent(ggplot2::ggplotGrob(qf))
+
+  ## log axis: highlight is placed in transformed space, zoom keeps data limits
+  dl <- data.frame(x = exp(seq(0, log(1000), length.out = 40)))
+  dl$y <- log10(dl$x)
+  pl <- ggplot2::ggplot(dl, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::scale_x_log10()
+  ql <- pl + anno_track("right", height = 4,
+    anno_zoom(xlim = c(10, 100), ylim = c(0.5, 2.5)))
+  resl <- attr(ggplot2::ggplot_build(ql), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  crl <- ggplot2::ggplot_build(pl)$layout$panel_params[[1]]$x$continuous_range
+  expect_equal(as.numeric(resl$rows$u0),
+               (log10(10) - crl[1]) / diff(crl), tolerance = 1e-6)
+  expect_equal(as.numeric(resl$rows$u1),
+               (log10(100) - crl[1]) / diff(crl), tolerance = 1e-6)
+  expect_equal(
+    ggplot2::ggplot_build(resl$zoom_plot)$layout$panel_params[[1]]$x$continuous_range,
+    c(1, 2)
+  )
+})
+
+test_that("anno_zoom works on faceted plots and selects the facet panel", {
+  d <- anno_zoom_data()
+  d$facet <- rep(c("A", "B"), each = 20)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~facet, ncol = 1)
+
+  ## automatic zoom on the selected facet panel: data is subset to that facet
+  q <- p + anno_track("right", height = 4, gap = 0.3, panel = "A",
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1)))
+  b <- ggplot2::ggplot_build(q)
+  tr <- attr(b, "ggutils_anno")[[1]]
+  expect_null(tr$panels[[2]])
+  res <- tr$panels[[1]][[1]]
+  expect_equal(res$type, "zoom")
+  zp <- res$zoom_plot
+  expect_equal(nrow(zp$data), 20L)
+  expect_true(all(zp$data$facet == "A"))
+  expect_s3_class(zp$facet, "FacetNull")
+  expect_silent(ggplot2::ggplotGrob(q))
+
+  ## source rectangle is only drawn on the selected panel
+  g <- ggplot2::ggplotGrob(q)
+  rn <- grep("^ggutils\\.anno-zoom-rect-", g$layout$name, value = TRUE)
+  expect_length(rn, 1L)
+
+  ## without panel =, every facet panel gets its own zoom with its facet data
+  q_all <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1)))
+  tr_all <- attr(ggplot2::ggplot_build(q_all), "ggutils_anno")[[1]]
+  expect_equal(vapply(tr_all$panels, function(el) el[[1]]$type, character(1)),
+               c("zoom", "zoom"))
+  expect_true(all(tr_all$panels[[1]][[1]]$zoom_plot$data$facet == "A"))
+  expect_true(all(tr_all$panels[[2]][[1]]$zoom_plot$data$facet == "B"))
+  expect_silent(ggplot2::ggplotGrob(q_all))
+
+  ## facet_grid: the selected panel's data is used for the inset as well
+  dg <- anno_zoom_data()
+  dg$grp <- rep(c("G1", "G2"), each = 20)
+  pg <- ggplot2::ggplot(dg, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_grid(grp ~ ., scales = "free_y")
+  qg <- pg + anno_track("top", height = 3, panel = "G1",
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1)))
+  resg <- attr(ggplot2::ggplot_build(qg), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_true(all(resg$zoom_plot$data$grp == "G1"))
+  expect_equal(nrow(resg$zoom_plot$data), 20L)
+  expect_silent(ggplot2::ggplotGrob(qg))
+
+  ## element-level panel =: two zoom elements in ONE track, each drawn only
+  ## beside its own sub-panel
+  g0 <- ggplot2::ggplotGrob(pg)
+  qm <- pg + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(panel = "G1", xlim = c(6, 8.5), ylim = c(-1, 1),
+              label = "G1 zoom"),
+    anno_zoom(panel = "G2", xlim = c(1, 3.5), ylim = c(2.4, 4.4),
+              label = "G2 zoom"))
+  bm <- ggplot2::ggplot_build(qm)
+  pm <- attr(bm, "ggutils_anno")[[1]]$panels
+  expect_length(pm, 2L)
+  ## panel G1: only the first zoom element resolves; panel G2: only the second
+  expect_false(is.null(pm[[1]][[1]]$rows))
+  expect_null(pm[[1]][[2]]$rows)
+  expect_null(pm[[2]][[1]]$rows)
+  expect_false(is.null(pm[[2]][[2]]$rows))
+  expect_equal(pm[[1]][[1]]$coord_xlim, c(6, 8.5))
+  expect_equal(pm[[2]][[2]]$coord_xlim, c(1, 3.5))
+  expect_true(all(pm[[1]][[1]]$zoom_plot$data$grp == "G1"))
+  expect_true(all(pm[[2]][[2]]$zoom_plot$data$grp == "G2"))
+  gm <- ggplot2::ggplotGrob(qm)
+  ## one shared track column (2 extra columns: track + gap)
+  expect_equal(length(gm$widths), length(g0$widths) + 2L)
+  expect_length(grep("^ggutils\\.anno-zoom-rect-", gm$layout$name), 2L)
+  expect_silent(ggplot2::ggplotGrob(qm))
+  expect_error(anno_zoom(panel = 1), "panel")
+
+  ## a custom zoom plot still builds on a faceted main plot
+  spark <- ggplot2::ggplot(d[d$facet == "A", ], ggplot2::aes(x, y)) +
+    ggplot2::geom_point()
+  qc <- p + anno_track("top", height = 3, panel = "A",
+    anno_zoom(xlim = c(2, 4), ylim = c(-1, 1), zoom_plot = spark))
+  expect_silent(ggplot2::ggplotGrob(qc))
+})
+
+
+test_that("anno_zoom with no xlim / ylim shows a full-panel overview inset", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  q <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(y = 0.7, height = 0.5, label = "overview"))
+  b <- ggplot2::ggplot_build(q)
+  res <- attr(b, "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_equal(res$type, "zoom")
+  expect_equal(as.numeric(res$rows[1, ]), c(0, 1, 0, 1))
+  ## highlight rectangle covers the whole panel
+  g <- ggplot2::ggplotGrob(q)
+  rn <- grep("^ggutils\\.anno-zoom-rect-", g$layout$name, value = TRUE)
+  expect_length(rn, 1L)
+  rg <- g$grobs[[which(g$layout$name == rn)]]
+  expect_equal(as.numeric(rg$x), 0.5)
+  expect_equal(as.numeric(rg$y), 0.5)
+  expect_equal(as.numeric(rg$width), 1)
+  expect_equal(as.numeric(rg$height), 1)
+  ## the inset keeps the same axis ranges as the main panel
+  zb <- ggplot2::ggplot_build(res$zoom_plot)
+  pb <- ggplot2::ggplot_build(p)
+  expect_equal(zb$layout$panel_params[[1]]$x$continuous_range,
+               pb$layout$panel_params[[1]]$x$continuous_range)
+  expect_equal(zb$layout$panel_params[[1]]$y$continuous_range,
+               pb$layout$panel_params[[1]]$y$continuous_range)
+  expect_silent(ggplot2::ggplotGrob(p + anno_track("top", height = 3,
+    anno_zoom(x = 0.3, y = 0.5, width = 0.25, height = 0.9,
+              rect = FALSE, label = "overview"))))
+})
+
+
+test_that("named facet combinations target individual panels in a 2D facet_grid", {
+  set.seed(5)
+  dm <- expand.grid(
+    x = seq(0, 10, length.out = 32),
+    grp = c("G1", "G2"), treat = c("T1", "T2"),
+    KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE
+  )
+  dm$y <- cos(dm$x) + ifelse(dm$grp == "G2", 4, 0) +
+    ifelse(dm$treat == "T2", 2, 0) + rnorm(nrow(dm), 0, 0.12)
+  pm <- ggplot2::ggplot(dm, ggplot2::aes(x, y)) +
+    ggplot2::geom_line() + ggplot2::geom_point() +
+    ggplot2::facet_grid(grp ~ treat, scales = "free_y")
+
+  q <- pm + anno_track("right", height = 3.4, gap = 0.22,
+    anno_zoom(panel = c(grp = "G1", treat = "T1"),
+              xlim = c(0, 2.5), ylim = c(-1, 1)),
+    anno_zoom(panel = list(grp = "G1", treat = "T2"),
+              xlim = c(6, 8.5), ylim = c(1, 3)),
+    anno_zoom(panel = c(grp = "G2", treat = "T1"),
+              xlim = c(3, 5.5), ylim = c(3, 5)),
+    anno_zoom(panel = c(grp = "G2", treat = "T2"),
+              xlim = c(7.5, 10), ylim = c(5, 7)))
+
+  b <- ggplot2::ggplot_build(q)
+  tr <- attr(b, "ggutils_anno")[[1]]
+  meta <- b$layout$layout
+  expect_length(tr$panels, 4L)
+  expect_true(all(c("grp", "treat") %in% names(meta)))
+  for (i in seq_len(nrow(meta))) {
+    hits <- which(vapply(tr$panels[[i]], function(z) {
+      !is.null(z$rows) && nrow(z$rows) > 0L
+    }, logical(1)))
+    expect_length(hits, 1L)
+    z <- tr$panels[[i]][[hits]]
+    expect_equal(z$type, "zoom")
+    expect_true(all(as.character(z$zoom_plot$data$grp) ==
+                      as.character(meta$grp[i])))
+    expect_true(all(as.character(z$zoom_plot$data$treat) ==
+                      as.character(meta$treat[i])))
+    if (meta$grp[i] == "G1" && meta$treat[i] == "T1") {
+      expect_equal(z$coord_xlim, c(0, 2.5))
+    }
+    if (meta$grp[i] == "G2" && meta$treat[i] == "T2") {
+      expect_equal(z$coord_xlim, c(7.5, 10))
+    }
+  }
+  g <- ggplot2::ggplotGrob(q)
+  expect_length(grep("^ggutils\\.anno-zoom-rect-", g$layout$name), 4L)
+  expect_silent(ggplot2::ggplotGrob(q))
+})
+
+
+test_that("zoom source rectangle and two dashed connectors are on by default", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  q <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = c(3, 5), ylim = c(-0.8, 0.6)))
+  g <- ggplot2::ggplotGrob(q)
+  rn <- grep("^ggutils\\.anno-zoom-rect-", g$layout$name, value = TRUE)
+  cn <- grep("^ggutils\\.anno-zoom-connect-", g$layout$name, value = TRUE)
+  expect_length(rn, 1L)
+  expect_length(cn, 1L)
+  cg <- g$grobs[[which(g$layout$name == cn)]]
+  expect_s3_class(cg, "ggutils_anno_zoom_conn")
+  expect_length(cg$segments, 2L)
+  expect_equal(cg$gp$lty, 2)
+  expect_equal(cg$gp$col, "grey50")
+  ## connector lines are not truncated at the panel border: both segments
+  ## keep their full length and end at the zoom box corners
+  mc <- grid::makeContent(cg)
+  expect_length(mc$children, 2L)
+  for (i in 1:2) {
+    ch <- mc$children[[i]]
+    sg <- cg$segments[[i]]
+    expect_equal(grid::convertX(ch$x0, "npc", valueOnly = TRUE),
+                 grid::convertX(sg$x0, "npc", valueOnly = TRUE),
+                 tolerance = 1e-6)
+    expect_equal(grid::convertX(ch$x1, "npc", valueOnly = TRUE),
+                 grid::convertX(sg$x1, "npc", valueOnly = TRUE),
+                 tolerance = 1e-6)
+    expect_equal(grid::convertY(ch$y1, "npc", valueOnly = TRUE),
+                 grid::convertY(sg$y1, "npc", valueOnly = TRUE),
+                 tolerance = 1e-6)
+  }
+
+  ## connect = FALSE drops only the connectors
+  q0 <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = c(3, 5), ylim = c(-0.8, 0.6), connect = FALSE))
+  g0 <- ggplot2::ggplotGrob(q0)
+  expect_length(grep("^ggutils\\.anno-zoom-rect-", g0$layout$name), 1L)
+  expect_length(grep("^ggutils\\.anno-zoom-connect-", g0$layout$name), 0L)
+
+  ## top track connectors also exist (two dashed segments)
+  qt <- p + anno_track("top", height = 3, gap = 0.25,
+    anno_zoom(xlim = c(3, 5), ylim = c(-0.8, 0.6)))
+  gt <- ggplot2::ggplotGrob(qt)
+  expect_length(grep("^ggutils\\.anno-zoom-connect-", gt$layout$name), 1L)
+  cgt <- gt$grobs[[which(grepl("^ggutils\\.anno-zoom-connect-",
+                               gt$layout$name))]]
+  expect_length(cgt$segments, 2L)
+  mct <- grid::makeContent(cgt)
+  expect_length(mct$children, 2L)
+  for (i in 1:2) {
+    ch <- mct$children[[i]]
+    sg <- cgt$segments[[i]]
+    expect_equal(grid::convertY(ch$y1, "npc", valueOnly = TRUE),
+                 grid::convertY(sg$y1, "npc", valueOnly = TRUE),
+                 tolerance = 1e-6)
+  }
+})
+
+
+test_that("multiple zoom regions work in one plot and across facet panels", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point()
+  q <- p + anno_track("right", height = 3.6, gap = 0.28,
+    anno_zoom(xlim = c(1, 3), ylim = c(-1, 1),
+              y = 0.72, height = 0.42, label = "A"),
+    anno_zoom(xlim = c(6, 8), ylim = c(-1, 1),
+              y = 0.24, height = 0.42, label = "B"))
+  res <- attr(ggplot2::ggplot_build(q), "ggutils_anno")[[1]]$panels[[1]]
+  expect_length(res, 2L)
+  expect_true(all(vapply(res, function(z) {
+    !is.null(z$rows) && nrow(z$rows) > 0L
+  }, logical(1))))
+  g <- ggplot2::ggplotGrob(q)
+  expect_length(grep("^ggutils\\.anno-zoom-rect-", g$layout$name), 2L)
+  expect_length(grep("^ggutils\\.anno-zoom-connect-", g$layout$name), 2L)
+  expect_silent(ggplot2::ggplotGrob(q))
+
+  ## faceted: Panel A gets two zoom boxes in its track cell, Panel B gets one
+  d$facet <- rep(c("Panel A", "Panel B"), each = 20)
+  pf <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::facet_wrap(~facet, ncol = 1, scales = "free_y")
+  qf <- pf + anno_track("right", height = 3.2, gap = 0.25,
+    anno_zoom(panel = "Panel A", xlim = c(1, 3), ylim = c(-1, 1),
+              y = 0.72, height = 0.42, label = "A1"),
+    anno_zoom(panel = "Panel A", xlim = c(6, 8), ylim = c(-1, 1),
+              y = 0.24, height = 0.42, label = "A2"),
+    anno_zoom(panel = "Panel B", xlim = c(3, 5), ylim = c(-1, 1),
+              label = "B1"))
+  tr <- attr(ggplot2::ggplot_build(qf), "ggutils_anno")[[1]]$panels
+  expect_length(tr, 2L)
+  has <- function(z) !is.null(z$rows) && nrow(z$rows) > 0L
+  expect_equal(vapply(tr[[1]], has, logical(1)), c(TRUE, TRUE, FALSE))
+  expect_equal(vapply(tr[[2]], has, logical(1)), c(FALSE, FALSE, TRUE))
+  expect_true(all(tr[[1]][[1]]$zoom_plot$data$facet == "Panel A"))
+  expect_true(all(tr[[1]][[2]]$zoom_plot$data$facet == "Panel A"))
+  expect_true(all(tr[[2]][[3]]$zoom_plot$data$facet == "Panel B"))
+  gf <- ggplot2::ggplotGrob(qf)
+  expect_length(grep("^ggutils\\.anno-zoom-rect-", gf$layout$name), 3L)
+  expect_length(grep("^ggutils\\.anno-zoom-connect-", gf$layout$name), 3L)
+  expect_silent(ggplot2::ggplotGrob(qf))
+})

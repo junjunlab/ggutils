@@ -193,11 +193,373 @@
   list(type = "plot", params = params, rows = rows)
 }
 
+## Resolve one axis range of an `anno_zoom()` element: return the npc bounds
+## on the main panel (for the highlight rectangle) and the limits to pass to
+## the zoom plot's `coord_cartesian()` (always in the axis' data units).
+.anno_zoom_axis <- function(view, lim, what) {
+  cr <- view$continuous_range
+  if (is.null(cr) || length(cr) != 2L || !all(is.finite(cr)) || diff(cr) == 0) {
+    cli::cli_abort("Could not resolve the {.field {what}} range for {.fn anno_zoom}.")
+  }
+  disc <- isTRUE(tryCatch(view$is_discrete(), error = function(e) FALSE))
+  if (is.null(lim)) {
+    ## Keep the full axis exactly as in the main panel (including its
+    ## expansion): pass the panel's own range back to coord_cartesian().
+    coord <- if (disc) {
+      cr
+    } else {
+      inv <- tryCatch(view$scale$trans$inverse, error = function(e) NULL)
+      suppressWarnings(if (is.function(inv)) inv(cr) else cr)
+    }
+    if (!all(is.finite(coord))) coord <- cr
+    return(list(npc = c(0, 1), coord = coord, disc = disc))
+  }
+  if (disc) {
+    brks <- as.character(view$get_breaks())
+    n <- length(brks)
+    if (!n) {
+      cli::cli_abort("The {.field {what}} axis has no categories for {.fn anno_zoom}.")
+    }
+    if (is.character(lim) || is.factor(lim)) {
+      lim <- as.character(lim)
+      idx <- match(lim, brks)
+      miss <- is.na(idx)
+      if (any(miss)) {
+        idx[miss] <- match(.ggcl_strip_key(lim[miss]), .ggcl_strip_key(brks))
+      }
+      if (anyNA(idx)) {
+        cli::cli_abort(
+          "The {.field {what}} value{?s} {.val {lim[is.na(idx)]}} {?is/are} not on the discrete axis."
+        )
+      }
+      idx <- range(idx)
+    } else {
+      idx <- range(round(lim))
+      if (any(idx < 1L) || any(idx > n)) {
+        cli::cli_abort(
+          "Numeric {.arg {what}} on a discrete axis must be level indices between 1 and {n}."
+        )
+      }
+    }
+    vals <- c(idx[1] - 0.5, idx[2] + 0.5)
+    npc <- (vals - cr[1]) / diff(cr)
+    kept <- brks[idx[1]:idx[2]]
+    labs <- tryCatch(view$get_labels(), error = function(e) NULL)
+    klabs <- if (!is.null(labs) && length(labs) >= idx[2]) {
+      as.character(labs)[idx[1]:idx[2]]
+    } else {
+      kept
+    }
+    return(list(npc = npc, coord = vals, disc = TRUE,
+                kept = kept, kept_labels = klabs))
+  }
+  if (!is.numeric(lim)) {
+    cli::cli_abort(
+      "The {.field {what}} axis is continuous; supply numeric limits to {.fn anno_zoom}."
+    )
+  }
+  ## Panel ranges are stored in transformed scale space (e.g. log10 axis);
+  ## transform the data limits the same way for the highlight bounds, while
+  ## `coord_cartesian()` wants the original data limits.
+  tr <- tryCatch(view$scale$trans$transform, error = function(e) NULL)
+  tvals <- suppressWarnings(if (is.function(tr)) tr(lim) else lim)
+  if (!all(is.finite(tvals))) {
+    cli::cli_abort("The {.arg {what}} limits are not valid on the continuous axis.")
+  }
+  npc <- (tvals - cr[1]) / diff(cr)
+  list(npc = npc, coord = lim, disc = FALSE)
+}
+
+## Build the zoom plot: copy the main plot without annotation tracks / legend
+## helper layers, replace its coordinate system with zoomed `coord_cartesian`,
+## then apply the clean-up theme and optional user theme.
+.anno_make_zoom_plot <- function(elem, plot, xlim, ylim, built = NULL,
+                                panel = NULL,
+                                x_kept = NULL, x_labels = NULL,
+                                y_kept = NULL, y_labels = NULL,
+                                x_disc = FALSE, y_disc = FALSE) {
+  params <- elem$params
+  zp <- plot
+  zp$ggutils_anno_specs <- NULL
+  zp$ggutils_anno_manual_legends <- NULL
+  zp$ggutils_anno_manual_hosts <- NULL
+  zp$ggutils_anno_manual_artifacts <- NULL
+  ## `built$plot$scales` carries the default scales trained during the main
+  ## ggplot_build(); deep-ish clone the ScalesList and drop those defaults
+  ## (and annotation legend helper scales) so adding sparse zoom-axis scales
+  ## neither leaks into the main plot nor gets skipped by an existing scale.
+  if (!is.null(zp$scales)) {
+    zp$scales <- tryCatch(zp$scales$clone(), error = function(e) zp$scales)
+    scs <- zp$scales$scales %||% list()
+    is_default_scale <- function(sc) {
+      trans <- tryCatch(sc$trans$name, error = function(e) NULL)
+      trans_ok <- is.null(trans) || identical(trans, "identity")
+      br_ok <- inherits(tryCatch(sc$breaks, error = function(e) NULL), "waiver")
+      lab_ok <- inherits(tryCatch(sc$labels, error = function(e) NULL), "waiver")
+      lim <- tryCatch(sc$limits, error = function(e) NULL)
+      trans_ok && br_ok && lab_ok && is.null(lim)
+    }
+    keep_s <- !vapply(scs, function(sc) {
+      isTRUE(attr(sc, "ggutils_anno_manual")) || is_default_scale(sc)
+    }, logical(1))
+    if (any(!keep_s)) zp$scales$scales <- scs[keep_s]
+  }
+  if (length(zp$layers)) {
+    keep <- !vapply(zp$layers, function(ly) {
+      isTRUE(attr(ly, "ggutils_anno_manual")) ||
+        grepl("^GeomAnnoLegend", class(ly$geom)[1])
+    }, logical(1))
+    if (any(!keep)) zp$layers <- zp$layers[keep]
+  }
+  cls <- class(zp)
+  class(zp) <- setdiff(cls, c("ggutils_anno_plot", "ggutils_anno_built"))
+  ## Faceted main plot: rebuild the inset for the selected facet panel only
+  ## (the data is subset to that panel's facet values and the facet is
+  ## dropped, so the inset shows exactly one magnified panel).
+  if (!is.null(built) && !is.null(panel)) {
+    meta <- tryCatch(built$layout$layout, error = function(e) NULL)
+    fcols <- if (is.data.frame(meta)) {
+      setdiff(names(meta), c("PANEL", "ROW", "COL", "SCALE_X", "SCALE_Y",
+                             "COORD"))
+    } else {
+      character(0)
+    }
+    if (length(fcols) && is.data.frame(meta)) {
+      row <- meta[as.integer(meta$PANEL) == as.integer(panel), fcols, drop = FALSE]
+      if (nrow(row)) {
+        vals <- lapply(fcols, function(nm) as.character(row[[nm]][1]))
+        names(vals) <- fcols
+        filter_df <- function(df) {
+          if (!is.data.frame(df) || !nrow(df)) return(df)
+          keep <- rep(TRUE, nrow(df))
+          matched <- FALSE
+          for (nm in fcols) {
+            if (nm %in% names(df)) {
+              keep <- keep & as.character(df[[nm]]) == vals[[nm]]
+              matched <- TRUE
+            }
+          }
+          if (!matched) return(df)
+          df[keep, , drop = FALSE]
+        }
+        before <- if (is.data.frame(zp$data)) nrow(zp$data) else NA_integer_
+        zp$data <- filter_df(zp$data)
+        if (length(zp$layers)) {
+          for (i in seq_along(zp$layers)) {
+            if (is.data.frame(zp$layers[[i]]$data)) {
+              zp$layers[[i]]$data <- filter_df(zp$layers[[i]]$data)
+            }
+          }
+        }
+        if (!is.na(before) && before > 0L &&
+            is.data.frame(zp$data) && nrow(zp$data) == 0L) {
+          cli::cli_abort(c(
+            "Could not subset the plot data for facet panel {.val {panel}} in {.fn anno_zoom}.",
+            i = "Supply {.arg zoom_plot} directly when the facet values are not plain columns."
+          ))
+        }
+        zp$facet <- ggplot2::facet_null()
+      }
+    }
+  }
+  old <- zp$coordinates
+  if (inherits(old, "CoordFlip")) {
+    zp$coordinates <- ggplot2::coord_flip(
+      xlim = xlim, ylim = ylim, expand = params$expand, clip = "on"
+    )
+  } else if (inherits(old, "CoordFixed")) {
+    zp$coordinates <- ggplot2::coord_fixed(
+      ratio = old$ratio %||% 1, xlim = xlim, ylim = ylim,
+      expand = params$expand, clip = "on"
+    )
+  } else if (inherits(old, "CoordCartesian")) {
+    zp$coordinates <- ggplot2::coord_cartesian(
+      xlim = xlim, ylim = ylim, expand = params$expand, clip = "on"
+    )
+  } else {
+    cli::cli_abort(c(
+      "{.fn anno_zoom} does not support the main plot's coordinate system {.cls {class(old)[1]}}.",
+      i = "Supply a custom {.arg zoom_plot} or use a Cartesian / flipped / fixed coordinate system."
+    ))
+  }
+  ## Discrete axes: keep only the categories inside the zoomed range as
+  ## breaks, otherwise ggplot2 still draws the out-of-range tick labels
+  ## (e.g. C5 / C6) around the clipped panel.
+  add_disc_breaks <- function(zp, aes, kept, labels) {
+    if (is.null(kept)) return(zp)
+    args <- list(breaks = kept)
+    if (!is.null(labels)) args$labels <- labels
+    sc <- do.call(
+      if (identical(aes, "x")) ggplot2::scale_x_discrete else
+        ggplot2::scale_y_discrete,
+      args
+    )
+    ## Respect an explicit user scale on this axis; otherwise add via `+` so
+    ## the original plot's scales are never modified in place.
+    scs <- zp$scales$scales %||% list()
+    if (any(vapply(scs, function(z) any(aes %in% z$aesthetics), logical(1)))) {
+      return(zp)
+    }
+    zp + sc
+  }
+  zp <- add_disc_breaks(zp, "x", x_kept, x_labels)
+  zp <- add_disc_breaks(zp, "y", y_kept, y_labels)
+  ## Continuous axes: choose a small number of breaks for the zoomed range so
+  ## the inset's tick labels (and titles) stay readable in the small cell
+  ## instead of inheriting the main panel's denser tick spacing.
+  add_auto_breaks <- function(zp, aes, lim, disc) {
+    if (isTRUE(disc) || is.null(lim) || length(lim) != 2L ||
+        !all(is.finite(lim))) {
+      return(zp)
+    }
+    scs <- zp$scales$scales %||% list()
+    ## Respect an explicit user scale on this axis (log transform, custom
+    ## breaks, etc.).
+    if (any(vapply(scs, function(z) aes %in% z$aesthetics, logical(1)))) {
+      return(zp)
+    }
+    pick <- function(n) {
+      br <- tryCatch(scales::extended_breaks(n = n)(lim),
+                     error = function(e) NULL)
+      if (is.null(br)) return(NULL)
+      br[br >= min(lim) - 1e-9 & br <= max(lim) + 1e-9]
+    }
+    br <- pick(3)
+    if (length(br) < 2L) br <- pick(4)
+    if (length(br) < 2L) return(zp)
+    sc <- if (identical(aes, "x")) {
+      ggplot2::scale_x_continuous(breaks = br)
+    } else {
+      ggplot2::scale_y_continuous(breaks = br)
+    }
+    zp + sc
+  }
+  zp <- add_auto_breaks(zp, "x", xlim, x_disc)
+  zp <- add_auto_breaks(zp, "y", ylim, y_disc)
+  if (isTRUE(params$clean)) {
+    zp <- zp + ggplot2::labs(title = NULL, subtitle = NULL,
+                             caption = NULL, tag = NULL)
+  }
+  if (!is.null(params$theme)) {
+    zp <- zp + params$theme
+  }
+  ## Hide the legend last so a user theme such as theme_minimal() cannot
+  ## bring the inset legend back when `legend = FALSE`.
+  if (!isTRUE(params$legend)) {
+    zp <- zp + ggplot2::theme(legend.position = "none")
+  }
+  ## align_panel: strip axes / titles / margins so the inset data panel fills
+  ## the entire track cell and matches the main panel's extent.
+  if (isTRUE(params$align_panel)) {
+    zp <- zp + ggplot2::theme(
+      legend.position = "none",
+      axis.title = ggplot2::element_blank(),
+      axis.text = ggplot2::element_blank(),
+      axis.ticks = ggplot2::element_blank(),
+      axis.ticks.length = grid::unit(0, "pt"),
+      plot.title = ggplot2::element_blank(),
+      plot.subtitle = ggplot2::element_blank(),
+      plot.caption = ggplot2::element_blank(),
+      plot.tag = ggplot2::element_blank(),
+      plot.margin = ggplot2::margin(0, 0, 0, 0, "pt"),
+      panel.spacing = grid::unit(0, "pt")
+    )
+  }
+  zp
+}
+
+## Resolve an `anno_zoom()` element against one panel: bounds for the source
+## highlight and the prepared plot object for the inset.
+.anno_resolve_zoom <- function(elem, plot, built, panel) {
+  params <- elem$params
+  pp <- built$layout$panel_params
+  if (is.null(panel) || panel < 1L || panel > length(pp)) {
+    return(list(type = "zoom", params = params, rows = NULL))
+  }
+  ## Element-level `panel =`: skip panels that do not match its facet values.
+  ## Unnamed values match any facet variable; a named vector/list matches all
+  ## named facet variables (e.g. c(grp = "G1", treat = "T1") on a 2D grid).
+  epanel <- params$panel
+  if (!is.null(epanel) && length(epanel)) {
+    meta <- tryCatch(built$layout$layout, error = function(e) NULL)
+    fcols <- if (is.data.frame(meta)) {
+      setdiff(names(meta), c("PANEL", "ROW", "COL", "SCALE_X", "SCALE_Y",
+                             "COORD"))
+    } else {
+      character(0)
+    }
+    if (length(fcols)) {
+      row <- meta[as.integer(meta$PANEL) == as.integer(panel), fcols,
+                  drop = FALSE]
+      if (!nrow(row)) return(list(type = "zoom", params = params, rows = NULL))
+      is_list <- is.list(epanel)
+      named <- is_list ||
+        (!is.null(names(epanel)) && any(nzchar(names(epanel))))
+      hits <- if (named) {
+        wanted <- if (is_list) epanel else as.list(epanel)
+        wnames <- names(wanted)
+        ok <- !is.null(wnames) && length(wnames) > 0L &&
+          all(nzchar(wnames)) && all(wnames %in% fcols)
+        if (ok) {
+          for (nm in wnames) {
+            if (!(as.character(row[[nm]][1]) %in%
+                  as.character(wanted[[nm]]))) {
+              ok <- FALSE
+              break
+            }
+          }
+        }
+        ok
+      } else {
+        any(vapply(fcols, function(nm) {
+          as.character(row[[nm]][1]) %in% as.character(epanel)
+        }, logical(1)))
+      }
+      if (!hits) return(list(type = "zoom", params = params, rows = NULL))
+    }
+  }
+  pv <- pp[[panel]]
+  flipped <- inherits(plot$coordinates, "CoordFlip")
+  ## `panel_params$x` is the horizontal axis and `$y` the vertical one; on a
+  ## flipped plot those carry the original y and x scales respectively.
+  x_view <- if (flipped) pv$y else pv$x
+  y_view <- if (flipped) pv$x else pv$y
+  xr <- .anno_zoom_axis(x_view, params$xlim, "xlim")
+  yr <- .anno_zoom_axis(y_view, params$ylim, "ylim")
+  if (flipped) {
+    h_bounds <- yr$npc
+    v_bounds <- xr$npc
+  } else {
+    h_bounds <- xr$npc
+    v_bounds <- yr$npc
+  }
+  h_bounds <- sort(pmin(pmax(h_bounds, 0), 1))
+  v_bounds <- sort(pmin(pmax(v_bounds, 0), 1))
+  rows <- data.frame(
+    u0 = h_bounds[1], u1 = h_bounds[2],
+    v0 = v_bounds[1], v1 = v_bounds[2]
+  )
+  zp <- if (!is.null(params$zoom_plot)) {
+    params$zoom_plot
+  } else {
+    .anno_make_zoom_plot(elem, plot, xr$coord, yr$coord, built = built,
+                         panel = panel,
+                         x_kept = xr$kept, x_labels = xr$kept_labels,
+                         y_kept = yr$kept, y_labels = yr$kept_labels,
+                         x_disc = xr$disc, y_disc = yr$disc)
+  }
+  list(type = "zoom", params = params, rows = rows, zoom_plot = zp,
+       coord_xlim = xr$coord, coord_ylim = yr$coord)
+}
+
 ## Resolve one element against one panel.
 .anno_resolve_elem <- function(elem, plot, data_plot, mapping_plot, built,
                                view, horiz, key_aes, panel = NULL) {
   m <- elem$mapping
   params <- elem$params
+  if (identical(elem$type, "zoom")) {
+    return(.anno_resolve_zoom(elem, plot, built, panel))
+  }
   d <- elem$data %||% data_plot
   if (!is.data.frame(d)) {
     cli::cli_abort(
@@ -550,25 +912,25 @@
     if (isTRUE(spec$across) && length(pp) < 2L) {
       cli::cli_warn("{.arg across} needs a facetted plot; drawing per panel instead.")
     }
-    ## Resolve all panels first: the same data frame is reused for the normal
-    ## per-panel path and for the cross-facet grouping path.
-    raw <- vector("list", length(spec$elements))
-    for (pid in seq_along(pp)) {
-      if (!selected[pid]) next
-      view <- pp[[pid]][[if (horiz) "x" else "y"]]
-      if (is.null(view)) next
-      for (j in seq_along(spec$elements)) {
-        res <- .anno_resolve_elem(spec$elements[[j]], plot, data_plot,
-                                  mapping_plot, built, view, horiz, key_aes,
-                                  panel = pid)
-        if (!is.null(res$rows) && nrow(res$rows)) {
-          d <- res$rows
-          d$.pid <- pid
-          raw[[j]] <- rbind(raw[[j]], d)
+    ## Cross-facet grouping needs rows from every panel; plain per-panel
+    ## tracks skip this extra resolution pass.
+    if (across_ok && length(pp) >= 2L) {
+      raw <- vector("list", length(spec$elements))
+      for (pid in seq_along(pp)) {
+        if (!selected[pid]) next
+        view <- pp[[pid]][[if (horiz) "x" else "y"]]
+        if (is.null(view)) next
+        for (j in seq_along(spec$elements)) {
+          res <- .anno_resolve_elem(spec$elements[[j]], plot, data_plot,
+                                    mapping_plot, built, view, horiz, key_aes,
+                                    panel = pid)
+          if (!is.null(res$rows) && nrow(res$rows)) {
+            d <- res$rows
+            d$.pid <- pid
+            raw[[j]] <- rbind(raw[[j]], d)
+          }
         }
       }
-    }
-    if (across_ok && length(pp) >= 2L) {
       cross <- lapply(seq_along(spec$elements), function(j) {
         .anno_make_cross(spec$elements[[j]], raw[[j]], horiz, spec$side)
       })

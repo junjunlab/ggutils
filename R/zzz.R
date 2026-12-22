@@ -31,6 +31,11 @@
     makeContent.ggutils_anno_cross,
     envir = asNamespace("grid")
   )
+  registerS3method(
+    "makeContent", "ggutils_anno_zoom_conn",
+    makeContent.ggutils_anno_zoom_conn,
+    envir = asNamespace("grid")
+  )
 }
 
 .onUnload <- function(libpath) {

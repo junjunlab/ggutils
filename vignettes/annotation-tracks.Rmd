@@ -537,6 +537,169 @@ p2 +
   )
 ```
 
+## `anno_zoom()`: zoomed insets
+
+`anno_zoom()` is an annotation element for `anno_track()`: it magnifies a
+data rectangle (`xlim` / `ylim`) of the main plot inside the track cell and
+draws a highlight rectangle around the source region on the panel.  The inset
+is rebuilt from the main plot with `coord_cartesian()` (vector output, same
+layers / scales / theme), with the main title and duplicate legend removed by
+default.  `x` / `y` / `width` / `height` position the inset inside the track
+cell with the same npc convention as `anno_plot()`; `label` adds a small
+title strip, `rect*` styles the source rectangle, and `zoom_plot` can supply
+a custom plot instead of the automatic clone.
+
+```{r zoom-basic, fig.width = 8.6, fig.height = 4.8}
+set.seed(1)
+dz <- data.frame(x = seq(0, 10, length.out = 60))
+dz$y <- sin(dz$x) + rnorm(nrow(dz), 0, 0.16)
+pz <- ggplot(dz, aes(x, y)) + geom_line(colour = "grey45") +
+  geom_point(size = 1.5) + theme_bw(base_size = 11)
+pz + anno_track("right", height = 4.2, gap = 0.3,
+  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1),
+            y = 0.7, height = 0.46,
+            rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12,
+            label = "zoom x 4-6"))
+```
+
+Either axis may be left `NULL` (full range on that axis), discrete axes accept
+category names or level indices, and flipped / log-scaled axes are followed
+automatically.
+
+On a top track, leaving `ylim = NULL` keeps the full y range:
+
+```{r zoom-top, fig.width = 7.8, fig.height = 5.0}
+pz + anno_track("top", height = 3.2, gap = 0.25,
+  anno_zoom(xlim = c(6, 8.5), label = "x 6-8.5"))
+```
+
+With both `xlim` and `ylim` left `NULL`, the inset shows the whole panel as an
+overview thumbnail:
+
+```{r zoom-overview, fig.width = 8.2, fig.height = 4.6}
+pz + anno_track("right", height = 4.2, gap = 0.3,
+  anno_zoom(label = "overview"))
+```
+
+A discrete axis takes category names (or level indices) for `xlim` / `ylim`:
+
+```{r zoom-discrete, fig.width = 8.4, fig.height = 4.6}
+set.seed(4)
+dd <- data.frame(
+  category = factor(paste0("C", rep(1:8, each = 6)),
+                    levels = paste0("C", 1:8)),
+  value = as.vector(replicate(8, cumsum(rnorm(6, 0, 0.3))))
+)
+pd <- ggplot(dd, aes(category, value)) +
+  geom_line(aes(group = 1), colour = "grey55") +
+  geom_point(size = 1.5, colour = "grey25") +
+  theme_bw(base_size = 11)
+pd + anno_track("right", height = 4.0, gap = 0.3,
+  anno_zoom(xlim = c("C2", "C5"), label = "C2-C5"))
+```
+
+The inset follows `coord_flip()` and log-scaled axes automatically:
+
+```{r zoom-flip, fig.width = 7.6, fig.height = 4.8}
+pz + coord_flip() + anno_track("top", height = 3.4, gap = 0.28,
+  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), label = "flipped"))
+```
+
+Several `anno_zoom()` elements can also share one track, each with its own
+source rectangle, label and styling:
+
+```{r zoom-multi, fig.width = 8.8, fig.height = 5.0}
+pz + anno_track("right", height = 4.2, gap = 0.3,
+  anno_zoom(xlim = c(1, 3), ylim = c(-1, 1), y = 0.72, height = 0.42,
+            rect_colour = "#1E78B4", border_colour = "#1E78B4", label = "A"),
+  anno_zoom(xlim = c(7, 9), ylim = c(-0.5, 1.1), y = 0.24, height = 0.42,
+            rect_colour = "#B2182B", border_colour = "#B2182B", label = "B"))
+```
+
+Zoom insets can be placed on all four sides of the main panel at once:
+
+```{r zoom-four, fig.width = 9.4, fig.height = 6.6}
+pz +
+  anno_track("top", height = 2.2, gap = 0.2,
+    anno_zoom(xlim = c(1, 3), ylim = c(-1, 1), label = "top")) +
+  anno_track("right", height = 2.4, gap = 0.2,
+    anno_zoom(xlim = c(7, 9), ylim = c(-0.5, 1.1), label = "right")) +
+  anno_track("bottom", height = 2.2, gap = 0.2,
+    anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), label = "bottom")) +
+  anno_track("left", height = 2.4, gap = 0.2,
+    anno_zoom(xlim = c(1, 4), ylim = c(-1.2, 0.5), label = "left"))
+```
+
+Passing `zoom_plot` renders a custom ggplot instead of the automatic clone
+(here with a different geom, colour scheme and theme for the inset):
+
+```{r zoom-custom, fig.width = 8.4, fig.height = 4.8}
+spark <- ggplot(dz[dz$x >= 4 & dz$x <= 6, ], aes(x, y)) +
+  geom_area(fill = "#E6C2DC", alpha = 0.7) +
+  geom_line(colour = "#89288F") +
+  geom_point(size = 1.3, colour = "#89288F") +
+  theme_minimal(base_size = 7)
+pz + anno_track("right", height = 3.8, gap = 0.28,
+  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), zoom_plot = spark,
+            border_colour = "#89288F", label = "custom zoom_plot"))
+```
+
+On faceted plots the enclosing track's `panel =` selects the facet panel whose data is
+magnified (the inset data is subset to that panel and the facet is dropped).
+Several `anno_zoom(panel = ...)` elements can share one track so different
+sub-panels get different regions; on a two-way `facet_grid()`, a named vector
+such as `panel = c(grp = "G1", treat = "T1")` targets one exact panel
+combination.  `align_panel = TRUE` (default) removes the inset's axes /
+margins so its data panel fills the track cell and lines up with the main
+panel; `connect = TRUE` (default) draws two dashed connectors from the source
+rectangle corners to the panel border at positions aligned with the zoom
+box edges (staying inside the main panel):
+
+```{r zoom-facet, fig.width = 8.4, fig.height = 5.8}
+set.seed(2)
+dfz <- data.frame(
+  x = rep(seq(0, 10, length.out = 45), times = 2),
+  facet = rep(c("Panel A", "Panel B"), each = 45)
+)
+dfz$y <- sin(dfz$x) + ifelse(dfz$facet == "Panel A", 0, 3) +
+  rnorm(nrow(dfz), 0, 0.15)
+pfz <- ggplot(dfz, aes(x, y)) + geom_line(colour = "grey45") +
+  geom_point(size = 1.5) + facet_wrap(~facet, ncol = 1, scales = "free_y") +
+  theme_bw(base_size = 11)
+pfz + anno_track("right", height = 4.2, gap = 0.3, panel = "Panel A",
+  anno_zoom(xlim = c(3, 5), ylim = c(-1, 1), y = 0.7, height = 0.5,
+            rect_colour = "#208A42", rect_fill = "#208A42", rect_alpha = 0.12))
+```
+
+On a two-way `facet_grid()`, a named vector `panel = c(grp = ..., treat = ...)`
+picks one exact row / column combination, so every sub-panel can get its own
+magnified region in the same track:
+
+```{r zoom-facet-grid, fig.width = 9.4, fig.height = 6.6}
+set.seed(5)
+dfg <- expand.grid(
+  x = seq(0, 10, length.out = 32),
+  grp = c("G1", "G2"), treat = c("T1", "T2"),
+  KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE
+)
+dfg$y <- cos(dfg$x) + ifelse(dfg$grp == "G2", 4, 0) +
+  ifelse(dfg$treat == "T2", 2, 0) + rnorm(nrow(dfg), 0, 0.12)
+pfg <- ggplot(dfg, aes(x, y)) +
+  geom_line(colour = "grey45", linewidth = 0.55) +
+  geom_point(size = 1.1) +
+  facet_grid(grp ~ treat, scales = "free_y") +
+  theme_bw(base_size = 10)
+pfg + anno_track("right", height = 3.4, gap = 0.22,
+  anno_zoom(panel = c(grp = "G1", treat = "T1"),
+            xlim = c(0, 2.5), ylim = c(-1, 1), label = "G1 / T1"),
+  anno_zoom(panel = c(grp = "G1", treat = "T2"),
+            xlim = c(6, 8.5), ylim = c(1, 3), label = "G1 / T2"),
+  anno_zoom(panel = c(grp = "G2", treat = "T1"),
+            xlim = c(3, 5.5), ylim = c(3, 5), label = "G2 / T1"),
+  anno_zoom(panel = c(grp = "G2", treat = "T2"),
+            xlim = c(7.5, 10), ylim = c(5, 7), label = "G2 / T2"))
+```
+
 # Grouping categories
 
 `group` collapses several categories into one block.  `group = "grp"` (or

@@ -56,7 +56,8 @@ reference:
       annotations show standard ggplot2 legends by default (`show.legend =
       TRUE`, mapped aesthetics or manual colour vectors); `anno_plot()`
       embeds an existing ggplot, grob, patchwork / cowplot composition or base
-      plot inside a track cell.
+      plot inside a track cell, and `anno_zoom()` magnifies a data region of
+      the plot with a highlight rectangle and a rebuilt inset panel (continuous, discrete, flipped, log and faceted plots supported).
     contents:
       - anno_track
       - anno_rect
@@ -65,6 +66,7 @@ reference:
       - anno_segment
       - anno_triangle
       - anno_plot
+      - anno_zoom
 
   - title: In-panel annotations
     desc: >

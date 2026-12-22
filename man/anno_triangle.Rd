@@ -83,6 +83,7 @@ Other annotation tracks:
 \code{\link{anno_segment}()},
 \code{\link{anno_text}()},
 \code{\link{anno_track}()},
+\code{\link{anno_zoom}()},
 \code{\link{geom_anno_point}()},
 \code{\link{geom_anno_rect}()},
 \code{\link{geom_anno_segment}()},
