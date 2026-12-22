@@ -9,9 +9,10 @@ b·theta and one turn increases the radius by one unit. The x aesthetic
 runs along the spiral as the angle, y becomes the radius inside the
 track. Lines, bars, points and areas are supported, the matching angle
 and radial axes are drawn automatically, and
-[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) /
-[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) get
-one spiral per panel.
+[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+/
+[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+get one spiral per panel.
 
 ``` r
 
@@ -60,9 +61,9 @@ facet_wrap(): one spiral per panel, each with its own axis
 
 A heat map is the most typical use of the spiral: genes run along the
 spiral (x) and samples stack along the radius (y), with every
-[`geom_tile()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) cell
-bending with the track. This uses the package’s built-in data, the same
-matrix as the circular heat map above (GEO GSE52778, per-sample
+[`geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
+cell bending with the track. This uses the package’s built-in data, the
+same matrix as the circular heat map above (GEO GSE52778, per-sample
 z-scores):
 
 ``` r
@@ -115,12 +116,12 @@ ggplot(d_hm, aes(x, y, fill = z_sample)) +
 
 `spiralize`’s `spiral_arrow(0.2, 0.8)` is just **an x interval
 interpolated into a
-[`geom_path()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) along
-the track**, plus an arrow head.
-[`geom_path()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) is
-essential: it connects the interpolated points in data order, so the
+[`geom_path()`](https://ggplot2.tidyverse.org/reference/geom_path.html)
+along the track**, plus an arrow head.
+[`geom_path()`](https://ggplot2.tidyverse.org/reference/geom_path.html)
+is essential: it connects the interpolated points in data order, so the
 line follows the spiral;
-[`geom_segment()`](https://rdrr.io/pkg/ggplot2/man/geom_segment.html)
+[`geom_segment()`](https://ggplot2.tidyverse.org/reference/geom_segment.html)
 only has two end points and would cut straight across the panel.
 
 ``` r
@@ -149,7 +150,7 @@ track, so the red band sits inside it; `minor_breaks` every 0.0125 puts
 four small ticks between two labelled ones, the way `spiralize` draws
 major ticks with labels and minor ticks without. For the opposite
 direction use
-[`scale_x_reverse()`](https://rdrr.io/pkg/ggplot2/man/scale_continuous.html).
+[`scale_x_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html).
 
 ## Which layers are supported
 
@@ -160,23 +161,23 @@ to the coordinate transform just works**, with no extra setup.
 
 | Layer | Status | Notes |
 |----|----|----|
-| [`geom_point()`](https://rdrr.io/pkg/ggplot2/man/geom_point.html) / [`geom_jitter()`](https://rdrr.io/pkg/ggplot2/man/geom_jitter.html) | works | points land on the track |
-| [`geom_line()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) / [`geom_step()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) | works | the line is bent along the spiral |
-| [`geom_path()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) | works | connects in data order, so an unordered path loops back |
-| [`geom_area()`](https://rdrr.io/pkg/ggplot2/man/geom_ribbon.html) / [`geom_ribbon()`](https://rdrr.io/pkg/ggplot2/man/geom_ribbon.html) | works | both bounds follow the spiral |
-| [`geom_col()`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html) / [`geom_bar()`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html) | works | bars become wedges of the track |
-| [`geom_histogram()`](https://rdrr.io/pkg/ggplot2/man/geom_histogram.html) / [`geom_density()`](https://rdrr.io/pkg/ggplot2/man/geom_density.html) | works | binning and density are fine |
-| [`geom_smooth()`](https://rdrr.io/pkg/ggplot2/man/geom_smooth.html) | works | curve and confidence band both follow the spiral |
-| [`geom_tile()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) | works | heat maps unroll along the spiral (below) |
-| [`geom_boxplot()`](https://rdrr.io/pkg/ggplot2/man/geom_boxplot.html) / [`geom_violin()`](https://rdrr.io/pkg/ggplot2/man/geom_violin.html) | works | needs a discrete x |
-| [`geom_text()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html) / [`geom_label()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html) | works | keep the font small, or the text spans turns |
-| [`geom_errorbar()`](https://rdrr.io/pkg/ggplot2/man/geom_linerange.html) / [`geom_pointrange()`](https://rdrr.io/pkg/ggplot2/man/geom_linerange.html) / [`geom_linerange()`](https://rdrr.io/pkg/ggplot2/man/geom_linerange.html) | works | whiskers become short arcs on the track |
-| [`geom_polygon()`](https://rdrr.io/pkg/ggplot2/man/geom_polygon.html) | works | vertices are mapped, edges are straight (see below) |
-| [`geom_raster()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) | falls back | warns that it needs a linear coord and draws via [`geom_rect()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) |
-| [`geom_segment()`](https://rdrr.io/pkg/ggplot2/man/geom_segment.html) / [`geom_curve()`](https://rdrr.io/pkg/ggplot2/man/geom_segment.html) | works | both ends are transformed, arrows (`arrow =`) included; the edge between them is straight, invisible over short spans |
-| [`geom_rect()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html) | works | all four corners are transformed, giving a quad that hugs the track |
-| [`geom_hline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html) / [`geom_vline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html) / [`geom_abline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html) | not supported | an infinite line has no end points to transform, so it turns into a closed shape |
-| [`geom_sf()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) / [`geom_map()`](https://rdrr.io/pkg/ggplot2/man/geom_map.html) | not supported | they need [`coord_sf()`](https://rdrr.io/pkg/ggplot2/man/ggsf.html) / their own coord |
+| [`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html) / [`geom_jitter()`](https://ggplot2.tidyverse.org/reference/geom_jitter.html) | works | points land on the track |
+| [`geom_line()`](https://ggplot2.tidyverse.org/reference/geom_path.html) / [`geom_step()`](https://ggplot2.tidyverse.org/reference/geom_path.html) | works | the line is bent along the spiral |
+| [`geom_path()`](https://ggplot2.tidyverse.org/reference/geom_path.html) | works | connects in data order, so an unordered path loops back |
+| [`geom_area()`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html) / [`geom_ribbon()`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html) | works | both bounds follow the spiral |
+| [`geom_col()`](https://ggplot2.tidyverse.org/reference/geom_bar.html) / [`geom_bar()`](https://ggplot2.tidyverse.org/reference/geom_bar.html) | works | bars become wedges of the track |
+| [`geom_histogram()`](https://ggplot2.tidyverse.org/reference/geom_histogram.html) / [`geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html) | works | binning and density are fine |
+| [`geom_smooth()`](https://ggplot2.tidyverse.org/reference/geom_smooth.html) | works | curve and confidence band both follow the spiral |
+| [`geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html) | works | heat maps unroll along the spiral (below) |
+| [`geom_boxplot()`](https://ggplot2.tidyverse.org/reference/geom_boxplot.html) / [`geom_violin()`](https://ggplot2.tidyverse.org/reference/geom_violin.html) | works | needs a discrete x |
+| [`geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html) / [`geom_label()`](https://ggplot2.tidyverse.org/reference/geom_text.html) | works | keep the font small, or the text spans turns |
+| [`geom_errorbar()`](https://ggplot2.tidyverse.org/reference/geom_linerange.html) / [`geom_pointrange()`](https://ggplot2.tidyverse.org/reference/geom_linerange.html) / [`geom_linerange()`](https://ggplot2.tidyverse.org/reference/geom_linerange.html) | works | whiskers become short arcs on the track |
+| [`geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html) | works | vertices are mapped, edges are straight (see below) |
+| [`geom_raster()`](https://ggplot2.tidyverse.org/reference/geom_tile.html) | falls back | warns that it needs a linear coord and draws via [`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html) |
+| [`geom_segment()`](https://ggplot2.tidyverse.org/reference/geom_segment.html) / [`geom_curve()`](https://ggplot2.tidyverse.org/reference/geom_segment.html) | works | both ends are transformed, arrows (`arrow =`) included; the edge between them is straight, invisible over short spans |
+| [`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html) | works | all four corners are transformed, giving a quad that hugs the track |
+| [`geom_hline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html) / [`geom_vline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html) / [`geom_abline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html) | not supported | an infinite line has no end points to transform, so it turns into a closed shape |
+| [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) / [`geom_map()`](https://ggplot2.tidyverse.org/reference/geom_map.html) | not supported | they need [`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) / their own coord |
 
 ``` r
 
@@ -224,9 +225,9 @@ difference - the figure below is a copy of
 `spiralize::spiral_segments()`, where every segment spans only 0.02 x
 units and looks like it lies exactly on the track. Over a long span the
 chord becomes visible; in that case draw the line with
-[`geom_path()`](https://rdrr.io/pkg/ggplot2/man/geom_path.html) instead,
-interpolating intermediate points along the arc and separating the
-pieces with `group`.
+[`geom_path()`](https://ggplot2.tidyverse.org/reference/geom_path.html)
+instead, interpolating intermediate points along the arc and separating
+the pieces with `group`.
 
 ``` r
 
@@ -263,10 +264,11 @@ segments with arrow heads on the right
 ### Radial and stacked bars
 
 The `spiralize::spiral_bars()` look comes straight out of
-[`geom_col()`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html): bars grow
-from the smallest y (usually 0) towards the outside, and `width` sets
-how much of the angle they take. Setting `expand` to 0 makes the bars
-fill the track, with no gap before the first one or after the last one.
+[`geom_col()`](https://ggplot2.tidyverse.org/reference/geom_bar.html):
+bars grow from the smallest y (usually 0) towards the outside, and
+`width` sets how much of the angle they take. Setting `expand` to 0
+makes the bars fill the track, with no gap before the first one or after
+the last one.
 
 ``` r
 

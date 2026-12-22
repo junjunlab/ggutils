@@ -9,7 +9,7 @@
   沿用
   [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
   的单元格 npc 定位；`zoom_plot` 可传入自定义 ggplot/grob，否则用
-  [`coord_cartesian()`](https://rdrr.io/pkg/ggplot2/man/coord_cartesian.html)
+  [`coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)
   克隆主图（保留图层、scale、主题，矢量重绘）。默认
   `expand = FALSE`、`clean = TRUE`（去掉标题/副标题/caption/tag、隐藏重复图例）、`legend = FALSE`，`theme =`
   可追加缩放图主题；`rect = TRUE` 画出源区域（默认灰色虚线框
@@ -37,7 +37,7 @@
   该侧的两个角），全程留在主图 panel 内不越出 panel
   边界；`connect = FALSE` 可关闭。连续轴刻度自动按放大区间选择稀疏
   breaks，离散轴只保留区间内类别标签（不会显示区间外的
-  C1/C5/C6）。支持连续轴、离散轴、[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html)、log
+  C1/C5/C6）。支持连续轴、离散轴、[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)、log
   变换轴；分面图按外层 `anno_track(panel = ...)`
   选择面板，自动把数据裁剪到该面板并去掉分面（不给 `panel`
   则每个面板各自生成放大图）；`anno_zoom(panel = ...)` 还可按单个 zoom
@@ -80,7 +80,7 @@
   `inherit = FALSE`），图例键用该本地调色板生成，因此注释颜色不变且
   与图例一致；`inherit = TRUE` 始终共享主图
   scale。`theme(legend.position = "none")` 照常隐藏。除
-  [`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html)
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html)
   映射外，**手动色值向量**同样支持图例：
   `fill = c("#E31A1C", ..., "#1E78B4", ...)` / `colour = c(...)` 配合
   `group = c("g1", "g1", "g2", "g2")`（或每类一个颜色）时，按 `group`
@@ -116,16 +116,16 @@
     [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
     中共享同一 `group` 的多个分面类别连成**一条**跨分面注释 （`group`
     可为逐位置向量、列名或
-    `aes(group = )`）；[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)
+    `aes(group = )`）；[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
     与
-    [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)（含二维网格）均支持，二维网格里用
+    [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)（含二维网格）均支持，二维网格里用
     `panel =` 锚定用于定位的 行 / 列；不同跨度重叠的组应拆成多条
     [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
     并用不同 `height` 分层； 跨分面括号的端点 tick 与竖线合并为单条
     mitred polyline，消除转角缺口。
   - 文档新增 “Cross-facet annotations” 小节：跨分面分组、多层混合元素、
     二维
-    [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)（x
+    [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)（x
     / y / 四侧）以及重叠跨度分层示例。
   - [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)：色块，支持
     `round` / `radius` 圆角、`gradient` + `gradient_cols`
@@ -162,14 +162,15 @@
 
 - **可映射的注释**：所有元素都像图层一样接受 `mapping = aes(...)` 与
   `data =`， 在
-  [`ggplot_build()`](https://rdrr.io/pkg/ggplot2/man/ggplot_build.html)
+  [`ggplot_build()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html)
   时求值：
 
   - 位置键默认取图的 x / y
-    映射（[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html)
+    映射（[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
     下自动跟随面板水平轴），与 `panel_params` 的 breaks
-    对齐；离散轴、连续轴、[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)
-    / [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+    对齐；离散轴、连续轴、[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+    /
+    [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
     /
     [`facet_gridn()`](https://junjunlab.github.io/ggutils/reference/facet_gridn.md)
     的 free 刻度逐面板解析；聚类轴的 `"<panel>__ggcl__<类别>"`
@@ -222,7 +223,7 @@
 - 新增测试
   `tests/testthat/test-anno-track.R`（覆盖映射复用、分组聚合、free
   分面、
-  连续轴、[`coord_flip()`](https://rdrr.io/pkg/ggplot2/man/coord_flip.html)、聚类轴、渐变块、三角形、斜切矩形、面板选择、箭头、
+  连续轴、[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)、聚类轴、渐变块、三角形、斜切矩形、面板选择、箭头、
   面板内 rect / segment / text / triangle 等）。
 
 - 文档：原合并的英文长文拆分为独立文章页面（Smart axis guides /
@@ -244,10 +245,10 @@
   /
   [`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
   现在支持
-  [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)：
+  [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)：
 
   - **theta 轴（x）**：分类标签保持
-    [`guide_axis_theta()`](https://rdrr.io/pkg/ggplot2/man/guide_axis_theta.html)
+    [`guide_axis_theta()`](https://ggplot2.tidyverse.org/reference/guide_axis_theta.html)
     的样式，树画成**环形树** （叶子在一圈上，每次合并是一条弧 +
     径向短线；`type = "triangle"` 用直线连到
     合并点）。`position = "bottom"`（默认）画在**洞内**——叶子贴内圆、向圆心合并，
@@ -269,15 +270,15 @@
 
 - 新增
   [`facet_gridn()`](https://junjunlab.github.io/ggutils/reference/facet_gridn.md)：与
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   同样按行/列排布面板，但 `scales = "free_x"` / `"free_y"` / `"free"`
   是**逐面板**自由，而不是
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   的按列 / 按行自由。实现上沿用 ggplot2 4.0 的 `SCALE_X` / `SCALE_Y`
   布局协议：`compute_layout()` 把这两列从列号/行号改成 面板号，
   `attach_axes()` 再把自由那一维的坐标轴织进每个面板之间，所以每个格子
   都有自己的范围和自己的轴。`scales = "fixed"` 与
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   完全一致。 另外保留两个和 stock 对齐的取值：`"free_x_bycol"` /
   `"free_y_byrow"`（x 按列、 y 按行），用于在一张图里混搭两种自由度。
 
@@ -292,7 +293,7 @@
   `facet_grid`」（中英各一份，
   代码块逐字一致），把验收报告里的示例搬进文档：连续轴四种模式并排、分类轴
   x、 分类轴 y（各带
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   对照）、双向离散、`space = "free_x"`、 兼容档
   `free_x_bycol`，以及”树跟着 facet 走”的接续说明。
 
@@ -320,7 +321,7 @@
   树和标签隔开；现在 scale 的 `labels` 直接剥掉 前缀再交给 guide
   排版，树紧贴标签。
 
-- [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+- [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   现在可用：行的 facet 管 y、列的面板管 x，树分别贴在列条带下和
   行左侧，`scales = "free_x"/"free_y"/"free"`
   各只放开对应的那一维。同时修复了 grid 下 `free_y`/`free` 的 y
@@ -382,12 +383,14 @@
 
 - 坐标变换现在成对变换所有位置美学（`xend`、`yend`、`xmin`、`xmax`、`ymin`、`ymax`），
   于是
-  [`geom_segment()`](https://rdrr.io/pkg/ggplot2/man/geom_segment.html)（含
-  `arrow =`）、[`geom_rect()`](https://rdrr.io/pkg/ggplot2/man/geom_tile.html)、[`geom_ribbon()`](https://rdrr.io/pkg/ggplot2/man/geom_ribbon.html)
+  [`geom_segment()`](https://ggplot2.tidyverse.org/reference/geom_segment.html)（含
+  `arrow =`）、[`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)、[`geom_ribbon()`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html)
   在任意 y 范围
-  下都贴着轨道绘制。[`geom_hline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html)
-  / [`geom_vline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html) /
-  [`geom_abline()`](https://rdrr.io/pkg/ggplot2/man/geom_abline.html)
+  下都贴着轨道绘制。[`geom_hline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html)
+  /
+  [`geom_vline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html)
+  /
+  [`geom_abline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html)
   仍不支持——它们 没有端点可变换。
 
 - 刻度与标签按圈间白隙自适应：刻度长度被白隙约束，标签落在白隙内并与刻度留一条细缝；
@@ -434,7 +437,7 @@
     `sec.axis`（如热图右侧基因 标注）。与 `facet`、`coord_flip`、`theme`
     协作。
 
-- [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)（ggplot2
+- [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)（ggplot2
   \>= 3.5 / 本包要求的 ggplot2 4.0 中均可用）：
 
   - theta 轴（`theta = "x"` 或 `"y"`）只接受认识 `theta` aesthetic 的
@@ -478,9 +481,9 @@
     拥挤标签、分面环形热图 + `scales = "free_x"`）；测试见
     `tests/testthat/test-guide-radial.R`。
 
-- 分面（[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html)
+- 分面（[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
   /
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)）：
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)）：
 
   - 每个面板各自建立 guide：`free_x` / `free_y`
     时只画该面板内存在的标签， `which`
@@ -490,7 +493,7 @@
   - `facet_grid` 行分面共享 x 轴时 guide 只画一次；列分面共享 y 轴同理。
   - 热图分面时把 guide 挂在
     `scale_y_discrete(position = "right", guide = ...)`
-    上（[`dup_axis()`](https://rdrr.io/pkg/ggplot2/man/sec_axis.html)
+    上（[`dup_axis()`](https://ggplot2.tidyverse.org/reference/sec_axis.html)
     在分面里不会逐面板绘制）。
   - 新增分面测试 `tests/testthat/test-guide-facets.R`（柱状图 facet_wrap
     / facet_grid、free 刻度逐面板选标签、面板内拥挤分层、分面热图右侧 y

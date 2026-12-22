@@ -19,11 +19,12 @@ examples.
   [`cluster_order()`](https://junjunlab.github.io/ggutils/reference/cluster_order.md)
   – hierarchical clustering on a discrete axis: the axis is ordered by
   the dendrogram and the tree is drawn next to it (also on
-  [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
+  [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
   plots and per free facet).
 
 - [`facet_gridn()`](https://junjunlab.github.io/ggutils/reference/facet_gridn.md)
-  – [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html)
+  –
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
   with scales that are free per panel.
 
 - [`coord_spiral()`](https://junjunlab.github.io/ggutils/reference/coord_spiral.md),
@@ -41,9 +42,9 @@ examples.
   [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
   – annotation tracks beside the panel (top / bottom / left / right):
   each track gets its own gtable row or column, elements take
-  [`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html) mappings like
-  layers, reuse the plot's trained scales, aggregate groups and follow
-  facets, free scales, flipped and cluster-reordered axes.
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) mappings
+  like layers, reuse the plot's trained scales, aggregate groups and
+  follow facets, free scales, flipped and cluster-reordered axes.
 
 - [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md),
   [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md),

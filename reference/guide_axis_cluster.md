@@ -99,7 +99,7 @@ scale_y_cluster(
 
   Overall height of the dendrogram, in centimetres. For a cartesian y
   axis this is the width of the tree. On a
-  [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
+  [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
   theta axis it is the thickness of the ring dendrogram (inwards for
   `position = "bottom"`, outwards for `"top"`); for an r-axis tree on a
   partial arc it is the angular width of the wedge
@@ -151,8 +151,9 @@ scale_y_cluster(
 - cluster_position:
 
   Where the tree sits when the guide is attached directly with
-  [`guides()`](https://rdrr.io/pkg/ggplot2/man/guides.html); defaults to
-  the axis side (`"bottom"` for an x axis, `"left"` for a y axis).
+  [`guides()`](https://ggplot2.tidyverse.org/reference/guides.html);
+  defaults to the axis side (`"bottom"` for an x axis, `"left"` for a y
+  axis).
 
 - show_labels:
 
@@ -169,7 +170,7 @@ scale_y_cluster(
 - title:
 
   Axis title, passed on to
-  [`ggplot2::guide_axis()`](https://rdrr.io/pkg/ggplot2/man/guide_axis.html).
+  [`ggplot2::guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html).
 
 - position:
 
@@ -178,7 +179,7 @@ scale_y_cluster(
   usual side (bottom for x, left for y); `position` moves the **tree**
   only. With `"top"` the tree is drawn above the panel, and in a
   facetted plot it is placed between the strip and the panel. On a
-  [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
+  [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
   plot `"bottom"` puts the x tree **inside the hole** and `"top"`
   **outside the circle**; the r-axis tree always sits at the label-free
   end of the arc, so `position` does not move it (see "Radial
@@ -187,19 +188,19 @@ scale_y_cluster(
 - order, theme:
 
   Passed on to
-  [`ggplot2::guide_axis()`](https://rdrr.io/pkg/ggplot2/man/guide_axis.html).
+  [`ggplot2::guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html).
 
 - ...:
 
   Further arguments passed to
-  [`ggplot2::scale_x_discrete()`](https://rdrr.io/pkg/ggplot2/man/scale_discrete.html)
+  [`ggplot2::scale_x_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html)
   /
-  [`ggplot2::scale_y_discrete()`](https://rdrr.io/pkg/ggplot2/man/scale_discrete.html).
+  [`ggplot2::scale_y_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html).
 
 - ring_gap:
 
   Gap in centimetres between the circle and the leaf ring of a
-  [`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html)
+  [`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html)
   theta-axis dendrogram. The default `NULL` measures the theta labels
   and puts the leaf ring right after the longest one; supply a number to
   override that.
@@ -219,9 +220,9 @@ scale_y_cluster(
 - name, labels, limits, expand, breaks:
 
   Arguments passed on to
-  [`ggplot2::scale_x_discrete()`](https://rdrr.io/pkg/ggplot2/man/scale_discrete.html)
+  [`ggplot2::scale_x_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html)
   /
-  [`ggplot2::scale_y_discrete()`](https://rdrr.io/pkg/ggplot2/man/scale_discrete.html).
+  [`ggplot2::scale_y_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html).
   By default `breaks` is the dendrogram leaf order, which is what
   re-orders the axis.
 
@@ -278,16 +279,17 @@ A tree that has to sit away from the labels cannot travel through the
 axis guide (a discrete secondary axis cannot carry a free panel's
 categories), so it is drawn straight into the finished gtable, where the
 panel geometry is known. That is also what makes
-[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) work:
-the row facet owns the y axis and the column facet owns the x axis, and
-each tree is attached to the strip of its own cell.
+[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+work: the row facet owns the y axis and the column facet owns the x
+axis, and each tree is attached to the strip of its own cell.
 
 ## Facets and `scales`
 
 The `scales` argument of
-[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) /
-[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) is
-read automatically, so `free` never has to be written by hand:
+[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+/
+[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+is read automatically, so `free` never has to be written by hand:
 
 - `"fixed"`: one shared tree for every panel.
 
@@ -297,13 +299,13 @@ read automatically, so `free` never has to be written by hand:
 
 - `"free"`: both axes are recomputed panel by panel.
 
-[`facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html) draws
-one x tree per panel row (each under its own strip) and one y tree per
-visible y axis;
-[`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html) draws
-one x tree per panel and one y tree per row. Writing `free = FALSE`
-forces a single shared tree, `free = TRUE` forces per-panel trees
-regardless of `scales`.
+[`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+draws one x tree per panel row (each under its own strip) and one y tree
+per visible y axis;
+[`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+draws one x tree per panel and one y tree per row. Writing
+`free = FALSE` forces a single shared tree, `free = TRUE` forces
+per-panel trees regardless of `scales`.
 
 ## Free facets
 
@@ -354,13 +356,13 @@ Therefore, to both draw the tree *and* re-order the axis, use
 `guide_axis_cluster()` directly with `guides(x = ...)`, the tree is
 aligned to the categories but the data order is left unchanged.
 
-## Radial coordinates ([`coord_radial()`](https://rdrr.io/pkg/ggplot2/man/coord_radial.html))
+## Radial coordinates ([`coord_radial()`](https://ggplot2.tidyverse.org/reference/coord_radial.html))
 
 On a circular plot the theta (x) and r (y) axes are handled differently.
 
 **theta axis (x) – ring dendrogram.** The category labels keep their
 stock
-[`guide_axis_theta()`](https://rdrr.io/pkg/ggplot2/man/guide_axis_theta.html)
+[`guide_axis_theta()`](https://ggplot2.tidyverse.org/reference/guide_axis_theta.html)
 look and the tree becomes a *ring dendrogram*: leaves on a circle, every
 merge an arc at another radius, joined to its children by radial stubs.
 `type = "triangle"` draws straight chords to each merge instead of arcs.
@@ -466,8 +468,8 @@ Either enlarge the device or lower `height`.
 
 ## See also
 
-[`ggplot2::guide_axis()`](https://rdrr.io/pkg/ggplot2/man/guide_axis.html),
-[`ggplot2::scale_x_discrete()`](https://rdrr.io/pkg/ggplot2/man/scale_discrete.html)
+[`ggplot2::guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html),
+[`ggplot2::scale_x_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html)
 
 ## Examples
 

@@ -27,9 +27,9 @@ anno_point(
 - mapping:
 
   Optional aesthetic mapping created with
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). `fill`,
-  `colour`, `linewidth`, `linetype` and `alpha` are understood. The
-  positional key defaults to the plot's own axis mapping, so
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
+  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
+  The positional key defaults to the plot's own axis mapping, so
   `anno_rect(aes(fill = group))` colours every category by `group`.
 
 - data:
@@ -85,20 +85,21 @@ anno_point(
   column, the legend layer trains the scale from the annotation data, so
   the annotation adopts that scale and its colours match the legend
   keys. Alternatively, **without
-  [`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html)**, constant colour
-  vectors such as `fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4")`
-  combined with `group = c("g1", "g1", "g2", "g2")` (or one colour per
-  category) also get a standard legend: keys are labelled by the unique
-  `group` values (or the categories) and take the colours at each
-  group's first appearance; the legend title is `"group"` for a `group`
-  vector, the column name when `group` names a column, otherwise
-  `"fill"` / `"colour"`. Manual/local legends that share a title across
-  tracks are combined into one legend at the plot level (a key overlays
-  every geometry using that label and lays out in 2 / 3 key columns once
-  it has more than 5 / 10 keys), so several annotation tracks still
-  produce a single standard legend. `inherit = FALSE` mapped colours use
-  the annotation's local palette, and the legend keys are built from
-  that same local palette. Set `FALSE` to suppress the legend.
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html)**,
+  constant colour vectors such as
+  `fill = c("#E31A1C", "#E31A1C", "#1E78B4", "#1E78B4")` combined with
+  `group = c("g1", "g1", "g2", "g2")` (or one colour per category) also
+  get a standard legend: keys are labelled by the unique `group` values
+  (or the categories) and take the colours at each group's first
+  appearance; the legend title is `"group"` for a `group` vector, the
+  column name when `group` names a column, otherwise `"fill"` /
+  `"colour"`. Manual/local legends that share a title across tracks are
+  combined into one legend at the plot level (a key overlays every
+  geometry using that label and lays out in 2 / 3 key columns once it
+  has more than 5 / 10 keys), so several annotation tracks still produce
+  a single standard legend. `inherit = FALSE` mapped colours use the
+  annotation's local palette, and the legend keys are built from that
+  same local palette. Set `FALSE` to suppress the legend.
 
 ## Value
 

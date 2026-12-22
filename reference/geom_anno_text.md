@@ -2,7 +2,7 @@
 
 `geom_anno_text()` draws text labels inside the panel at data
 coordinates, with the same aesthetics as
-[`ggplot2::geom_text()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html).
+[`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html).
 
 ## Usage
 
@@ -33,9 +33,9 @@ geom_anno_text(
 - mapping:
 
   Aesthetic mapping created with
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html); `x`, `y`
-  and `label` are required, `colour`, `size`, `angle`, `hjust`, `vjust`,
-  `family`, `fontface`, `alpha`, `lineheight` are understood.
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html);
+  `x`, `y` and `label` are required, `colour`, `size`, `angle`, `hjust`,
+  `vjust`, `family`, `fontface`, `alpha`, `lineheight` are understood.
 
 - data:
 
@@ -60,7 +60,7 @@ geom_anno_text(
 - angle:
 
   Rotation angle in degrees (as in
-  [`ggplot2::geom_text()`](https://rdrr.io/pkg/ggplot2/man/geom_text.html)).
+  [`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html)).
 
 - hjust, vjust:
 
@@ -73,7 +73,7 @@ geom_anno_text(
 - ...:
 
   Passed on to
-  [`ggplot2::layer()`](https://rdrr.io/pkg/ggplot2/man/layer.html).
+  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html).
 
 - na.rm:
 

@@ -38,6 +38,8 @@ anno_zoom(
   label = NULL,
   label_size = 4,
   align_panel = TRUE,
+  axes = TRUE,
+  axes_size = NULL,
   connect = TRUE,
   connect_colour = "grey50",
   connect_linewidth = 0.6,
@@ -90,7 +92,7 @@ anno_zoom(
 - theme:
 
   Optional
-  [`ggplot2::theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html)
+  [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
   object added to the automatic zoom inset, e.g. smaller axis text.
 
 - panel:
@@ -103,7 +105,7 @@ anno_zoom(
   variable equals one of them), or a **named** vector / list matching
   every facet variable, e.g. `c(grp = "G1", treat = "T1")` for one panel
   of a two-way
-  [`facet_grid()`](https://rdrr.io/pkg/ggplot2/man/facet_grid.html).
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html).
   Ignored on unfacetted plots; intersects with the enclosing track's
   `panel`.
 
@@ -197,7 +199,7 @@ An annotation element to be passed to
 ## Details
 
 The inset is produced by rebuilding the main plot with
-[`ggplot2::coord_cartesian()`](https://rdrr.io/pkg/ggplot2/man/coord_cartesian.html)
+[`ggplot2::coord_cartesian()`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)
 set to the requested limits, so it stays a vector graphic and keeps the
 plot's layers, scales and theme. By default the inset drops the main
 title / subtitle / caption / tag and hides the legend (which already

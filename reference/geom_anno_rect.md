@@ -35,9 +35,9 @@ geom_anno_rect(
 - mapping:
 
   Aesthetic mapping created with
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html); `xmin`,
-  `xmax`, `ymin` and `ymax` are required, `fill`, `colour`, `linewidth`,
-  `linetype`, `alpha` are understood.
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html);
+  `xmin`, `xmax`, `ymin` and `ymax` are required, `fill`, `colour`,
+  `linewidth`, `linetype`, `alpha` are understood.
 
 - data:
 
@@ -66,7 +66,7 @@ geom_anno_rect(
 - ...:
 
   Passed on to
-  [`ggplot2::layer()`](https://rdrr.io/pkg/ggplot2/man/layer.html).
+  [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html).
 
 - na.rm:
 
