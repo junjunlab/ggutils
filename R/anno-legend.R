@@ -11,7 +11,7 @@
 ## colours drawn in the track match the legend keys.
 
 .anno_legend_geom <- function(type) {
-  if (identical(type, "rect")) {
+  if (type %in% c("rect", "bar")) {
     ggplot2::ggproto(
       "GeomAnnoLegendRect",
       ggplot2::Geom,
@@ -52,7 +52,7 @@
 ## Aesthetics that can carry a legend for each annotation type, in a stable
 ## order (colour / fill first, the rest follow ggplot2's usual grouping).
 .anno_legend_aes <- function(type) {
-  if (identical(type, "rect")) {
+  if (type %in% c("rect", "bar")) {
     c("fill", "colour", "linewidth", "linetype", "alpha")
   } else if (identical(type, "segment")) {
     c("colour", "linewidth", "linetype", "alpha")
@@ -89,7 +89,7 @@
 
 ## Default key aesthetics per annotation type (mirrors the resolver defaults).
 .anno_legend_defaults <- function(type) {
-  if (identical(type, "rect")) {
+  if (type %in% c("rect", "bar")) {
     list(fill = "grey35", colour = NA, linewidth = 0.5, linetype = 1, alpha = NA)
   } else if (identical(type, "segment")) {
     list(colour = "black", linewidth = 2, linetype = 1, alpha = NA)
@@ -310,12 +310,12 @@
 .anno_keys_typed <- function(keys, type) {
   n <- nrow(keys)
   out <- data.frame(label = as.character(keys$label), stringsAsFactors = FALSE)
-  out$has_rect <- rep(identical(type, "rect"), n)
-  out$r_fill <- if (identical(type, "rect")) keys$fill else rep(NA, n)
-  out$r_colour <- if (identical(type, "rect")) keys$colour else rep(NA, n)
-  out$r_linewidth <- if (identical(type, "rect")) keys$linewidth else rep(NA, n)
-  out$r_linetype <- if (identical(type, "rect")) keys$linetype else rep(NA, n)
-  out$r_alpha <- if (identical(type, "rect")) as.numeric(keys$alpha) else rep(NA_real_, n)
+  out$has_rect <- rep(type %in% c("rect", "bar"), n)
+  out$r_fill <- if (type %in% c("rect", "bar")) keys$fill else rep(NA, n)
+  out$r_colour <- if (type %in% c("rect", "bar")) keys$colour else rep(NA, n)
+  out$r_linewidth <- if (type %in% c("rect", "bar")) keys$linewidth else rep(NA, n)
+  out$r_linetype <- if (type %in% c("rect", "bar")) keys$linetype else rep(NA, n)
+  out$r_alpha <- if (type %in% c("rect", "bar")) as.numeric(keys$alpha) else rep(NA_real_, n)
   out$has_point <- rep(identical(type, "point"), n)
   out$p_colour <- if (identical(type, "point")) keys$colour else rep(NA, n)
   out$p_fill <- if (identical(type, "point")) keys$fill else rep(NA, n)
@@ -527,7 +527,7 @@
 .anno_add_legends <- function(plot, track) {
   seen <- character(0)
   for (elem in track$elements) {
-    if (!elem$type %in% c("rect", "point", "segment")) next
+    if (!elem$type %in% c("rect", "bar", "point", "segment")) next
     if (!isTRUE(elem$params$show.legend)) next
     m <- elem$mapping
     keep <- character(0)

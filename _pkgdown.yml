@@ -61,6 +61,7 @@ reference:
     contents:
       - anno_track
       - anno_rect
+      - anno_bar
       - anno_point
       - anno_text
       - anno_segment

@@ -68,6 +68,7 @@ p + geom_anno_point(data = df, aes(x = x, y = y, colour = g), size = 3)
 \code{\link[=geom_anno_triangle]{geom_anno_triangle()}}, \code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_point]{anno_point()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

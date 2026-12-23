@@ -79,6 +79,7 @@ p + geom_anno_segment(x = c(1, 3), xend = c(2, 5), y = 5.6, yend = 5.6,
 \code{\link[=geom_anno_triangle]{geom_anno_triangle()}}, \code{\link[=anno_segment]{anno_segment()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

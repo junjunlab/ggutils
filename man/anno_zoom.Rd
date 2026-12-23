@@ -191,6 +191,7 @@ p + anno_track("right", height = 4, gap = 0.3,
 \code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_plot]{anno_plot()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

@@ -293,6 +293,31 @@ p_rot + anno_track("bottom", height = 0.6,
 )
 ```
 
+## `anno_bar()`: bars
+
+Draws one variable-length bar per category inside a track.  On `"left"` /
+`"right"` tracks bars grow horizontally; on `"top"` / `"bottom"` tracks they
+grow vertically.
+
+| argument | meaning |
+|---|---|
+| `value` | Numeric bar length, or a mapped column (`aes(value = ...)`). |
+| `max` | Maximum value mapped to the full track thickness; `NULL` (default) uses the largest `value` in the panel. |
+| `direction` | Where bars start across the track thickness: `"panel"` (default, next to the panel), `"far"` (far edge) or `"center"`. |
+| `width` | Bar thickness along the focal axis (same meaning as in `anno_rect()`). |
+| `fill`, `colour`, `linewidth`, `linetype`, `alpha` | Bar aesthetics (constant or mapped). |
+| `show.legend` | Draw a standard ggplot2 legend for the mapped or manual aesthetics (default `TRUE`). |
+
+```{r bar}
+p +
+  anno_track("right", height = 1.2,
+    anno_bar(aes(fill = group), value = c(1, 3, 2, 6, 4, 5),
+             max = 6, width = 0.7)) +
+  anno_track("left", height = 1.2,
+    anno_bar(value = c(6, 5, 4, 3, 2, 1), max = 6, width = 0.7,
+             direction = "far", fill = "#4C78A8"))
+```
+
 ## `anno_point()`: points
 
 | argument | meaning |
@@ -2602,6 +2627,189 @@ p_gap_grid +
       colour = "#D24B27", size = 1.8, shape = 16
     )
   )
+```
+
+## Gallery: Fat in Cooking Oils
+
+This gallery example reproduces the *Fat in Cooking Oils* chart from the
+Marsilea gallery with annotation tracks: a horizontal stacked bar chart,
+a per-group dendrogram, group blocks, Trans Fat bars, flavour icons, oil
+names and Omega 3 / Omega 6 bars.  It combines `anno_plot()` (the
+dendrogram), `anno_rect()` / `anno_text()` (group blocks), `anno_point()`
+(flavour icons) and `anno_bar()` (the three bar tracks).
+
+```{r gallery-cooking-oils, fig.width = 10, fig.height = 10.6}
+oils <- read.csv(
+  system.file("extdata", "cooking_oils.csv", package = "ggutils"),
+  check.names = FALSE
+)
+names(oils) <- c("oil", "saturated", "polyunsat", "monounsat", "trans_fat",
+                 "other_fat", "omega3", "omega6", "yield", "smoke_point",
+                 "flavour", "condition")
+oils$oil <- trimws(oils$oil)
+oils$oil_label <- paste0(toupper(substr(oils$oil, 1, 1)), substring(oils$oil, 2))
+
+## recode the temperature strings by prefix to avoid encoding issues
+oils$condition <- as.character(oils$condition)
+oils$condition <- ifelse(grepl("^Control", oils$condition), "Control",
+  ifelse(grepl("^>230", oils$condition), "Deep-frying",
+  ifelse(grepl("^200-229", oils$condition), "Stir-frying",
+  ifelse(grepl("^150-199", oils$condition), "Light saute", "Dressings"))))
+
+cond_order <- c("Control", "Deep-frying", "Stir-frying", "Light saute", "Dressings")
+cond_labels <- c(
+  "Control",
+  ">230 \u00b0C\nDeep-frying",
+  "200-229 \u00b0C\nStir-frying",
+  "150-199 \u00b0C\nLight saute",
+  "<150 \u00b0C\nDressings"
+)
+cond_cols <- c("#e5e7eb", "#c2410c", "#fb923c", "#fca5a5", "#fecaca")
+names(cond_cols) <- cond_order
+names(cond_labels) <- cond_order
+fat_cols <- c("saturated", "polyunsat", "monounsat", "other_fat")
+
+## cluster within each cooking-condition group (Control has only one oil)
+oil_top <- character()
+for (g in cond_order) {
+  idx <- which(oils$condition == g)
+  if (!length(idx)) next
+  if (length(idx) == 1L) {
+    oil_top <- c(oil_top, oils$oil[idx])
+    next
+  }
+  m <- as.matrix(oils[idx, fat_cols])
+  rownames(m) <- oils$oil[idx]
+  hc <- hclust(dist(m), method = "ward.D2")
+  oil_top <- c(oil_top, oils$oil[idx][hc$order])
+}
+## ggplot puts the first discrete level at the bottom, so reverse for top-to-bottom order
+oil_levels <- rev(oil_top)
+oils$oil <- factor(oils$oil, levels = oil_levels)
+oils$oil_label <- factor(
+  oils$oil_label,
+  levels = rev(oils$oil_label[match(oil_levels, oils$oil)])
+)
+oils$condition <- factor(oils$condition, levels = rev(cond_order))
+
+## convert each per-group hclust into segment coordinates aligned to the global y rows
+leaf_pos <- setNames(seq_along(oil_levels), oil_levels)
+seg_list <- list()
+for (g in cond_order) {
+  idx <- which(oils$condition == g)
+  if (length(idx) < 2L) next
+  m <- as.matrix(oils[idx, fat_cols])
+  rownames(m) <- as.character(oils$oil[idx])
+  hc <- hclust(dist(m), method = "ward.D2")
+  n <- length(idx)
+  leaf_y <- setNames(leaf_pos[hc$labels], hc$labels)
+  node_x <- numeric(n - 1)
+  node_y <- numeric(n - 1)
+  for (j in seq_len(n - 1)) {
+    ch <- hc$merge[j, ]
+    cx <- cy <- numeric(2)
+    for (k in 1:2) {
+      if (ch[k] < 0) {
+        cx[k] <- 0
+        cy[k] <- leaf_y[hc$labels[-ch[k]]]
+      } else {
+        cx[k] <- node_x[ch[k]]
+        cy[k] <- node_y[ch[k]]
+      }
+    }
+    node_x[j] <- hc$height[j]
+    node_y[j] <- mean(cy)
+    seg_list[[length(seg_list) + 1L]] <- data.frame(
+      x = cx, y = cy, xend = node_x[j], yend = node_y[j],
+      group = g, colour = cond_cols[[g]]
+    )
+  }
+}
+dendro_df <- do.call(rbind, seg_list)
+n_oil <- nrow(oils)
+
+p_dendro <- ggplot(dendro_df, aes(x = x, y = y, xend = xend, yend = yend,
+                                  colour = colour)) +
+  geom_segment(linewidth = 0.8, lineend = "round") +
+  scale_colour_identity() +
+  scale_x_reverse(expand = expansion(mult = c(0.02, 0.08))) +
+  scale_y_continuous(limits = c(0.5, n_oil + 0.5), expand = c(0, 0)) +
+  theme_void() +
+  theme(plot.margin = margin(0, 0, 0, 6), legend.position = "none")
+
+df_long <- do.call(rbind, lapply(fat_cols, function(f) {
+  data.frame(oil = oils$oil, condition = oils$condition,
+             fat_type = f, pct = oils[[f]] * 100)
+}))
+df_long$fat_type <- factor(
+  df_long$fat_type, levels = fat_cols,
+  labels = c("saturated", "polyunsaturated\n(omega 3 & 6)",
+             "monounsaturated", "other fat")
+)
+
+meta <- data.frame(
+  oil = oils$oil,
+  oil_label = as.character(oils$oil_label),
+  group = oils$condition,
+  group_col = cond_cols[as.character(oils$condition)],
+  group_label = cond_labels[as.character(oils$condition)],
+  trans = oils$trans_fat * 100,
+  omega3 = oils$omega3 * 100,
+  omega6 = oils$omega6 * 100,
+  flavour_col = c("#609966", "#DC8449", "#F16767")[oils$flavour + 1],
+  shape = c(16, 17, 18)[oils$flavour + 1],
+  group_text_col = ifelse(oils$condition == "Deep-frying", "white", "black")
+)
+
+p_oils <- ggplot(df_long, aes(x = pct, y = oil, fill = fat_type)) +
+  geom_col(orientation = "y", width = 0.8, position = "stack") +
+  scale_fill_manual(
+    values = c(saturated = "#cd442a",
+               `polyunsaturated\n(omega 3 & 6)` = "#f0bd00",
+               monounsaturated = "#7e9437",
+               `other fat` = "#eeeeee"),
+    name = "Fat Content (%)",
+    guide = guide_legend(ncol = 2)
+  ) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 20),
+                     expand = expansion(mult = c(0, 0))) +
+  scale_y_discrete(expand = expansion(add = 0.5)) +
+  labs(x = "Fat Content (%)", y = NULL, title = "Fat in Cooking Oils") +
+  theme_bw(base_size = 10) +
+  theme(plot.title = element_text(hjust = 0.5, size = 15),
+        legend.position = "bottom",
+        panel.grid = element_blank(),
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank())
+
+p_oils +
+  anno_track("left", height = 3.2, gap = 0.1,
+    anno_plot(p_dendro, width = 1, height = 1)) +
+  anno_track("left", height = 3.0, gap = 0.1,
+    anno_rect(data = meta, y = meta$oil, group = "group", width = 0.95,
+              fill = meta$group_col, colour = NA, height = 1,
+              show.legend = FALSE),
+    anno_text(data = meta, y = meta$oil, group = "group", width = 0.95,
+              label = meta$group_label, size = 2.5, fontface = "bold",
+              colour = meta$group_text_col, hjust = 0.5, offset = 0.5)) +
+  anno_track("left", height = 1.6, gap = 0.1,
+    anno_bar(data = meta, y = meta$oil, value = meta$trans, max = 4.2,
+             width = 0.7, direction = "panel", fill = "#3A98B9",
+             colour = NA)) +
+  anno_track("right", height = 0.8, gap = 0.1,
+    anno_point(data = meta, y = meta$oil, shape = meta$shape,
+               colour = meta$flavour_col, size = 3, show.legend = FALSE)) +
+  anno_track("right", height = 3.0, gap = 0.1,
+    anno_text(data = meta, y = meta$oil, label = meta$oil_label,
+              size = 2.7, hjust = 0, offset = 0.02)) +
+  anno_track("right", height = 1.5, gap = 0.1,
+    anno_bar(data = meta, y = meta$oil, value = meta$omega3, max = 50,
+             width = 0.7, direction = "far", fill = "#F5E9CF",
+             colour = NA)) +
+  anno_track("right", height = 1.5, gap = 0.1,
+    anno_bar(data = meta, y = meta$oil, value = meta$omega6, max = 50,
+             width = 0.7, direction = "panel", fill = "#7DB9B6",
+             colour = NA))
 ```
 
 # Notes

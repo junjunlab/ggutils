@@ -44,8 +44,8 @@
 #'
 #' @param side Side of the panel to attach the track to.
 #' @param ... Annotation elements created by [anno_rect()], [anno_point()],
-#'   [ggutils::anno_text()], [anno_segment()], [anno_triangle()] or
-#'   [anno_plot()].  They are drawn in the order given.
+#'   [anno_bar()], [ggutils::anno_text()], [anno_segment()], [anno_triangle()]
+#'   or [anno_plot()].  They are drawn in the order given.
 #' @param height Thickness of the track in cm (perpendicular to the axis).
 #' @param gap Distance between the panel and the track in cm.
 #' @param panel Facet value(s) to annotate, e.g. `panel = "cell type1"`.
@@ -63,8 +63,8 @@
 #'
 #' @return An object of class `ggutils_anno_track` to be added to a ggplot with
 #'   `+`.
-#' @seealso [anno_rect()], [anno_point()], [ggutils::anno_text()], [anno_segment()],
-#'   [anno_triangle()], [anno_plot()], [anno_zoom()]
+#' @seealso [anno_rect()], [anno_point()], [anno_bar()], [ggutils::anno_text()],
+#'   [anno_segment()], [anno_triangle()], [anno_plot()], [anno_zoom()]
 #' @family annotation tracks
 #' @export
 #' @examples
@@ -156,7 +156,7 @@ anno_track <- function(side = c("top", "bottom", "left", "right"),
   if (!all(ok)) {
     cli::cli_abort(c(
       "All arguments in {.code ...} must be annotation elements.",
-      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_text}, {.fn anno_segment}, {.fn anno_triangle}, {.fn anno_plot} or {.fn anno_zoom}."
+      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_bar}, {.fn anno_text}, {.fn anno_segment}, {.fn anno_triangle}, {.fn anno_plot} or {.fn anno_zoom}."
     ))
   }
   structure(
@@ -309,6 +309,75 @@ anno_rect <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                  border = border, border_colour = border_colour,
                  rotate = rotate, shift = shift, show.legend = show.legend)
   .anno_new_elem("rect", mapping, data, params, group, inherit)
+}
+
+#' Bar annotation element
+#'
+#' Draws one bar per category inside an [anno_track()], with the bar length
+#' controlled by `value` and the track thickness by `max`.  On `"top"` /
+#' `"bottom"` tracks bars grow vertically; on `"left"` / `"right"` tracks they
+#' grow horizontally.  `direction` chooses where each bar starts across the
+#' track thickness: `"panel"` (default) starts next to the panel, `"far"`
+#' starts at the far edge, and `"center"` centres the bar.
+#'
+#' @inheritParams anno_rect
+#' @param value Numeric bar length, or a mapped column (`aes(value = ...)`).
+#'   Values must be non-negative.
+#' @param max Maximum value mapped to the full track thickness.  `NULL`
+#'   (default) uses the largest `value` in the panel; values above `max` are
+#'   clipped to the full thickness.
+#' @param direction Where bars start across the track thickness: `"panel"`
+#'   (next to the panel, growing outwards), `"far"` (far edge, growing towards
+#'   the panel) or `"center"` (centred on the track).
+#' @param fill,colour,linewidth,linetype,alpha Bar fill, outline and
+#'   transparency; these support `aes()` mappings like [anno_rect()].
+#' @param show.legend Whether to show a standard ggplot2 legend for the mapped
+#'   or manual bar aesthetics (default `TRUE`), following the same rules as
+#'   [anno_rect()].
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_rect()], [anno_point()], [anno_text()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
+#'                  group = rep(c("g1", "g2"), each = 3))
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' p + anno_track("right", height = 1.2,
+#'   anno_bar(aes(fill = group), value = c(1, 3, 2, 6, 4, 5),
+#'            max = 6, width = 0.7)
+#' )
+anno_bar <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
+                     value = NULL, max = NULL, width = 0.8,
+                     fill = NULL, colour = NULL, linewidth = NULL,
+                     linetype = NULL, alpha = NULL,
+                     direction = c("panel", "far", "center"),
+                     group = FALSE, inherit = "auto",
+                     show.legend = TRUE) {
+  direction <- match.arg(direction)
+  if (!is.logical(show.legend) || length(show.legend) != 1L || is.na(show.legend)) {
+    cli::cli_abort("{.arg show.legend} must be {.code TRUE} or {.code FALSE}.")
+  }
+  if (!is.null(value)) {
+    if (!is.numeric(value) || any(!is.finite(value))) {
+      cli::cli_abort("{.arg value} must be numeric and finite.")
+    }
+    if (any(value < 0)) {
+      cli::cli_abort("{.arg value} must be non-negative.")
+    }
+  }
+  if (!is.null(max)) {
+    if (!is.numeric(max) || length(max) != 1L || !is.finite(max) || max <= 0) {
+      cli::cli_abort("{.arg max} must be a single positive number.")
+    }
+    max <- as.numeric(max)
+  }
+  params <- list(x = x, y = y, value = value, max = max, width = width,
+                 fill = fill, colour = colour, linewidth = linewidth,
+                 linetype = linetype, alpha = alpha, direction = direction,
+                 show.legend = show.legend)
+  .anno_new_elem("bar", mapping, data, params, group, inherit)
 }
 
 #' Point annotation element

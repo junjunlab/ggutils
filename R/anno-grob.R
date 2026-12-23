@@ -52,6 +52,55 @@
   grid::rectGrob(x = cx, y = cy, width = w, height = hh, gp = gp, just = "centre")
 }
 
+.anno_grob_bar <- function(r, horiz) {
+  rows <- r$rows
+  p <- r$params
+  n <- nrow(rows)
+  if (!n) return(grid::nullGrob())
+  vals <- rows$value
+  maxv <- p$max
+  if (is.null(maxv)) {
+    maxv <- suppressWarnings(max(vals, na.rm = TRUE))
+    if (!is.finite(maxv) || maxv <= 0) maxv <- 1
+  }
+  frac <- pmin(pmax(vals / maxv, 0), 1)
+  dir <- p$direction %||% "panel"
+  side <- r$side %||% if (horiz) "top" else "left"
+  a_panel <- switch(side, top = 0, bottom = 1, left = 1, right = 0)
+  a_far <- 1 - a_panel
+  if (identical(dir, "panel")) {
+    lo <- a_panel
+    hi <- a_panel + frac * (a_far - a_panel)
+  } else if (identical(dir, "far")) {
+    lo <- a_far - frac * (a_far - a_panel)
+    hi <- a_far
+  } else {
+    lo <- 0.5 - frac / 2
+    hi <- 0.5 + frac / 2
+  }
+  lo2 <- pmin(lo, hi)
+  hi2 <- pmax(lo, hi)
+  if (horiz) {
+    x <- rows$pos
+    y <- (lo2 + hi2) / 2
+    width <- 2 * rows$half
+    height <- hi2 - lo2
+  } else {
+    x <- (lo2 + hi2) / 2
+    y <- rows$pos
+    width <- hi2 - lo2
+    height <- 2 * rows$half
+  }
+  gp <- grid::gpar(
+    fill = rows$fill, col = rows$colour, lwd = rows$linewidth * .anno_pt,
+    lty = rows$linetype, alpha = rows$alpha
+  )
+  grid::rectGrob(
+    x = x, y = y, width = width, height = height, just = "centre",
+    gp = gp, default.units = "npc"
+  )
+}
+
 ## Gradient block: the block is split into `gradient_n` slices along the focal
 ## axis, each filled with one step of the ramp.
 .anno_grob_gradient_rect <- function(r, horiz) {
@@ -928,6 +977,7 @@ makeContent.ggutils_anno_text <- function(x) {
     g <- switch(
       r$type,
       rect = .anno_grob_rect(r, horiz),
+      bar = .anno_grob_bar(r, horiz),
       point = .anno_grob_point(r, horiz),
       text = .anno_grob_text(r, horiz),
       segment = .anno_grob_segment(r, horiz),

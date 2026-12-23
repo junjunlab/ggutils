@@ -956,3 +956,58 @@ test_that("anno_text validates its new wrapping parameters", {
   expect_error(anno_text(lineheight = 0), "positive")
   expect_error(anno_text(padding = -1), "non-negative")
 })
+
+## ---------------------------------------------------------------------------
+## anno_bar(): variable-length bars in a track
+## ---------------------------------------------------------------------------
+
+test_that("anno_bar draws bars scaled by value and max", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  vals <- c(1, 3, 2, 6, 4, 5)
+  q <- p + anno_track("right", height = 1.2,
+                      anno_bar(value = vals, max = 6, width = 0.7))
+  r <- anno_resolved(q)[[1]]
+  expect_identical(r$type, "bar")
+  expect_equal(r$rows$value, vals)
+
+  g <- ggplot2::ggplotGrob(q)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-right-1-", g$layout$name))[1]]]
+  rg <- anno_find_grob(track, "rect")[[1]]
+  expect_equal(as.numeric(rg$width), vals / 6, tolerance = 1e-8)
+  expect_equal(as.numeric(rg$x), vals / 6 / 2, tolerance = 1e-8)
+})
+
+test_that("anno_bar supports direction, top tracks and mapped fill", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  vals <- c(1, 3, 2, 6, 4, 5)
+
+  q_far <- p + anno_track("right", height = 1.2,
+                          anno_bar(value = vals, max = 6, width = 0.7,
+                                   direction = "far"))
+  g <- ggplot2::ggplotGrob(q_far)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-right-1-", g$layout$name))[1]]]
+  rg <- anno_find_grob(track, "rect")[[1]]
+  expect_equal(as.numeric(rg$x), 1 - vals / 6 / 2, tolerance = 1e-8)
+
+  q_top <- p + anno_track("top", height = 1.2,
+                          anno_bar(aes(fill = group), value = vals,
+                                   max = 6, width = 0.7))
+  rt <- anno_resolved(q_top)[[1]]
+  expect_identical(rt$type, "bar")
+  expect_length(rt$rows$fill, 6L)
+  expect_equal(length(unique(rt$rows$fill)), 2L)
+  expect_true(any(grepl("guide", ggplot2::ggplotGrob(q_top)$layout$name)))
+})
+
+test_that("anno_bar validates its arguments", {
+  expect_error(anno_bar(value = -1), "non-negative")
+  expect_error(anno_bar(value = "a"), "numeric")
+  expect_error(anno_bar(value = 1, max = 0), "positive")
+  expect_error(anno_bar(value = 1, direction = "x"), "should be one of")
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  expect_error(ggplot2::ggplotGrob(p + anno_track("right", height = 1, anno_bar())),
+               "needs.*value")
+})

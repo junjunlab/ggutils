@@ -630,7 +630,7 @@
 
   ## ---- 3. constants override mappings ------------------------------------
   style_aes <- c("fill", "colour", "shape", "size", "label", "alpha",
-                 "linewidth", "linetype")
+                 "linewidth", "linetype", "value")
   cols <- list()
   const_aes <- character(0)
   for (a in style_aes) {
@@ -765,6 +765,22 @@
 
   type <- elem$type
   if (type == "rect") {
+    if (is.null(rows$fill)) rows$fill <- "grey35"
+    if (is.null(rows$colour)) rows$colour <- NA
+    if (is.null(rows$linewidth)) rows$linewidth <- 0.5
+    if (is.null(rows$linetype)) rows$linetype <- 1
+    if (is.null(rows$alpha)) rows$alpha <- NA
+  } else if (type == "bar") {
+    if (is.null(rows$value)) {
+      cli::cli_abort("A bar annotation needs {.arg value} or {.code aes(value = ...)}.")
+    }
+    rows$value <- suppressWarnings(as.numeric(rows$value))
+    if (anyNA(rows$value) || any(!is.finite(rows$value))) {
+      cli::cli_abort("Bar {.arg value} must be numeric and finite.")
+    }
+    if (any(rows$value < 0)) {
+      cli::cli_abort("Bar {.arg value} must be non-negative.")
+    }
     if (is.null(rows$fill)) rows$fill <- "grey35"
     if (is.null(rows$colour)) rows$colour <- NA
     if (is.null(rows$linewidth)) rows$linewidth <- 0.5

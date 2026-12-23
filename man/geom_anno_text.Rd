@@ -72,6 +72,7 @@ p + geom_anno_text(x = c(1, 5), y = c(5.4, 5.4), label = c("start", "end"),
 \code{\link[=geom_anno_triangle]{geom_anno_triangle()}}, \code{\link[=anno_text]{anno_text()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

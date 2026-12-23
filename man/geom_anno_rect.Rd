@@ -75,6 +75,7 @@ p + geom_anno_rect(x = c(1.5, 4.5), y = c(1.5, 4.5), fill = "gold",
 \code{\link[=geom_anno_triangle]{geom_anno_triangle()}}, \code{\link[=anno_rect]{anno_rect()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

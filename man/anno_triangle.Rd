@@ -77,6 +77,7 @@ p + anno_track("top", height = 0.5,
 \code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_segment]{anno_segment()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_plot}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},

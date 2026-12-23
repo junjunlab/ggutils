@@ -46,6 +46,7 @@ p + anno_track("top", height = 1.5, anno_plot(spark))
 \code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}}
 
 Other annotation tracks: 
+\code{\link{anno_bar}()},
 \code{\link{anno_point}()},
 \code{\link{anno_rect}()},
 \code{\link{anno_segment}()},
