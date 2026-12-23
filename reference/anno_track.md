@@ -34,6 +34,7 @@ print(x, ...)
   Annotation elements created by
   [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
   [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
+  [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
   [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
   [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
@@ -84,6 +85,7 @@ An object of class `ggutils_anno_track` to be added to a ggplot with
 
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
+[`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
@@ -91,6 +93,7 @@ An object of class `ggutils_anno_track` to be added to a ggplot with
 [`ComplexHeatmap::anno_zoom()`](https://rdrr.io/pkg/ComplexHeatmap/man/anno_zoom.html)
 
 Other annotation tracks:
+[`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),

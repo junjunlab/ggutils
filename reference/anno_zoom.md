@@ -222,6 +222,7 @@ automatically.
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
 
 Other annotation tracks:
+[`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),

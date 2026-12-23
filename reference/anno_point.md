@@ -115,6 +115,7 @@ An annotation element to be passed to
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
 
 Other annotation tracks:
+[`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),

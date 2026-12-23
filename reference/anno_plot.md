@@ -54,6 +54,7 @@ An annotation element to be passed to
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
 
 Other annotation tracks:
+[`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
@@ -71,7 +72,6 @@ Other annotation tracks:
 
 ``` r
 library(ggplot2)
-#> Warning: package 'ggplot2' was built under R version 4.5.3
 df <- data.frame(cat = factor(paste0("C", 1:5)), value = 1:5)
 p <- ggplot(df, aes(cat, value)) + geom_col()
 spark <- ggplot(df, aes(cat, value)) + geom_line() + theme_void()

@@ -2,6 +2,17 @@
 
 ## ggutils 0.0.4
 
+- 新增
+  [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md)：在注释轨道中按行画变长条形。`value`（或
+  `aes(value = ...)`）控制条形长度，`max`
+  为满轨道厚度对应的最大值（`NULL` 时取该面板最大值）；`direction` 可选
+  `"panel"`（默认，从靠面板一侧向外长）、`"far"`（从远端向面板长）或
+  `"center"`（居中）；`width` 控制条形沿焦点轴的粗细，`fill` / `colour`
+  / `linewidth` / `linetype` / `alpha` 支持映射并复用
+  [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
+  的标准 ggplot2 图例。上下轨道画竖直条，左右轨道画水平条，可用于 Trans
+  Fat、Omega 3/6 这类轨道条形图。
+
 - 扩展
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)：`label`
   现可为 list（每个位置一个字符向量），一个类别可放多个文字注释；新增

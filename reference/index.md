@@ -72,6 +72,8 @@ plots supported).
   : Annotation tracks for ggplot2
 - [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
   : Rectangle annotation element
+- [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md)
+  : Bar annotation element
 - [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
   : Point annotation element
 - [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
