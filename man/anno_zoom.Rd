@@ -30,8 +30,6 @@ anno_zoom(
   label = NULL,
   label_size = 4,
   align_panel = TRUE,
-  axes = TRUE,
-  axes_size = NULL,
   connect = TRUE,
   connect_colour = "grey50",
   connect_linewidth = 0.6,
@@ -96,29 +94,13 @@ inset.}
 
 \item{label_size}{Label font size (mm, like \code{anno_text()} size).}
 
-\item{align_panel}{If \code{TRUE} (default), suppress the inset's native ggplot
-axes / titles and zero its plot margins so the inset's data panel fills
-the whole track cell.  On a right / left track the cell height equals the
-main panel height and on a top / bottom track the cell width equals the
-main panel width, so the zoomed panel lines up with the main panel along
-that axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
-\code{label} is drawn on top of the panel instead of reserving a title band.
-Set \code{FALSE} to keep the inset's native axes and title band (in which
-case \code{axes} is ignored).}
-
-\item{axes}{If \code{TRUE} (default, with \code{align_panel = TRUE}), draw tick marks
-and tick labels just OUTSIDE the inset box (x below the box, y to its
-left), like the main plot's axes.  Their font size / colour / family /
-face / angle / margins and tick length / colour / line width / line type
-are copied from the main plot's axis theme.  The enclosing track
-automatically reserves the needed clearance (gap, padding row or column,
-and padding rows below upper facet rows) so the main plot's own x axis
-stays attached to its panel.  Set \code{FALSE} to hide the outside axes.
-Ignored when \code{align_panel = FALSE} or when a custom \code{zoom_plot} is
-supplied (the custom plot keeps its own axes).}
-
-\item{axes_size}{Font size (mm) of the outside axis tick labels.  \code{NULL}
-(default) uses the main plot's axis text size; a number overrides it.}
+\item{align_panel}{If \code{TRUE} (default), hide the inset's axes / tick labels / titles
+and zero its plot margins so the inset's data panel fills the whole track
+cell.  On a right / left track the cell height equals the main panel
+height and on a top / bottom track the cell width equals the main panel
+width, so the zoomed panel then lines up with the main panel along that
+axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
+\code{label} is drawn on top of the panel instead of reserving a title band.}
 
 \item{connect}{If \code{TRUE} (default), draw two dashed connector lines from the
 source rectangle's corners on the nearest edge to the corresponding
@@ -182,11 +164,6 @@ p + anno_track("top", height = 3, gap = 0.3,
 ## no xlim / ylim -> full-plot overview inset
 p + anno_track("right", height = 4, gap = 0.3,
   anno_zoom(y = 0.7, height = 0.5, label = "overview"))
-
-## axis ticks / labels outside the inset box, styled like the main plot
-p + anno_track("right", height = 4, gap = 0.3,
-  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
-            label = "axes outside"))
 }
 \seealso{
 \code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_plot]{anno_plot()}}

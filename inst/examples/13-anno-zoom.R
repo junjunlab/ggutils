@@ -301,11 +301,11 @@ pfm2 <- ggplot(dfm2, aes(x, y)) +
 
 qm2 <- pfm2 + anno_track("right", height = 3.3, gap = 0.25,
   anno_zoom(panel = "Panel A", xlim = c(1, 3), ylim = c(-1, 1),
-            x = 0.5, y = 0.78, width = 1, height = 0.36,
+            x = 0.5, y = 0.74, width = 1, height = 0.44,
             rect_colour = "#1E78B4", border_colour = "#1E78B4",
             border_linewidth = 0.8, label = "A: x 1-3"),
   anno_zoom(panel = "Panel A", xlim = c(6.5, 8.5), ylim = c(-1, 1),
-            x = 0.5, y = 0.22, width = 1, height = 0.36,
+            x = 0.5, y = 0.26, width = 1, height = 0.44,
             rect_colour = "#E31A1C", border_colour = "#E31A1C",
             border_linewidth = 0.8, label = "A: x 6.5-8.5"),
   anno_zoom(panel = "Panel B", xlim = c(3.5, 5.5), ylim = c(2, 4),
@@ -340,65 +340,9 @@ q14 <- p14 +
     anno_zoom(xlim = c(6, 8), ylim = c(-1.2, 0.1),
               rect_colour = "#208A42", border_colour = "#208A42",
               border_linewidth = 0.8, label = "bottom")) +
-  anno_track("left", height = 2.9, gap = 0.24, place = "outside",
+  anno_track("left", height = 2.9, gap = 0.24,
     anno_zoom(xlim = c(3, 5), ylim = c(-0.6, 0.8),
               rect_colour = "#6E4B9E", border_colour = "#6E4B9E",
               border_linewidth = 0.8, label = "left"))
 ggsave("anno-zoom-14-four-sides.png", q14, width = 11.0, height = 8.0,
-       dpi = 150)
-
-## 15. default axes = TRUE (with align_panel = TRUE): axis ticks and tick labels
-##     are drawn OUTSIDE the inset box (bottom x / left y, like the main plot).  The
-##     plot panel still fills the track cell and stays aligned with the main
-##     panel; the track reserves the extra clearance automatically.
-q15 <- p1 + anno_track("right", height = 4.2, gap = 0.30,
-  anno_zoom(
-    xlim = c(4, 6), ylim = c(-1, 1),
-    label = "axes = TRUE",
-    rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12
-  )
-)
-ggsave("anno-zoom-15-axes.png", q15, width = 9.6, height = 5.0, dpi = 150)
-
-## 16. the outside axes inherit the main plot's axis style: font size,
-##     colour, face / family, angle, label margins and tick marks (length,
-##     colour, line width, line type)
-p16 <- p1 + theme(
-  axis.text.x = element_text(colour = "#E31A1C", face = "bold", size = 11),
-  axis.text.y = element_text(colour = "#1E78B4", face = "italic", size = 9),
-  axis.ticks = element_line(colour = "#208A42", linewidth = 0.8,
-                            linetype = 2),
-  axis.ticks.length = grid::unit(4, "pt")
-)
-q16 <- p16 + anno_track("right", height = 4.2, gap = 0.30,
-  anno_zoom(
-    xlim = c(4, 6), ylim = c(-1, 1),
-    axes = TRUE, label = "theme style",
-    rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12
-  )
-)
-ggsave("anno-zoom-16-axes-theme.png", q16, width = 9.6, height = 5.0,
-       dpi = 150)
-
-## 17. outside axes on all four sides: the track adds its own clearance
-##     (extra gap / padding row / padding column); on a left track use
-##     place = "outside" so the inset's y labels sit outside the main y labels
-q17 <- p1 +
-  anno_track("top", height = 2.6, gap = 0.24,
-    anno_zoom(xlim = c(1, 3), ylim = c(-1, 1), axes = TRUE,
-              rect_colour = "#1E78B4", border_colour = "#1E78B4",
-              border_linewidth = 0.8, label = "top")) +
-  anno_track("right", height = 3.4, gap = 0.24,
-    anno_zoom(xlim = c(8, 10), ylim = c(-0.2, 1.2), axes = TRUE,
-              rect_colour = "#E31A1C", border_colour = "#E31A1C",
-              border_linewidth = 0.8, label = "right")) +
-  anno_track("bottom", height = 2.6, gap = 0.24,
-    anno_zoom(xlim = c(6, 8), ylim = c(-1.2, 0.1), axes = TRUE,
-              rect_colour = "#208A42", border_colour = "#208A42",
-              border_linewidth = 0.8, label = "bottom")) +
-  anno_track("left", height = 3.2, gap = 0.24, place = "outside",
-    anno_zoom(xlim = c(3, 5), ylim = c(-0.6, 0.8), axes = TRUE,
-              rect_colour = "#6E4B9E", border_colour = "#6E4B9E",
-              border_linewidth = 0.8, label = "left"))
-ggsave("anno-zoom-17-axes-four-sides.png", q17, width = 11.6, height = 8.8,
        dpi = 150)

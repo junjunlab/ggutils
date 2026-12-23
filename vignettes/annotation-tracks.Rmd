@@ -626,7 +626,7 @@ pz +
     anno_zoom(xlim = c(7, 9), ylim = c(-0.5, 1.1), label = "right")) +
   anno_track("bottom", height = 2.2, gap = 0.2,
     anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), label = "bottom")) +
-  anno_track("left", height = 2.4, gap = 0.2, place = "outside",
+  anno_track("left", height = 2.4, gap = 0.2,
     anno_zoom(xlim = c(1, 4), ylim = c(-1.2, 0.5), label = "left"))
 ```
 
@@ -644,52 +644,14 @@ pz + anno_track("right", height = 3.8, gap = 0.28,
             border_colour = "#89288F", label = "custom zoom_plot"))
 ```
 
-With `align_panel = TRUE`, the default `axes = TRUE` redraws the inset's
-coordinates just OUTSIDE the inset box: x ticks / labels below the box and y
-ticks / labels to its left, like the main plot's axes.  Their font size,
-colour, family, face, angle and margins, plus tick length, colour, line width
-and line type, are all copied from the main plot's axis theme.  The enclosing
-track automatically reserves the needed clearance: a wider gap on right /
-top tracks, a padding row below a bottom track, a padding column on a left
-track (use `place = "outside"` so the inset's y labels do not collide with
-the main y labels), and padding rows below upper facet rows only, so the main
-plot's own x axis stays attached to its panel.  `axes_size` overrides the
-tick label size in mm (`NULL` follows the theme); `axes = FALSE` removes the
-outside axes; `align_panel = FALSE` keeps the native ggplot axes and ignores
-`axes`; a custom `zoom_plot` keeps its own axes.
-
-```{r zoom-axes, fig.width = 8.6, fig.height = 4.8}
-pz + anno_track("right", height = 4.2, gap = 0.30,
-  anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
-            rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12,
-            label = "axes outside"))
-```
-
-The outside axes follow a customised main theme too:
-
-```{r zoom-axes-theme, fig.width = 8.6, fig.height = 4.8}
-pz + theme(
-  axis.text.x = element_text(colour = "#E31A1C", face = "bold", size = 11),
-  axis.text.y = element_text(colour = "#1E78B4", face = "italic", size = 9),
-  axis.ticks = element_line(colour = "#208A42", linewidth = 0.8,
-                            linetype = 2),
-  axis.ticks.length = grid::unit(4, "pt")
-) +
-  anno_track("right", height = 4.2, gap = 0.30,
-    anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
-              label = "theme style"))
-```
-
 On faceted plots the enclosing track's `panel =` selects the facet panel whose data is
 magnified (the inset data is subset to that panel and the facet is dropped).
 Several `anno_zoom(panel = ...)` elements can share one track so different
 sub-panels get different regions; on a two-way `facet_grid()`, a named vector
 such as `panel = c(grp = "G1", treat = "T1")` targets one exact panel
-combination.  `align_panel = TRUE` (default) suppresses the inset's native
-ggplot axes / margins so its data panel fills the track cell and lines up
-with the main panel; `axes = TRUE` (default) then redraws tick marks and tick
-labels outside the inset box in the main plot's axis style (see below).
-`connect = TRUE` (default) draws two dashed connectors from the source
+combination.  `align_panel = TRUE` (default) removes the inset's axes /
+margins so its data panel fills the track cell and lines up with the main
+panel; `connect = TRUE` (default) draws two dashed connectors from the source
 rectangle corners to the panel border at positions aligned with the zoom
 box edges (staying inside the main panel):
 
