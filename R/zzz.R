@@ -24,6 +24,11 @@ utils::globalVariables(".legend_key")
     envir = asNamespace("grid")
   )
   registerS3method(
+    "makeContent", "ggutils_anno_text",
+    makeContent.ggutils_anno_text,
+    envir = asNamespace("grid")
+  )
+  registerS3method(
     "makeContent", "ggutils_anno_roundrect",
     makeContent.ggutils_anno_roundrect,
     envir = asNamespace("grid")

@@ -21,6 +21,11 @@ anno_text(
   width = 0.8,
   anchor = c("auto", "start", "center", "end"),
   offset = 0.5,
+  sep = " ",
+  wrap = FALSE,
+  wrap_width = NULL,
+  lineheight = 1.2,
+  padding = 0.1,
   group = FALSE,
   inherit = "auto"
 )
@@ -38,7 +43,9 @@ to the plot data.}
 names).  \code{x} is used by \code{"top"} / \code{"bottom"} tracks, \code{y} by \code{"left"} /
 \code{"right"} tracks.  When omitted the plot's axis mapping is used.}
 
-\item{label}{Text label, or a mapped column (\code{aes(label = ...)}).}
+\item{label}{Text label, a mapped column (\code{aes(label = ...)}), or a list of
+character vectors (one vector per position, for several labels in one
+category).  Values for one position are joined with \code{sep}.}
 
 \item{size}{Font size in mm (as in \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}).}
 
@@ -55,7 +62,8 @@ names).  \code{x} is used by \code{"top"} / \code{"bottom"} tracks, \code{y} by 
 \item{width}{Width of the group block the label belongs to (same meaning as
 in \code{\link[=anno_rect]{anno_rect()}}).  Only used for aggregated labels with
 \code{anchor = "start"} / \code{"end"}, so a label can start at the left edge of a
-block drawn by an \code{\link[=anno_rect]{anno_rect()}} / \code{\link[=anno_segment]{anno_segment()}} of the same width.}
+block drawn by an \code{\link[=anno_rect]{anno_rect()}} / \code{\link[=anno_segment]{anno_segment()}} of the same width.
+This is \strong{not} the text-wrapping width; use \code{wrap_width} for that.}
 
 \item{anchor}{Anchor of an aggregated label inside its group block:
 \code{"auto"} (default) starts at the left edge on \code{"top"} / \code{"bottom"} tracks
@@ -66,6 +74,20 @@ block drawn by an \code{\link[=anno_rect]{anno_rect()}} / \code{\link[=anno_segm
 \code{0.5} (default) = centre of the track, \code{1} = far edge.  Useful for rotated
 labels that should start just above the blocks and grow outwards, e.g.
 \code{offset = 0.06} on a tall \code{"top"} track.}
+
+\item{sep}{Separator used to join several labels of one position (default
+\code{" "}); \code{sep = "\\n"} puts each value on its own line.}
+
+\item{wrap}{If \code{TRUE}, wrap each label block to \code{wrap_width} (in cm) or to
+the track-cell width minus \code{padding} when \code{wrap_width = NULL}.}
+
+\item{wrap_width}{Maximum line width in cm when \code{wrap = TRUE}; \code{NULL}
+(default) uses the width of the track cell minus \code{padding}.}
+
+\item{lineheight}{Line-height multiplier (passed to \code{\link[grid:gpar]{grid::gpar()}}).}
+
+\item{padding}{Padding in cm kept on both sides when \code{wrap_width = NULL}
+and \code{wrap = TRUE}.}
 
 \item{group}{Aggregate categories into one block per group.  \code{TRUE} uses
 the plot's mapped \code{colour} / \code{fill} / \code{group} column; a column name
@@ -83,7 +105,10 @@ An annotation element to be passed to \code{\link[=anno_track]{anno_track()}}.
 }
 \description{
 A text label for each category inside an \code{\link[=anno_track]{anno_track()}}.  When no \code{label}
-is mapped or supplied, the category names themselves are drawn.
+is mapped or supplied, the category names themselves are drawn.  \code{label}
+can also be a list with one character vector per position, so one category
+can show several text annotations; those values are joined with \code{sep} and
+can be wrapped to \code{wrap_width} with \code{wrap = TRUE}.
 }
 \examples{
 library(ggplot2)
@@ -91,6 +116,14 @@ df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1))
 p <- ggplot(df, aes(cat, value)) + geom_col()
 p + anno_track("top", height = 0.5,
   anno_text(size = 3, rot = 45)
+)
+
+## several labels per category, wrapped to a fixed width
+p + anno_track("top", height = 1.2,
+  anno_text(x = levels(df$cat),
+            label = list(c("a", "b"), c("a", "b", "c"), "a",
+                         c("a", "b", "c", "d"), c("a", "b"), "a"),
+            wrap = TRUE, wrap_width = 1.8, size = 2.6)
 )
 }
 \seealso{

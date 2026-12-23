@@ -315,9 +315,25 @@ makeContent.ggutils_anno_rotrect <- function(x) {
   grid::pointsGrob(x = x, y = y, pch = rows$shape, gp = gp)
 }
 
+.anno_join_labels <- function(labels, sep) {
+  if (is.list(labels)) {
+    vapply(labels, function(z) paste(as.character(z), collapse = sep), character(1))
+  } else {
+    as.character(labels)
+  }
+}
+
 .anno_grob_text <- function(r, horiz) {
   rows <- r$rows
   p <- r$params
+  if (isTRUE(p$wrap)) {
+    g <- grid::gTree(
+      rows = rows, params = p, horiz = horiz,
+      side = r$side %||% if (horiz) "top" else "left"
+    )
+    class(g) <- c("ggutils_anno_text", class(g))
+    return(g)
+  }
   n <- nrow(rows)
   off <- p$offset %||% 0.5
   side <- r$side %||% if (horiz) "top" else "left"
@@ -328,14 +344,177 @@ makeContent.ggutils_anno_rotrect <- function(x) {
   )
   x <- if (horiz) rows$pos else rep(across, n)
   y <- if (horiz) rep(across, n) else rows$pos
+  labels <- .anno_join_labels(rows$label, p$sep %||% " ")
   grid::textGrob(
-    label = as.character(rows$label), x = x, y = y,
+    label = labels, x = x, y = y,
     rot = p$rot %||% 0, hjust = p$hjust %||% 0.5, vjust = p$vjust %||% 0.5,
     gp = grid::gpar(
       col = rows$colour, fontsize = rows$size * .anno_pt,
-      fontfamily = p$family, fontface = p$fontface, alpha = rows$alpha
+      fontfamily = p$family, fontface = p$fontface, alpha = rows$alpha,
+      lineheight = p$lineheight %||% 1.2
     )
   )
+}
+
+## Greedy word wrap measured with grid's text metrics.  Words longer than the
+## available width (e.g. CJK text without spaces) are wrapped per character.
+.anno_wrap_text <- function(text, max_width, gp) {
+  measure <- function(s) {
+    if (!nzchar(s)) return(0)
+    grid::convertWidth(
+      grid::grobWidth(grid::textGrob(s, gp = gp)), "cm", valueOnly = TRUE
+    )
+  }
+  paragraphs <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  if (!length(paragraphs)) paragraphs <- ""
+  out <- character()
+  for (para in paragraphs) {
+    if (!nzchar(trimws(para))) {
+      out <- c(out, "")
+      next
+    }
+    words <- strsplit(trimws(para), "[[:space:]]+")[[1]]
+    if (!length(words)) {
+      out <- c(out, "")
+      next
+    }
+    space_w <- measure(" ")
+    cur <- ""
+    cur_w <- 0
+    push <- function() {
+      if (nzchar(cur)) out <<- c(out, cur)
+      cur <<- ""
+      cur_w <<- 0
+    }
+    add_word <- function(word, word_w) {
+      if (!nzchar(cur)) {
+        cur <<- word
+        cur_w <<- word_w
+      } else if (cur_w + space_w + word_w <= max_width) {
+        cur <<- paste0(cur, " ", word)
+        cur_w <<- cur_w + space_w + word_w
+      } else {
+        push()
+        cur <<- word
+        cur_w <<- word_w
+      }
+    }
+    for (w in words) {
+      ww <- measure(w)
+      if (ww <= max_width) {
+        add_word(w, ww)
+      } else {
+        chars <- strsplit(w, "", fixed = TRUE)[[1]]
+        for (ch in chars) {
+          cw <- measure(ch)
+          if (!nzchar(cur)) {
+            cur <- ch
+            cur_w <- cw
+          } else if (cur_w + cw <= max_width) {
+            cur <- paste0(cur, ch)
+            cur_w <- cur_w + cw
+          } else {
+            push()
+            cur <- ch
+            cur_w <- cw
+          }
+        }
+      }
+    }
+    push()
+  }
+  if (!length(out)) "" else out
+}
+
+makeContent.ggutils_anno_text <- function(x) {
+  p <- x$params
+  rows <- x$rows
+  n <- nrow(rows)
+  off <- p$offset %||% 0.5
+  side <- x$side %||% if (x$horiz) "top" else "left"
+  across <- switch(
+    side,
+    top = off, bottom = 1 - off, left = 1 - off, right = off
+  )
+  xpos <- if (x$horiz) rows$pos else rep(across, n)
+  ypos <- if (x$horiz) rep(across, n) else rows$pos
+  w_cm <- grid::convertWidth(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
+  pad <- p$padding %||% 0.1
+  max_width <- if (!is.null(p$wrap_width)) p$wrap_width else w_cm - 2 * pad
+  if (!is.finite(max_width) || max_width <= 0) max_width <- w_cm
+  labels <- .anno_join_labels(rows$label, p$sep %||% " ")
+  grobs <- lapply(seq_len(n), function(i) {
+    alpha <- rows$alpha[i]
+    if (is.null(alpha) || is.na(alpha)) alpha <- 1
+    gpi <- grid::gpar(
+      col = rows$colour[i], fontsize = rows$size[i] * .anno_pt,
+      fontfamily = p$family, fontface = p$fontface, alpha = alpha,
+      lineheight = p$lineheight %||% 1.2
+    )
+    lines <- .anno_wrap_text(labels[i], max_width, gpi)
+    grid::textGrob(
+      label = paste(lines, collapse = "\n"), x = xpos[i], y = ypos[i],
+      rot = p$rot %||% 0, hjust = p$hjust %||% 0.5,
+      vjust = p$vjust %||% 0.5, gp = gpi, default.units = "npc"
+    )
+  })
+  grid::setChildren(x, do.call(grid::gList, grobs))
+}
+
+## Required track thickness (cm) for `anno_text()` on a left / right track.
+## Multi-label or wrapped text blocks are widened to fit: with `wrap = FALSE`
+## the single-line block must fit as-is (accounting for its anchor position
+## and hjust); with `wrap = TRUE` and an explicit `wrap_width` the track is at
+## least that wide.  Plain single-label text keeps its previous fixed track
+## thickness.  Horizontal tracks are not widened: their thickness is vertical
+## and text width runs along the panel axis.
+.anno_text_required_width <- function(track, side) {
+  if (!side %in% c("left", "right")) return(0)
+  measure <- function(s, gp) {
+    if (!nzchar(s)) return(0)
+    tryCatch(
+      grid::convertWidth(
+        grid::grobWidth(grid::textGrob(s, gp = gp)), "cm", valueOnly = TRUE
+      ),
+      error = function(e) 0
+    )
+  }
+  req <- 0
+  for (panel in track$panels) {
+    if (is.null(panel)) next
+    for (r in panel) {
+      if (is.null(r) || !identical(r$type, "text")) next
+      p <- r$params
+      multi <- is.list(p$label)
+      if (!multi && !isTRUE(p$wrap)) next
+      pad <- p$padding %||% 0.1
+      if (isTRUE(p$wrap)) {
+        if (!is.null(p$wrap_width)) req <- max(req, p$wrap_width + 2 * pad)
+        next
+      }
+      labels <- .anno_join_labels(r$rows$label, p$sep %||% " ")
+      lines <- unlist(strsplit(labels, "\n", fixed = TRUE), use.names = FALSE)
+      if (!length(lines)) next
+      rows <- r$rows
+      alpha <- rows$alpha[1L]
+      if (is.null(alpha) || is.na(alpha)) alpha <- 1
+      gp <- grid::gpar(
+        col = rows$colour[1L], fontsize = rows$size[1L] * .anno_pt,
+        fontfamily = p$family, fontface = p$fontface, alpha = alpha,
+        lineheight = p$lineheight %||% 1.2
+      )
+      widths <- vapply(lines, function(s) measure(s, gp), numeric(1))
+      maxw <- max(widths)
+      if (!is.finite(maxw) || maxw <= 0) next
+      off <- p$offset %||% 0.5
+      a <- if (identical(side, "right")) off else 1 - off
+      hj <- p$hjust %||% 0.5
+      need1 <- if (a > 0) hj * maxw / a else 0
+      need2 <- if (a < 1) (1 - hj) * maxw / (1 - a) else 0
+      req <- max(req, need1, need2) + 2 * pad
+    }
+  }
+  req
 }
 
 .anno_grob_segment <- function(r, horiz) {
@@ -1343,6 +1522,10 @@ makeContent.ggutils_anno_cross <- function(x) {
     return(.anno_inject_orig(g, cells, track, side, id))
   }
   height <- track$spec$height
+  if (side %in% c("left", "right")) {
+    req_w <- .anno_text_required_width(track, side)
+    if (req_w > height) height <- req_w
+  }
   gap <- track$spec$gap
   ## Zoom insets with outside axes need a little extra clearance: x labels
   ## below / above the box on top / bottom tracks, y labels left of the box

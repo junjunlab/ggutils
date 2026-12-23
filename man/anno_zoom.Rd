@@ -101,10 +101,10 @@ axes / titles and zero its plot margins so the inset's data panel fills
 the whole track cell.  On a right / left track the cell height equals the
 main panel height and on a top / bottom track the cell width equals the
 main panel width, so the zoomed panel lines up with the main panel along
-that axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
-\code{label} is drawn on top of the panel instead of reserving a title band.
-Set \code{FALSE} to keep the inset's native axes and title band (in which
-case \code{axes} is ignored).}
+that axis (e.g. facet_grid zoom insets aligned with their sub-panels).
+Any \code{label} is drawn on top of the panel instead of reserving a title
+band.  Set \code{FALSE} to keep the inset's native axes and title band (in
+which case \code{axes} is ignored).}
 
 \item{axes}{If \code{TRUE} (default, with \code{align_panel = TRUE}), draw tick marks
 and tick labels just OUTSIDE the inset box (x below the box, y to its
@@ -127,8 +127,7 @@ left, top and bottom treated the same way).  The connector lines stay
 inside the main panel: they end on the panel border facing the track at
 the positions aligned with the matching edges of the zoom inset box (for
 a full-cell inset, at the panel corners on that side), so they never
-leave the main panel.  Use \code{FALSE} to suppress the connector
-lines.}
+leave the main panel.  Use \code{FALSE} to suppress the connector lines.}
 
 \item{connect_colour, connect_linewidth, connect_linetype}{Colour, width and
 line type of the connector lines (defaults grey50, 0.6, dashed \code{2}).}

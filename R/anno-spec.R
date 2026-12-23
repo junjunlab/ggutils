@@ -352,10 +352,15 @@ anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #' Text annotation element
 #'
 #' A text label for each category inside an [anno_track()].  When no `label`
-#' is mapped or supplied, the category names themselves are drawn.
+#' is mapped or supplied, the category names themselves are drawn.  `label`
+#' can also be a list with one character vector per position, so one category
+#' can show several text annotations; those values are joined with `sep` and
+#' can be wrapped to `wrap_width` with `wrap = TRUE`.
 #'
 #' @inheritParams anno_rect
-#' @param label Text label, or a mapped column (`aes(label = ...)`).
+#' @param label Text label, a mapped column (`aes(label = ...)`), or a list of
+#'   character vectors (one vector per position, for several labels in one
+#'   category).  Values for one position are joined with `sep`.
 #' @param size Font size in mm (as in [ggplot2::geom_text()]).
 #' @param colour,alpha Text colour and transparency.
 #' @param rot Rotation angle in degrees.
@@ -366,6 +371,7 @@ anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #'   in [anno_rect()]).  Only used for aggregated labels with
 #'   `anchor = "start"` / `"end"`, so a label can start at the left edge of a
 #'   block drawn by an [anno_rect()] / [anno_segment()] of the same width.
+#'   This is **not** the text-wrapping width; use `wrap_width` for that.
 #' @param anchor Anchor of an aggregated label inside its group block:
 #'   `"auto"` (default) starts at the left edge on `"top"` / `"bottom"` tracks
 #'   (like rotated class labels) and centres on `"left"` / `"right"` tracks;
@@ -374,6 +380,15 @@ anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #'   `0.5` (default) = centre of the track, `1` = far edge.  Useful for rotated
 #'   labels that should start just above the blocks and grow outwards, e.g.
 #'   `offset = 0.06` on a tall `"top"` track.
+#' @param sep Separator used to join several labels of one position (default
+#'   `" "`); `sep = "\n"` puts each value on its own line.
+#' @param wrap If `TRUE`, wrap each label block to `wrap_width` (in cm) or to
+#'   the track-cell width minus `padding` when `wrap_width = NULL`.
+#' @param wrap_width Maximum line width in cm when `wrap = TRUE`; `NULL`
+#'   (default) uses the width of the track cell minus `padding`.
+#' @param lineheight Line-height multiplier (passed to [grid::gpar()]).
+#' @param padding Padding in cm kept on both sides when `wrap_width = NULL`
+#'   and `wrap = TRUE`.
 #'
 #' @return An annotation element to be passed to [anno_track()].
 #' @seealso [anno_track()], [anno_rect()], [anno_point()], [anno_segment()],
@@ -387,18 +402,66 @@ anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
 #' p + anno_track("top", height = 0.5,
 #'   anno_text(size = 3, rot = 45)
 #' )
+#'
+#' ## several labels per category, wrapped to a fixed width
+#' p + anno_track("top", height = 1.2,
+#'   anno_text(x = levels(df$cat),
+#'             label = list(c("a", "b"), c("a", "b", "c"), "a",
+#'                          c("a", "b", "c", "d"), c("a", "b"), "a"),
+#'             wrap = TRUE, wrap_width = 1.8, size = 2.6)
+#' )
 anno_text <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                       label = NULL, size = 3.5, colour = NULL, rot = 0,
                       hjust = 0.5, vjust = 0.5, family = NULL,
                       fontface = NULL, alpha = NULL, width = 0.8,
                       anchor = c("auto", "start", "center", "end"),
                       offset = 0.5,
+                      sep = " ", wrap = FALSE, wrap_width = NULL,
+                      lineheight = 1.2, padding = 0.1,
                       group = FALSE, inherit = "auto") {
   anchor <- match.arg(anchor)
+  if (is.list(label)) {
+    label <- lapply(label, function(z) {
+      if (!is.character(z)) z <- as.character(z)
+      if (anyNA(z)) {
+        cli::cli_abort("{.arg label} cannot contain {.code NA}.")
+      }
+      z
+    })
+  } else if (!is.null(label)) {
+    if (!is.character(label)) label <- as.character(label)
+    if (anyNA(label)) {
+      cli::cli_abort("{.arg label} cannot contain {.code NA}.")
+    }
+  }
+  if (!is.character(sep) || length(sep) != 1L || is.na(sep)) {
+    cli::cli_abort("{.arg sep} must be a single string.")
+  }
+  if (!is.logical(wrap) || length(wrap) != 1L || is.na(wrap)) {
+    cli::cli_abort("{.arg wrap} must be {.code TRUE} or {.code FALSE}.")
+  }
+  if (!is.null(wrap_width)) {
+    if (!is.numeric(wrap_width) || length(wrap_width) != 1L ||
+        !is.finite(wrap_width) || wrap_width <= 0) {
+      cli::cli_abort("{.arg wrap_width} must be a single positive number (cm).")
+    }
+    wrap_width <- as.numeric(wrap_width)
+  }
+  if (!is.numeric(lineheight) || length(lineheight) != 1L ||
+      !is.finite(lineheight) || lineheight <= 0) {
+    cli::cli_abort("{.arg lineheight} must be a single positive number.")
+  }
+  if (!is.numeric(padding) || length(padding) != 1L ||
+      !is.finite(padding) || padding < 0) {
+    cli::cli_abort("{.arg padding} must be a single non-negative number.")
+  }
   params <- list(x = x, y = y, label = label, size = size, colour = colour,
                  rot = rot, hjust = hjust, vjust = vjust, family = family,
                  fontface = fontface, alpha = alpha, width = width,
-                 anchor = anchor, offset = offset)
+                 anchor = anchor, offset = offset,
+                 sep = sep, wrap = wrap, wrap_width = wrap_width,
+                 lineheight = as.numeric(lineheight),
+                 padding = as.numeric(padding))
   .anno_new_elem("text", mapping, data, params, group, inherit)
 }
 
