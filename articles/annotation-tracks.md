@@ -491,6 +491,63 @@ The labels start at the centre of each block (`anchor = "center"`,
 by group and rotate 45°. The label track is 1.6 cm thick to leave room
 for the rotated text.
 
+#### Several labels per category and wrapping
+
+`label` can also be a list with one character vector per position. The
+values for one position are joined with `sep` (default `" "`) and can be
+wrapped to `wrap_width` cm with `wrap = TRUE`. With `wrap = FALSE` a
+left / right track is automatically widened to the longest single-line
+text block.
+
+| argument | meaning |
+|----|----|
+| `label` | Character vector, or list of character vectors (one per position). |
+| `sep` | Separator joining the labels of one position (default `" "`; `"\n"` puts each on its own line). |
+| `wrap`, `wrap_width` | Auto-wrap each block; `wrap_width` is the maximum line width in cm (`NULL` = track-cell width minus `padding`). |
+| `lineheight` | Line-height multiplier. |
+| `padding` | Padding kept on both sides when `wrap_width = NULL`. |
+
+Here a flipped bar chart lists a different number of gene names on the
+right of each pathway:
+
+``` r
+
+gene_sets <- list(
+  "Cell cycle" = c("CDK1", "CDK2", "CDK4", "CCNA2", "CCNB1", "CCND1",
+                   "CCNE1", "MCM2", "MCM3", "MCM4", "PCNA", "RB1"),
+  "MAPK signaling" = c("EGFR", "ERBB2", "KRAS", "NRAS", "HRAS", "BRAF",
+                       "RAF1", "MAP2K1", "MAP2K2", "MAPK1", "MAPK3",
+                       "MAPK8", "MAPK14", "JUN", "FOS", "MYC"),
+  "Apoptosis" = c("TP53", "BAX", "BAK1", "BCL2", "BCL2L1", "MCL1",
+                  "CASP3", "CASP6", "CASP7", "CASP8", "CASP9", "FAS",
+                  "FADD", "BID", "BIM", "PUMA", "NOXA", "APAF1"),
+  "Immune response" = c("CD4", "CD8A", "CD8B", "IFNG", "IFNA1", "IL2",
+                        "IL4", "IL6", "IL10", "TNF", "NFKB1", "NFKB2",
+                        "STAT1", "STAT2", "STAT3", "JAK1", "JAK2", "IRF1",
+                        "IRF3", "IRF7", "TLR4", "MYD88"),
+  "Metabolism" = c("HK1", "HK2", "GPI", "PFKM", "ALDOA", "GAPDH",
+                   "PGK1", "PKM", "LDHA", "LDHB", "G6PD", "TKT"),
+  "DNA repair" = c("BRCA1", "BRCA2", "ATM", "ATR", "CHEK1", "CHEK2",
+                   "RAD51", "RAD52", "XRCC1", "PARP1", "MLH1", "MSH2",
+                   "MSH6", "PCNA", "FANCD2", "FANCA")
+)
+dfg <- data.frame(
+  pathway = factor(names(gene_sets), levels = rev(names(gene_sets))),
+  score = c(7.2, 5.8, 6.4, 8.1, 4.6, 5.1)
+)
+ggplot(dfg, aes(pathway, score)) +
+  geom_col(fill = "#4C78A8", width = 0.7) +
+  coord_flip() +
+  labs(x = NULL, y = "pathway score") +
+  anno_track("right", height = 5.8, gap = 0.18, place = "outside",
+    anno_text(x = levels(dfg$pathway),
+              label = gene_sets[levels(dfg$pathway)],
+              wrap = TRUE, wrap_width = 3.6, size = 2.7,
+              colour = "#222222", hjust = 0, offset = 0.04))
+```
+
+![](annotation-tracks_files/figure-html/anno-text-genes-1.png)
+
 ### `anno_segment()`: segments and brackets
 
 | argument | meaning |

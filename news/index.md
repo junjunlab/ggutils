@@ -2,6 +2,15 @@
 
 ## ggutils 0.0.4
 
+- 扩展
+  [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)：`label`
+  现可为 list（每个位置一个字符向量），一个类别可放多个文字注释；新增
+  `sep`（默认 `" "`）、`wrap`、`wrap_width`（cm；`NULL` 时按轨道 cell
+  宽度减 `padding`）、`lineheight`、`padding`。`wrap = TRUE`
+  按宽度自动换行，中文等无空格长文本按字符折行；`wrap = FALSE`
+  时左/右轨道自动按最长文字宽度撑开，单行完整显示（`width`
+  仍是分组块宽度，不是换行宽度）。
+
 - 新增
   [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)（[`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   的注释元素）：放大主图的数据区域并在轨道单元格里展示放大图，同时在主面板上用高亮矩形标出源区域。`xlim`/`ylim`

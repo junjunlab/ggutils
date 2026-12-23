@@ -722,6 +722,90 @@ panel, <code>0.5</code> centre, <code>1</code> far edge.</td>
 the blocks (<code>offset = 0.08</code>), are coloured by group and
 rotate 45°. The label track is 1.6 cm thick to leave room for the
 rotated text.</p>
+<div class="section level4">
+<h4 id="several-labels-per-category-and-wrapping">Several labels per category and wrapping<a class="anchor" aria-label="anchor" href="#several-labels-per-category-and-wrapping"></a>
+</h4>
+<p><code>label</code> can also be a list with one character vector per
+position. The values for one position are joined with <code>sep</code>
+(default <code>" "</code>) and can be wrapped to <code>wrap_width</code>
+cm with <code>wrap = TRUE</code>. With <code>wrap = FALSE</code> a left
+/ right track is automatically widened to the longest single-line text
+block.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>argument</th>
+<th>meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>label</code></td>
+<td>Character vector, or list of character vectors (one per
+position).</td>
+</tr>
+<tr class="even">
+<td><code>sep</code></td>
+<td>Separator joining the labels of one position (default
+<code>" "</code>; <code>"\n"</code> puts each on its own line).</td>
+</tr>
+<tr class="odd">
+<td>
+<code>wrap</code>, <code>wrap_width</code>
+</td>
+<td>Auto-wrap each block; <code>wrap_width</code> is the maximum line
+width in cm (<code>NULL</code> = track-cell width minus
+<code>padding</code>).</td>
+</tr>
+<tr class="even">
+<td><code>lineheight</code></td>
+<td>Line-height multiplier.</td>
+</tr>
+<tr class="odd">
+<td><code>padding</code></td>
+<td>Padding kept on both sides when <code>wrap_width = NULL</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Here a flipped bar chart lists a different number of gene names on
+the right of each pathway:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gene_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Cell cycle"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CDK1"</span>, <span class="st">"CDK2"</span>, <span class="st">"CDK4"</span>, <span class="st">"CCNA2"</span>, <span class="st">"CCNB1"</span>, <span class="st">"CCND1"</span>,</span>
+<span>                   <span class="st">"CCNE1"</span>, <span class="st">"MCM2"</span>, <span class="st">"MCM3"</span>, <span class="st">"MCM4"</span>, <span class="st">"PCNA"</span>, <span class="st">"RB1"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"MAPK signaling"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EGFR"</span>, <span class="st">"ERBB2"</span>, <span class="st">"KRAS"</span>, <span class="st">"NRAS"</span>, <span class="st">"HRAS"</span>, <span class="st">"BRAF"</span>,</span>
+<span>                       <span class="st">"RAF1"</span>, <span class="st">"MAP2K1"</span>, <span class="st">"MAP2K2"</span>, <span class="st">"MAPK1"</span>, <span class="st">"MAPK3"</span>,</span>
+<span>                       <span class="st">"MAPK8"</span>, <span class="st">"MAPK14"</span>, <span class="st">"JUN"</span>, <span class="st">"FOS"</span>, <span class="st">"MYC"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Apoptosis"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TP53"</span>, <span class="st">"BAX"</span>, <span class="st">"BAK1"</span>, <span class="st">"BCL2"</span>, <span class="st">"BCL2L1"</span>, <span class="st">"MCL1"</span>,</span>
+<span>                  <span class="st">"CASP3"</span>, <span class="st">"CASP6"</span>, <span class="st">"CASP7"</span>, <span class="st">"CASP8"</span>, <span class="st">"CASP9"</span>, <span class="st">"FAS"</span>,</span>
+<span>                  <span class="st">"FADD"</span>, <span class="st">"BID"</span>, <span class="st">"BIM"</span>, <span class="st">"PUMA"</span>, <span class="st">"NOXA"</span>, <span class="st">"APAF1"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Immune response"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD4"</span>, <span class="st">"CD8A"</span>, <span class="st">"CD8B"</span>, <span class="st">"IFNG"</span>, <span class="st">"IFNA1"</span>, <span class="st">"IL2"</span>,</span>
+<span>                        <span class="st">"IL4"</span>, <span class="st">"IL6"</span>, <span class="st">"IL10"</span>, <span class="st">"TNF"</span>, <span class="st">"NFKB1"</span>, <span class="st">"NFKB2"</span>,</span>
+<span>                        <span class="st">"STAT1"</span>, <span class="st">"STAT2"</span>, <span class="st">"STAT3"</span>, <span class="st">"JAK1"</span>, <span class="st">"JAK2"</span>, <span class="st">"IRF1"</span>,</span>
+<span>                        <span class="st">"IRF3"</span>, <span class="st">"IRF7"</span>, <span class="st">"TLR4"</span>, <span class="st">"MYD88"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Metabolism"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HK1"</span>, <span class="st">"HK2"</span>, <span class="st">"GPI"</span>, <span class="st">"PFKM"</span>, <span class="st">"ALDOA"</span>, <span class="st">"GAPDH"</span>,</span>
+<span>                   <span class="st">"PGK1"</span>, <span class="st">"PKM"</span>, <span class="st">"LDHA"</span>, <span class="st">"LDHB"</span>, <span class="st">"G6PD"</span>, <span class="st">"TKT"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"DNA repair"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BRCA1"</span>, <span class="st">"BRCA2"</span>, <span class="st">"ATM"</span>, <span class="st">"ATR"</span>, <span class="st">"CHEK1"</span>, <span class="st">"CHEK2"</span>,</span>
+<span>                   <span class="st">"RAD51"</span>, <span class="st">"RAD52"</span>, <span class="st">"XRCC1"</span>, <span class="st">"PARP1"</span>, <span class="st">"MLH1"</span>, <span class="st">"MSH2"</span>,</span>
+<span>                   <span class="st">"MSH6"</span>, <span class="st">"PCNA"</span>, <span class="st">"FANCD2"</span>, <span class="st">"FANCA"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">dfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  pathway <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gene_sets</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gene_sets</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7.2</span>, <span class="fl">5.8</span>, <span class="fl">6.4</span>, <span class="fl">8.1</span>, <span class="fl">4.6</span>, <span class="fl">5.1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">pathway</span>, <span class="va">score</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#4C78A8"</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"pathway score"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">5.8</span>, gap <span class="op">=</span> <span class="fl">0.18</span>, place <span class="op">=</span> <span class="st">"outside"</span>,</span>
+<span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">dfg</span><span class="op">$</span><span class="va">pathway</span><span class="op">)</span>,</span>
+<span>              label <span class="op">=</span> <span class="va">gene_sets</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">dfg</span><span class="op">$</span><span class="va">pathway</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>              wrap <span class="op">=</span> <span class="cn">TRUE</span>, wrap_width <span class="op">=</span> <span class="fl">3.6</span>, size <span class="op">=</span> <span class="fl">2.7</span>,</span>
+<span>              colour <span class="op">=</span> <span class="st">"#222222"</span>, hjust <span class="op">=</span> <span class="fl">0</span>, offset <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="annotation-tracks_files/figure-html/anno-text-genes-1.png" class="r-plt" alt="" width="900"></p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="anno_segment-segments-and-brackets">
@@ -776,7 +860,7 @@ aesthetics, with horizontal line keys (default <code>TRUE</code>); see
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_segment.html">anno_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"group"</span>, width <span class="op">=</span> <span class="fl">0.9</span>,</span>
@@ -842,7 +926,7 @@ explicit range.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  cat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  value <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>,</span>
@@ -906,7 +990,7 @@ the actual track-cell size, record base plots with compact margins,
 e.g. <code>par(mar = c(1.8, 1.8, 1.0, 0.4))</code>, before calling
 <code><a href="https://rdrr.io/r/grDevices/recordplot.html" class="external-link">grDevices::recordPlot()</a></code>. <code>across = TRUE</code> is not
 meaningful for embedded plots and is ignored.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spark</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df2</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span>, group <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#E31A1C"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#E31A1C"</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
@@ -921,7 +1005,7 @@ meaningful for embedded plots and is ignored.</p>
 <p><img src="annotation-tracks_files/figure-html/embed-plot-basic-1.png" class="r-plt" alt="" width="900"></p>
 <p>Composed plots work too. Here a two-panel <code>patchwork</code>
 object is embedded in one track:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressPackageStartupMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: package 'patchwork' was built under R version 4.5.3</span></span>
 <span><span class="va">spark_col</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df2</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -954,7 +1038,7 @@ same npc convention as <code><a href="../reference/anno_plot.html">anno_plot()</
 a small title strip, <code>rect*</code> styles the source rectangle, and
 <code>zoom_plot</code> can supply a custom plot instead of the automatic
 clone.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">dz</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, length.out <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dz</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">dz</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dz</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.16</span><span class="op">)</span></span>
@@ -971,20 +1055,20 @@ discrete axes accept category names or level indices, and flipped /
 log-scaled axes are followed automatically.</p>
 <p>On a top track, leaving <code>ylim = NULL</code> keeps the full y
 range:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">3.2</span>, gap <span class="op">=</span> <span class="fl">0.25</span>,</span>
 <span>  <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">8.5</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"x 6-8.5"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/zoom-top-1.png" class="r-plt" alt="" width="936"></p>
 <p>With both <code>xlim</code> and <code>ylim</code> left
 <code>NULL</code>, the inset shows the whole panel as an overview
 thumbnail:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">4.2</span>, gap <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"overview"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/zoom-overview-1.png" class="r-plt" alt="" width="984"></p>
 <p>A discrete axis takes category names (or level indices) for
 <code>xlim</code> / <code>ylim</code>:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">dd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  category <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1000,13 +1084,13 @@ thumbnail:</p>
 <p><img src="annotation-tracks_files/figure-html/zoom-discrete-1.png" class="r-plt" alt="" width="1008"></p>
 <p>The inset follows <code><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip()</a></code> and log-scaled axes
 automatically:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">3.4</span>, gap <span class="op">=</span> <span class="fl">0.28</span>,</span>
 <span>  <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"flipped"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/zoom-flip-1.png" class="r-plt" alt="" width="912"></p>
 <p>Several <code><a href="../reference/anno_zoom.html">anno_zoom()</a></code> elements can also share one track,
 each with its own source rectangle, label and styling:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">4.2</span>, gap <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, y <span class="op">=</span> <span class="fl">0.72</span>, height <span class="op">=</span> <span class="fl">0.42</span>,</span>
 <span>            rect_colour <span class="op">=</span> <span class="st">"#1E78B4"</span>, border_colour <span class="op">=</span> <span class="st">"#1E78B4"</span>, label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span>,</span>
@@ -1015,7 +1099,7 @@ each with its own source rectangle, label and styling:</p>
 <p><img src="annotation-tracks_files/figure-html/zoom-multi-1.png" class="r-plt" alt="" width="1056"></p>
 <p>Zoom insets can be placed on all four sides of the main panel at
 once:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.2</span>, gap <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1029,7 +1113,7 @@ once:</p>
 <p>Passing <code>zoom_plot</code> renders a custom ggplot instead of the
 automatic clone (here with a different geom, colour scheme and theme for
 the inset):</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spark</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dz</span><span class="op">[</span><span class="va">dz</span><span class="op">$</span><span class="va">x</span> <span class="op">&gt;=</span> <span class="fl">4</span> <span class="op">&amp;</span> <span class="va">dz</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;=</span> <span class="fl">6</span>, <span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_area</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#E6C2DC"</span>, alpha <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#89288F"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1055,14 +1139,14 @@ panel. <code>axes_size</code> overrides the tick label size in mm
 the outside axes; <code>align_panel = FALSE</code> keeps the native
 ggplot axes and ignores <code>axes</code>; a custom
 <code>zoom_plot</code> keeps its own axes.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">4.2</span>, gap <span class="op">=</span> <span class="fl">0.30</span>,</span>
 <span>  <span class="fu"><a href="../reference/anno_zoom.html">anno_zoom</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>            rect_colour <span class="op">=</span> <span class="st">"#E31A1C"</span>, rect_fill <span class="op">=</span> <span class="st">"#E31A1C"</span>, rect_alpha <span class="op">=</span> <span class="fl">0.12</span>,</span>
 <span>            label <span class="op">=</span> <span class="st">"axes outside"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/zoom-axes-1.png" class="r-plt" alt="" width="1032"></p>
 <p>The outside axes follow a customised main theme too:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pz</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
 <span>  axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#E31A1C"</span>, face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span>,</span>
 <span>  axis.text.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#1E78B4"</span>, face <span class="op">=</span> <span class="st">"italic"</span>, size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>,</span>
@@ -1089,7 +1173,7 @@ in the main plot’s axis style (see below). <code>connect = TRUE</code>
 (default) draws two dashed connectors from the source rectangle corners
 to the panel border at positions aligned with the zoom box edges
 (staying inside the main panel):</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">dfz</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, length.out <span class="op">=</span> <span class="fl">45</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
@@ -1108,7 +1192,7 @@ to the panel border at positions aligned with the zoom box edges
 <code>panel = c(grp = ..., treat = ...)</code> picks one exact row /
 column combination, so every sub-panel can get its own magnified region
 in the same track:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">dfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, length.out <span class="op">=</span> <span class="fl">32</span><span class="op">)</span>,</span>
@@ -1143,7 +1227,7 @@ by that column; <code>group = TRUE</code> uses the plot’s mapped colour
 / fill / group column. Positions are taken from the panel’s actual
 category order, so reordered and free-facet axes stay aligned; a warning
 is issued when a group is not contiguous on the axis.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.55</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"group"</span>, width <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1162,7 +1246,7 @@ default label.</p>
 <h3 id="continuous-axes">Continuous axes<a class="anchor" aria-label="anchor" href="#continuous-axes"></a>
 </h3>
 <p>Numeric keys are placed at their data values:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dfc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfc</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1178,7 +1262,7 @@ default label.</p>
 </h3>
 <p>On a flipped plot the track follows the panel’s horizontal / vertical
 axis:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1192,7 +1276,7 @@ axis:</p>
 <p>When <code><a href="../reference/guide_axis_cluster.html">scale_x_cluster()</a></code> / <code><a href="../reference/guide_axis_cluster.html">scale_y_cluster()</a></code>
 reorder the axis by dendrogram leaf order, the track follows the new
 order because positions come from the panel breaks:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"g"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">dfh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">genes</span>, levels <span class="op">=</span> <span class="va">genes</span><span class="op">)</span>,</span>
@@ -1220,7 +1304,7 @@ facet by <code>gene_set</code>. The sample axis gets one x tree and each
 facet gets its own y tree. Annotation tracks follow the
 cluster-reordered sample / gene positions, and gene annotations use
 <code>panel =</code> so each facet is annotated separately.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">airway_heatmap</span>, package <span class="op">=</span> <span class="st">"ggutils"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">airway_sample_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eval.html" class="external-link">local</a></span><span class="op">(</span><span class="op">{</span></span>
@@ -1262,7 +1346,7 @@ blocks above the strip and <code>place = "inside"</code> for the points
 below the strip’s tree. Gene annotations are added per facet; the right
 text track is made wide enough (<code>height = 1.8</code>) to hold the
 gene labels inside its own gtable column.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_hm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">d_hm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">sample</span>, <span class="va">gene</span>, fill <span class="op">=</span> <span class="va">z_sample</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_tile</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">gene_set</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1343,7 +1427,7 @@ embedded object keeps its own theme, axes, background and labels; only
 the cell size is set by <code>anno_track(height = ...)</code>. Here the
 top track shows the mean z-score per sample and the bottom track a base
 density comparison of treated versus untreated samples.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sample_meta</span><span class="op">$</span><span class="va">z_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">sample_meta</span><span class="op">$</span><span class="va">sample</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d_hm</span><span class="op">$</span><span class="va">z_sample</span><span class="op">[</span><span class="va">d_hm</span><span class="op">$</span><span class="va">sample</span> <span class="op">==</span> <span class="va">s</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -1387,7 +1471,7 @@ density comparison of treated versus untreated samples.</p>
 <p>Gene-level and cell-level summaries can be placed on the side tracks.
 Note that a left / right track is narrow, so the embedded plot may need
 a larger <code>height</code> to keep its labels readable.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gene_delta_box</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">gene_set</span>, y <span class="op">=</span> <span class="va">delta</span>, fill <span class="op">=</span> <span class="va">gene_set</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.5</span>, outlier.size <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#D24B27"</span>, <span class="st">"#3BBCA8"</span><span class="op">)</span>, guide <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1414,7 +1498,7 @@ a larger <code>height</code> to keep its labels readable.</p>
 <p>A composed plot can be embedded as one object. Here
 <code><a href="https://wilkelab.org/cowplot/reference/plot_grid.html" class="external-link">cowplot::plot_grid()</a></code> combines the sample and cell-line
 z-score plots into a single top track.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressPackageStartupMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wilkelab.org/cowplot/" class="external-link">cowplot</a></span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: package 'cowplot' was built under R version 4.5.3</span></span>
 <span><span class="va">p_sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">sample_meta</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">sample</span>, <span class="va">z_mean</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1440,7 +1524,7 @@ z-score plots into a single top track.</p>
 which is useful when each facet needs its own summary. Here the top
 track shows the <code>delta</code> distribution of the genes in the
 corresponding <code>gene_set</code> panel.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gs_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">d_hm</span><span class="op">$</span><span class="va">gene_set</span><span class="op">)</span></span>
 <span><span class="va">make_gene_plot</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">panel</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">set</span> <span class="op">&lt;-</span> <span class="va">gs_levels</span><span class="op">[</span><span class="va">panel</span><span class="op">]</span></span>
@@ -1563,7 +1647,7 @@ mapped, points take the default discrete palette in row order.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_point.html">geom_anno_point</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">3</span>, <span class="fl">9</span>, <span class="fl">6</span>, <span class="fl">2</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1575,7 +1659,7 @@ mapped, points take the default discrete palette in row order.</td>
 second places two points just outside the panel (<code>x = 0.4</code> /
 <code>6.6</code>), visible thanks to <code>clip = "off"</code>. Mapped
 aesthetics work like any layer:</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_point.html">geom_anno_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">cat</span>, y <span class="op">=</span> <span class="va">score</span> <span class="op">*</span> <span class="fl">1.5</span>, colour <span class="op">=</span> <span class="va">group</span><span class="op">)</span>,</span>
@@ -1620,7 +1704,7 @@ side.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_rect.html">geom_anno_rect</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">8</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"gold"</span>, alpha <span class="op">=</span> <span class="fl">0.25</span>,</span>
@@ -1682,7 +1766,7 @@ down / left.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_segment.html">geom_anno_segment</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, xend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, y <span class="op">=</span> <span class="fl">9</span>, yend <span class="op">=</span> <span class="fl">9</span>,</span>
@@ -1728,7 +1812,7 @@ down / left.</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_text.html">geom_anno_text</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">3</span>, <span class="fl">9</span>, <span class="fl">6</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.7</span>,</span>
@@ -1782,7 +1866,7 @@ triangle).</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dfm</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_anno_triangle.html">geom_anno_triangle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8.5</span>, <span class="fl">10.5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"RD"</span>,</span>
@@ -1804,7 +1888,7 @@ cell types into three lineages (<code>cellGroup</code>).</p>
 <div class="section level3">
 <h3 id="data-and-basic-plot">Data and basic plot<a class="anchor" aria-label="anchor" href="#data-and-basic-plot"></a>
 </h3>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">pbmc3k_dotplot</span><span class="op">)</span></span>
 <span><span class="va">dot</span> <span class="op">&lt;-</span> <span class="va">pbmc3k_dotplot</span></span>
 <span></span>
@@ -1870,7 +1954,7 @@ a single bracket spanning the class, <code>branch = TRUE</code> adds a
 tick at both ends (<code>branch_dir = -1</code> points the ticks towards
 the panel), and <code>aes(colour = class)</code> colours the brackets by
 class.</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.6</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">class</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="va">class</span><span class="op">)</span>,</span>
@@ -1888,7 +1972,7 @@ bracket, <code>hjust = 0</code> starts the rotated label there,
 <code>offset = 0.06</code> places it just above the segments, and
 <code>height = 2.6</code> leaves room for the 45° rotation.</p>
 <p>The same idea on the vertical axis annotates the cell types:</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_segment.html">anno_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -1910,7 +1994,7 @@ block per class. Useful options are <code>round = TRUE</code> /
 <code>radius</code> for rounded corners, <code>alpha</code> for
 transparency and <code>colour</code> / <code>linewidth</code> for the
 border.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.6</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">class</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="va">class</span><span class="op">)</span>,</span>
@@ -1919,7 +2003,7 @@ border.</p>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.8</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/dot-rect-top-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
@@ -1927,7 +2011,7 @@ border.</p>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.8</span>, alpha <span class="op">=</span> <span class="fl">0.35</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/dot-rect-round-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
@@ -1946,13 +2030,13 @@ white to the block colour, <code>rev = TRUE</code> reverses it,
 <code>border = TRUE</code> adds an outline, and
 <code>gradient_cols</code> accepts either one colour ramp (used for
 every block) or a list with one ramp per block.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>              gradient <span class="op">=</span> <span class="cn">TRUE</span>, border <span class="op">=</span> <span class="cn">TRUE</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/gradient-blocks-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
@@ -1974,7 +2058,7 @@ the far edge leans left. The shear is computed at draw time from the
 physical size of the track cell, so the angle stays right whatever the
 figure size; <code>shift</code> adds an extra offset in npc if
 needed.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_top</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_x_discrete</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">60</span>, hjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p_dot_top</span> <span class="op">+</span></span>
@@ -1982,7 +2066,7 @@ needed.</p>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>              rotate <span class="op">=</span> <span class="fl">60</span>, alpha <span class="op">=</span> <span class="fl">0.5</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/dot-rot-top-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_bot</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span>, vjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p_dot_bot</span> <span class="op">+</span></span>
@@ -1998,7 +2082,7 @@ needed.</p>
 <code>shape</code> and <code>colour</code> to the group shows the class
 of each gene by colour and by symbol; the local shape palette has 25
 shapes, so more than six groups still get distinct symbols.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.6</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">class</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="va">class</span><span class="op">)</span>,</span>
@@ -2007,7 +2091,7 @@ shapes, so more than six groups still get distinct symbols.</p>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_point.html">anno_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">class</span>, shape <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2.2</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/dot-point-top-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_point.html">anno_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">cellGroup</span>, shape <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2.4</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2022,7 +2106,7 @@ picks the orientation (<code>"RD"</code>, <code>"LU"</code>,
 <code>"RU"</code>, <code>"LD"</code>), <code>fill_cols</code> the
 gradient colours, <code>border = TRUE</code> adds an outline and
 <code>n_bins</code> controls the number of gradient steps.</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ramp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">colorRampPalette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"steelblue"</span>, <span class="st">"white"</span>, <span class="st">"firebrick"</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -2031,7 +2115,7 @@ gradient colours, <code>border = TRUE</code> adds an outline and
 <span>    <span class="fu"><a href="../reference/anno_triangle.html">anno_triangle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">18</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"LD"</span>, border <span class="op">=</span> <span class="cn">TRUE</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>                  fill_cols <span class="op">=</span> <span class="va">ramp</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/dot-triangle-top-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_triangle.html">anno_triangle</a></span><span class="op">(</span>extend <span class="op">=</span> <span class="cn">TRUE</span>, type <span class="op">=</span> <span class="st">"RU"</span>, border <span class="op">=</span> <span class="cn">TRUE</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -2055,7 +2139,7 @@ coordinates. The example below draws the upper triangle of the
 <code><a href="../reference/geom_anno_point.html">geom_anno_point()</a></code>; the second call places points just
 outside the panel, visible because the plot has
 <code>clip = "off"</code>.</p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span></span>
 <span><span class="va">rn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>; <span class="va">cn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
@@ -2095,7 +2179,7 @@ in row order; mapped aesthetics work as in any layer, e.g.
 <p>Every track is resolved panel by panel, so <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap()</a></code>
 / <code><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid()</a></code> with free scales work directly.
 <code>panel =</code> restricts a track to one facet value.</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  cat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">2</span><span class="op">)</span>,</span>
@@ -2129,7 +2213,7 @@ own categories.</p>
 <div class="section level4">
 <h4 id="basic-faceted-plot">Basic faceted plot<a class="anchor" aria-label="anchor" href="#basic-faceted-plot"></a>
 </h4>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">cellGroup</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, strip.position <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span></span>
 <span><span class="va">p_facet</span></span></code></pre></div>
@@ -2138,7 +2222,7 @@ own categories.</p>
 <div class="section level4">
 <h4 id="annotating-with-points-1">Annotating with points<a class="anchor" aria-label="anchor" href="#annotating-with-points-1"></a>
 </h4>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>, panel <span class="op">=</span> <span class="st">"T cells"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_point.html">anno_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2151,7 +2235,7 @@ the bottom track only on the <code>"Other"</code> panel. With
 and the left / right tracks are resolved per panel.</p>
 <p>Facetting the other way, by gene class, gives one panel per
 class:</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet_class</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">class</span>, nrow <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_x"</span>,</span>
 <span>             labeller <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labellers.html" class="external-link">label_wrap_gen</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2164,7 +2248,7 @@ class:</p>
 <div class="section level4">
 <h4 id="annotating-with-segments-1">Annotating with segments<a class="anchor" aria-label="anchor" href="#annotating-with-segments-1"></a>
 </h4>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.6</span>, panel <span class="op">=</span> <span class="st">"T cells"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">class</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="va">class</span><span class="op">)</span>,</span>
@@ -2175,7 +2259,7 @@ class:</p>
 <span>                 linewidth <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                 arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>ends <span class="op">=</span> <span class="st">"both"</span>, length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.12</span>, <span class="st">"cm"</span><span class="op">)</span><span class="op">)</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/facet-dot-segment-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet_class</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.5</span>, panel <span class="op">=</span> <span class="st">"Naive CD4 T"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_segment.html">anno_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.8</span>,</span>
@@ -2186,7 +2270,7 @@ class:</p>
 <div class="section level4">
 <h4 id="annotating-with-blocks-1">Annotating with blocks<a class="anchor" aria-label="anchor" href="#annotating-with-blocks-1"></a>
 </h4>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">2.6</span>, panel <span class="op">=</span> <span class="st">"T cells"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_text.html">anno_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">class</span>, colour <span class="op">=</span> <span class="va">class</span>, group <span class="op">=</span> <span class="va">class</span><span class="op">)</span>,</span>
@@ -2197,7 +2281,7 @@ class:</p>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.5</span>, panel <span class="op">=</span> <span class="st">"Other"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, alpha <span class="op">=</span> <span class="fl">0.5</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/facet-dot-rect-1.png" class="r-plt" alt="" width="960"></p>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet_class</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.6</span>, panel <span class="op">=</span> <span class="st">"Naive CD4 T"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.9</span>,</span>
@@ -2205,7 +2289,7 @@ class:</p>
 <p><img src="annotation-tracks_files/figure-html/facet-dot-rect-left-1.png" class="r-plt" alt="" width="1200"></p>
 <p>A gradient block on a faceted plot (only the first panel is
 annotated):</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet_class</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.6</span>, panel <span class="op">=</span> <span class="st">"Naive CD4 T"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.9</span>,</span>
@@ -2215,7 +2299,7 @@ annotated):</p>
 <div class="section level4">
 <h4 id="annotating-with-a-gradient-triangle-1">Annotating with a gradient triangle<a class="anchor" aria-label="anchor" href="#annotating-with-a-gradient-triangle-1"></a>
 </h4>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_facet</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.5</span>, panel <span class="op">=</span> <span class="st">"T cells"</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_triangle.html">anno_triangle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">18</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"RD"</span>, border <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -2232,7 +2316,7 @@ annotated):</p>
 (<code>"free"</code>). Every track is resolved against the panel it is
 drawn on, so annotations follow each panel’s own axis range and
 categories.</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span>
 <span>  cat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  row <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R1"</span>, <span class="st">"R2"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -2251,7 +2335,7 @@ categories.</p>
 </h4>
 <p>All panels share the x and y ranges; the top blocks align to the same
 categories in every panel.</p>
-<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">row</span> <span class="op">~</span> <span class="va">col</span>, scales <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cat</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.8</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2263,7 +2347,7 @@ categories in every panel.</p>
 </h4>
 <p>The y range is free per row while the x axis stays shared; the top
 track still aligns to the categories.</p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">row</span> <span class="op">~</span> <span class="va">col</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cat</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.8</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2275,7 +2359,7 @@ track still aligns to the categories.</p>
 </h4>
 <p>Here the columns hold different categories, so the x range is free
 per column and each panel’s top track uses its own categories.</p>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid_df2</span> <span class="op">&lt;-</span> <span class="va">grid_df</span><span class="op">[</span></span>
 <span>  <span class="op">(</span><span class="va">grid_df</span><span class="op">$</span><span class="va">col</span> <span class="op">==</span> <span class="st">"K1"</span> <span class="op">&amp;</span> <span class="va">grid_df</span><span class="op">$</span><span class="va">cat</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C1"</span>, <span class="st">"C2"</span>, <span class="st">"C3"</span><span class="op">)</span><span class="op">)</span> <span class="op">|</span></span>
 <span>  <span class="op">(</span><span class="va">grid_df</span><span class="op">$</span><span class="va">col</span> <span class="op">==</span> <span class="st">"K2"</span> <span class="op">&amp;</span> <span class="va">grid_df</span><span class="op">$</span><span class="va">cat</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C3"</span>, <span class="st">"C4"</span>, <span class="st">"C5"</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -2294,7 +2378,7 @@ per column and each panel’s top track uses its own categories.</p>
 <code>scales = "free"</code><a class="anchor" aria-label="anchor" href="#scales-free"></a>
 </h4>
 <p>Both x and y are free per panel; each panel gets its own tracks.</p>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_grid2</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">row</span> <span class="op">~</span> <span class="va">col</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cat</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.8</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2313,7 +2397,7 @@ free scales per row / column (<code>"free_x"</code>,
 marker dot plot above, we classify the cell types into three lineages
 (<code>cellGroup</code>) and the genes into three groups by the lineage
 of the cell type they mark (<code>gene_group</code>).</p>
-<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dot_grid</span> <span class="op">&lt;-</span> <span class="va">dot</span></span>
 <span><span class="va">dot_grid</span><span class="op">$</span><span class="va">gene_group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="va">lineage</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">dot_grid</span><span class="op">$</span><span class="va">class</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -2338,7 +2422,7 @@ of the cell type they mark (<code>gene_group</code>).</p>
 </h4>
 <p>Every panel keeps the full shared axes (all 18 genes and 9 cell
 types); the top track spans all 9 gene classes in every panel.</p>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2350,7 +2434,7 @@ types); the top track spans all 9 gene classes in every panel.</p>
 </h4>
 <p>x is free per column: each column shows only its 6 genes, and the top
 track only the 3 classes of that column.</p>
-<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2362,7 +2446,7 @@ track only the 3 classes of that column.</p>
 </h4>
 <p>y is free per row: each row shows only its 3 cell types while x stays
 shared.</p>
-<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb87"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2374,7 +2458,7 @@ shared.</p>
 </h4>
 <p>Both axes are free per panel: each panel shows only its 6 genes x 3
 cell types, and its top track only its own 3 classes.</p>
-<div class="sourceCode" id="cb87"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2390,7 +2474,7 @@ track can annotate the genes on the x axis (<code>"top"</code> /
 <p><strong>x axis only</strong> —
 <code>facet_grid(. ~ gene_group)</code> puts the gene groups in columns;
 the top track follows each column’s own 6 genes:</p>
-<div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb89"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">.</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2398,7 +2482,7 @@ the top track follows each column’s own 6 genes:</p>
 <p><strong>y axis only</strong> — <code>facet_grid(cellGroup ~ .)</code>
 puts the cell lineages in rows; the left track follows each row’s 3 cell
 types:</p>
-<div class="sourceCode" id="cb89"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">.</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">cellGroup</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"cellGroup"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2408,7 +2492,7 @@ a left track for the cell types. A left track is inserted for every
 panel by default, so in a grid with several columns restrict it to the
 leftmost column with <code>panel =</code>; then the y annotation appears
 once per row at the left edge, aligned with that row’s cell types:</p>
-<div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb91"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_dot_grid</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, height <span class="op">=</span> <span class="fl">0.45</span>,</span>
 <span>    <span class="fu"><a href="../reference/anno_rect.html">anno_rect</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">class</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"class"</span>, width <span class="op">=</span> <span class="fl">0.9</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2435,7 +2519,7 @@ the T-cell panel and <code>DC</code> in the Myeloid panel.</p>
 With <code>across = TRUE</code>, <code>Naive CD4 T</code> is connected
 to <code>DC</code> and <code>CD14+ Mono</code> to
 <code>Platelet</code>:</p>
-<div class="sourceCode" id="cb91"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_cross</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">0.32</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">cellGroup</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>,</span>
@@ -2468,7 +2552,7 @@ each <code>group</code> are joined across the panel gap.
 for a filled span, a bracket (<code>branch = TRUE</code>) for a line
 span, and points to mark the two endpoints. Several tracks on the same
 side stack in the order they are added:</p>
-<div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb93"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_cross</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span></span>
 <span>    <span class="st">"left"</span>, height <span class="op">=</span> <span class="fl">0.42</span>, gap <span class="op">=</span> <span class="fl">0.10</span>, place <span class="op">=</span> <span class="st">"outside"</span>,</span>
@@ -2529,7 +2613,7 @@ anchor to one row with <code>panel = "T cells"</code> (top) or
 <code>panel = "Other"</code> (bottom). The example combines a left
 block, a right block with endpoint points, a bottom block with points
 and a top bracket:</p>
-<div class="sourceCode" id="cb93"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_cross_grid</span> <span class="op">&lt;-</span> <span class="va">p_dot_grid</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">0.32</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span></span>
@@ -2597,7 +2681,7 @@ group its own track and a different <code>height</code>; on
 <code>"bottom"</code> / <code>"right"</code> the first listed track sits
 closest to the panel, on <code>"top"</code> / <code>"left"</code> it is
 the outermost one:</p>
-<div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb95"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_cross_grid</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span></span>
 <span>    <span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.22</span>, gap <span class="op">=</span> <span class="fl">0.05</span>, place <span class="op">=</span> <span class="st">"outside"</span>,</span>
@@ -2648,7 +2732,7 @@ points plus three bracket layers, each group on its own height;</li>
 <strong>right</strong>: three bracket layers plus a block with
 endpoint points.</li>
 </ul>
-<div class="sourceCode" id="cb95"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_cross_grid</span> <span class="op">+</span></span>
 <span>  <span class="co">## left: blocks across rows</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span></span>
@@ -2888,7 +2972,7 @@ grouping. Here the upper gap groups the 18 genes into three lineage gene
 groups (<code>gene_group</code>), while the lower gap groups them into
 the nine cell-type marker classes (<code>class</code>, two genes
 each):</p>
-<div class="sourceCode" id="cb96"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb97"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_gap_wrap</span> <span class="op">&lt;-</span> <span class="va">p_dot</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">0.32</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">cellGroup</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>,</span>
@@ -2932,7 +3016,7 @@ group labels and centre points; the lower gap combines translucent
 blocks, brackets and points. Each <code><a href="../reference/anno_track.html">anno_track()</a></code> adds one row
 in the gap; on <code>"bottom"</code> / <code>"right"</code> the first
 listed track is closest to the panel.</p>
-<div class="sourceCode" id="cb97"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">row_gap_layers</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">+</span></span>
 <span>    <span class="co">## upper gap: blocks + text + centre points</span></span>
@@ -3011,7 +3095,7 @@ supplies the bottom-gap tracks, including the bottom
 <code>col_gap_layers()</code>, including the right
 <code>anno_text(rot = 90)</code>. The two text tracks are shown side by
 side here for reference:</p>
-<div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb99"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## bottom text track: inside row_gap_layers()</span></span>
 <span><span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span></span>
 <span>  <span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">0.26</span>, gap <span class="op">=</span> <span class="fl">0.04</span>, place <span class="op">=</span> <span class="st">"inside"</span>,</span>
@@ -3031,7 +3115,7 @@ side here for reference:</p>
 <span>    rot <span class="op">=</span> <span class="fl">90</span>, size <span class="op">=</span> <span class="fl">2.2</span>, colour <span class="op">=</span> <span class="st">"#222222"</span>, anchor <span class="op">=</span> <span class="st">"center"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb99"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_gap_grid</span> <span class="op">&lt;-</span> <span class="va">p_dot_grid</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">0.32</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">cellGroup</span> <span class="op">~</span> <span class="va">gene_group</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span></span>
@@ -3101,7 +3185,7 @@ side here for reference:</p>
 <p>The two helpers compose: the row gaps carry the gene-direction
 annotations and the column gaps carry the cell-type-direction
 annotations.</p>
-<div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">col_gap_layers</span><span class="op">(</span><span class="fu">row_gap_layers</span><span class="op">(</span><span class="va">p_gap_grid</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="annotation-tracks_files/figure-html/gap-grid-xy-1.png" class="r-plt" alt="" width="1200"></p>
 </div>
@@ -3113,7 +3197,7 @@ themselves. The example below combines both directions: the horizontal
 gaps carry x-direction cross-facet blocks and brackets, while the
 vertical gaps carry y-direction cross-facet blocks and brackets, each
 with endpoint points.</p>
-<div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb102"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_gap_grid</span> <span class="op">+</span></span>
 <span>  <span class="co">## x direction, horizontal gap below the T cells row: block + points</span></span>
 <span>  <span class="fu"><a href="../reference/anno_track.html">anno_track</a></span><span class="op">(</span></span>
