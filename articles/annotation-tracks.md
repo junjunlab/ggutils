@@ -335,6 +335,94 @@ p +
 
 ![](annotation-tracks_files/figure-html/bar-1.png)
 
+### `anno_tree()`: dendrograms
+
+Draws a hierarchical clustering dendrogram inside a track. Unlike
+[`scale_x_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
+/
+[`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md),
+the tree is a **track element**: it can sit at any depth among other
+tracks, be combined with blocks / labels / bars, and be drawn per group.
+The tree is built directly in the track cell, no embedded ggplot needed.
+
+| argument | meaning |
+|----|----|
+| `x`, `data` | An `hclust`, `dist`, matrix / data frame, or list of `hclust` objects. If both are `NULL`, the clustering matrix is derived automatically from the plot’s own data and aesthetic mapping (same as `scale_x/y_cluster()` without `data`). |
+| `method`, `dist_method` | Linkage method for [`hclust()`](https://rdrr.io/r/stats/hclust.html) (default `"complete"`) and distance for [`dist()`](https://rdrr.io/r/stats/dist.html) (default `"euclidean"`), used when `x` is not already an `hclust`. |
+| `by` | Which margin of a matrix to cluster: `"auto"` (default) clusters rows on `"left"` / `"right"` tracks and columns on `"top"` / `"bottom"` tracks; `"rows"` / `"cols"` override. |
+| `group` | Split into groups and draw one tree per group. A vector for a matrix, group names for an `hclust` list, or a **column name** in the plot data when `x` is derived from the plot. |
+| `colours` | One colour, one per tree, or a named vector matched to `group` names. |
+| `leaf_pos` | Optional named numeric vector of leaf positions in npc along the focal axis; by default leaf labels are matched to the panel’s discrete breaks. |
+| `linewidth` | Branch line width in points (matching [`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)’s `lwd`; default `0.7`). |
+| `padding` | Fraction of track thickness kept free at the far side (default `0.05`). |
+| `reorder` | If `TRUE` (default), reorder the focal discrete axis to the clustering leaf order; `FALSE` keeps the current axis order (or `leaf_pos`). |
+
+The tree clusters the categories of the **focal axis** of its track:
+left / right tracks cluster the y categories (rows), top / bottom tracks
+cluster the x categories (columns). With
+[`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+the axes swap accordingly. Use `by` to force the other margin when
+passing a matrix.
+
+``` r
+
+set.seed(1)
+genes <- paste0("g", 1:8)
+dfh <- expand.grid(gene = factor(genes, levels = genes),
+                   sample = paste0("s", 1:4))
+dfh$z <- round(rnorm(nrow(dfh)), 2)
+dfh$grp <- rep(c("A", "B"), each = 4)
+
+ph <- ggplot(dfh, aes(sample, gene, fill = z)) +
+  geom_tile() +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B") +
+  labs(x = NULL, y = NULL)
+
+## no matrix passed: derived from ph's data + mapping, axis reordered automatically
+ph +
+  anno_track("left", height = 1.1,
+    anno_tree(method = "complete", reorder = TRUE)) +
+  anno_track("bottom", height = 0.8,
+    anno_tree(method = "complete", reorder = TRUE))
+```
+
+![](annotation-tracks_files/figure-html/tree-basic-1.png)
+
+Pass `group` (here a column name in `ph$data`) to cluster each group
+separately and colour the trees by group. `reorder = TRUE` groups the
+axis by the same order.
+
+``` r
+
+ph +
+  anno_track("left", height = 1.1,
+    anno_tree(group = "grp", method = "complete", reorder = TRUE,
+              colours = c(A = "#2166AC", B = "#B2182B")))
+```
+
+![](annotation-tracks_files/figure-html/tree-group-1.png)
+
+#### `anno_tree()` vs `scale_x/y_cluster()`
+
+Both draw a dendrogram from the same `hclust`, but they differ in where
+the tree lives and how much control you get:
+
+|  | [`scale_x_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md) / [`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md) | [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md) |
+|----|----|----|
+| Tree location | Attached to the axis, next to the panel | Any track (inside / outside / label layer) |
+| Combine with other tracks | Limited by the axis position | Freely composable with [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md) / [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md) / [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md) … |
+| Per-group trees | Not directly | `group =` draws a forest, coloured by group |
+| Axis order | Automatically reordered by leaf order | Reordered when `reorder = TRUE`, otherwise kept |
+| Input | Plot data (auto) or an explicit `data` matrix | `hclust` / `dist` / matrix / `hclust` list, or auto from plot data |
+| Code | Shortest for a plain heatmap | A few lines, more flexible |
+
+For a plain clustered heatmap, `scale_x/y_cluster()` is the shortest.
+Reach for
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+when you need the tree as a real track — e.g. to place group blocks or
+labels between the tree and the panel, or to colour separate trees per
+group (see the Gallery below).
+
 ### `anno_point()`: points
 
 | argument | meaning |
@@ -1014,7 +1102,11 @@ When
 /
 [`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
 reorder the axis by dendrogram leaf order, the track follows the new
-order because positions come from the panel breaks:
+order because positions come from the panel breaks. For a tree drawn as
+its own track (with per-group trees or free placement among other
+tracks), see
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+above:
 
 ``` r
 
@@ -3002,22 +3094,26 @@ p_gap_grid +
 
 ![](annotation-tracks_files/figure-html/gap-grid-cross-1.png)
 
-### Gallery: Fat in Cooking Oils
+## Gallery
 
-This gallery example reproduces the *Fat in Cooking Oils* chart from the
-Marsilea gallery with annotation tracks: a horizontal stacked bar chart,
-a per-group dendrogram, group blocks, Trans Fat bars, flavour icons, oil
-names and Omega 3 / Omega 6 bars. It combines
-[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
-(the dendrogram),
-[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md)
-/
-[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
-(group blocks),
-[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
-(flavour icons) and
+Two complete reproductions of charts from the Marsilea gallery, built
+with annotation tracks. Both use
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+for the dendrograms, together with
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
 [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md)
-(the three bar tracks).
+and
+[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md).
+
+### Fat in Cooking Oils
+
+This example combines a horizontal stacked bar chart, a per-group
+dendrogram, group blocks, Trans Fat bars, flavour icons, oil names and
+Omega 3 / Omega 6 bars. The dendrogram is a single
+`anno_tree(fat_mat, group = cond_group)` call: it clusters each
+cooking-condition group separately and colours the trees by group.
 
 ``` r
 
@@ -3051,22 +3147,20 @@ names(cond_cols) <- cond_order
 names(cond_labels) <- cond_order
 fat_cols <- c("saturated", "polyunsat", "monounsat", "other_fat")
 
-## cluster within each cooking-condition group (Control has only one oil)
+## cluster within each cooking-condition group to fix the y-axis order;
+## the tree itself is drawn by anno_tree() with reorder = FALSE
 oil_top <- character()
 for (g in cond_order) {
   idx <- which(oils$condition == g)
   if (!length(idx)) next
   if (length(idx) == 1L) {
-    oil_top <- c(oil_top, oils$oil[idx])
-    next
+    oil_top <- c(oil_top, oils$oil[idx]); next
   }
-  m <- as.matrix(oils[idx, fat_cols])
-  rownames(m) <- oils$oil[idx]
+  m <- as.matrix(oils[idx, fat_cols]); rownames(m) <- oils$oil[idx]
   hc <- hclust(dist(m), method = "ward.D2")
   oil_top <- c(oil_top, oils$oil[idx][hc$order])
 }
-## ggplot puts the first discrete level at the bottom, so reverse for top-to-bottom order
-oil_levels <- rev(oil_top)
+oil_levels <- rev(oil_top)   # ggplot's first discrete level is at the bottom
 oils$oil <- factor(oils$oil, levels = oil_levels)
 oils$oil_label <- factor(
   oils$oil_label,
@@ -3074,50 +3168,10 @@ oils$oil_label <- factor(
 )
 oils$condition <- factor(oils$condition, levels = rev(cond_order))
 
-## convert each per-group hclust into segment coordinates aligned to the global y rows
-leaf_pos <- setNames(seq_along(oil_levels), oil_levels)
-seg_list <- list()
-for (g in cond_order) {
-  idx <- which(oils$condition == g)
-  if (length(idx) < 2L) next
-  m <- as.matrix(oils[idx, fat_cols])
-  rownames(m) <- as.character(oils$oil[idx])
-  hc <- hclust(dist(m), method = "ward.D2")
-  n <- length(idx)
-  leaf_y <- setNames(leaf_pos[hc$labels], hc$labels)
-  node_x <- numeric(n - 1)
-  node_y <- numeric(n - 1)
-  for (j in seq_len(n - 1)) {
-    ch <- hc$merge[j, ]
-    cx <- cy <- numeric(2)
-    for (k in 1:2) {
-      if (ch[k] < 0) {
-        cx[k] <- 0
-        cy[k] <- leaf_y[hc$labels[-ch[k]]]
-      } else {
-        cx[k] <- node_x[ch[k]]
-        cy[k] <- node_y[ch[k]]
-      }
-    }
-    node_x[j] <- hc$height[j]
-    node_y[j] <- mean(cy)
-    seg_list[[length(seg_list) + 1L]] <- data.frame(
-      x = cx, y = cy, xend = node_x[j], yend = node_y[j],
-      group = g, colour = cond_cols[[g]]
-    )
-  }
-}
-dendro_df <- do.call(rbind, seg_list)
-n_oil <- nrow(oils)
-
-p_dendro <- ggplot(dendro_df, aes(x = x, y = y, xend = xend, yend = yend,
-                                  colour = colour)) +
-  geom_segment(linewidth = 0.8, lineend = "round") +
-  scale_colour_identity() +
-  scale_x_reverse(expand = expansion(mult = c(0.02, 0.08))) +
-  scale_y_continuous(limits = c(0.5, n_oil + 0.5), expand = c(0, 0)) +
-  theme_void() +
-  theme(plot.margin = margin(0, 0, 0, 6), legend.position = "none")
+## row matrix + group vector for anno_tree()
+fat_mat <- as.matrix(oils[, fat_cols])
+rownames(fat_mat) <- as.character(oils$oil)
+cond_group <- factor(as.character(oils$condition), levels = cond_order)
 
 df_long <- do.call(rbind, lapply(fat_cols, function(f) {
   data.frame(oil = oils$oil, condition = oils$condition,
@@ -3165,8 +3219,10 @@ p_oils <- ggplot(df_long, aes(x = pct, y = oil, fill = fat_type)) +
         axis.ticks.y = element_blank())
 
 p_oils +
+  ## per-group dendrogram: one tree per cooking condition, coloured by group
   anno_track("left", height = 3.2, gap = 0.1,
-    anno_plot(p_dendro, width = 1, height = 1)) +
+    anno_tree(fat_mat, group = cond_group, method = "ward.D2",
+              colours = cond_cols, linewidth = 0.8, reorder = FALSE)) +
   anno_track("left", height = 3.0, gap = 0.1,
     anno_rect(data = meta, y = meta$oil, group = "group", width = 0.95,
               fill = meta$group_col, colour = NA, height = 1,
@@ -3176,8 +3232,7 @@ p_oils +
               colour = meta$group_text_col, hjust = 0.5, offset = 0.5)) +
   anno_track("left", height = 1.6, gap = 0.1,
     anno_bar(data = meta, y = meta$oil, value = meta$trans, max = 4.2,
-             width = 0.7, direction = "panel", fill = "#3A98B9",
-             colour = NA)) +
+             width = 0.7, direction = "panel", fill = "#3A98B9", colour = NA)) +
   anno_track("right", height = 0.8, gap = 0.1,
     anno_point(data = meta, y = meta$oil, shape = meta$shape,
                colour = meta$flavour_col, size = 3, show.legend = FALSE)) +
@@ -3186,15 +3241,135 @@ p_oils +
               size = 2.7, hjust = 0, offset = 0.02)) +
   anno_track("right", height = 1.5, gap = 0.1,
     anno_bar(data = meta, y = meta$oil, value = meta$omega3, max = 50,
-             width = 0.7, direction = "far", fill = "#F5E9CF",
-             colour = NA)) +
+             width = 0.7, direction = "far", fill = "#F5E9CF", colour = NA)) +
   anno_track("right", height = 1.5, gap = 0.1,
     anno_bar(data = meta, y = meta$oil, value = meta$omega6, max = 50,
-             width = 0.7, direction = "panel", fill = "#7DB9B6",
-             colour = NA))
+             width = 0.7, direction = "panel", fill = "#7DB9B6", colour = NA))
 ```
 
 ![](annotation-tracks_files/figure-html/gallery-cooking-oils-1.png)
+
+### PBMC3k single-cell heatmap
+
+A gene x cell-type heatmap layered with sized dots (`pct_cells`),
+high-expression stars, top violins, a per-lineage row dendrogram, a gene
+dendrogram, and cell count bars. The two dendrograms are
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+calls on the left and bottom tracks (the row tree uses `group` to draw
+separate Lymphoid / Myeloid trees).
+
+``` r
+
+pbmc_dir <- system.file("extdata", "pbmc3k", package = "ggutils")
+exp <- read.csv(file.path(pbmc_dir, "exp.csv"), row.names = 1, check.names = FALSE)
+pct <- read.csv(file.path(pbmc_dir, "pct_cells.csv"), row.names = 1, check.names = FALSE)
+count <- read.csv(file.path(pbmc_dir, "count.csv"), check.names = FALSE)
+mat <- as.matrix(exp)
+norm <- apply(mat, 2, function(x) x / sqrt(sum(x^2)))  # L2-normalize each gene
+pct_mat <- as.matrix(pct)
+norm_plot <- pmax(norm, 0)   # clip negatives to the lowest Greens colour
+count_val <- setNames(count$Value, count[["Cell Type"]])
+
+group_of <- c(
+  "CD4 T" = "Lymphoid", "B" = "Lymphoid", "CD8 T" = "Lymphoid", "NK" = "Lymphoid",
+  "CD14 Monocytes" = "Myeloid", "FCGR3A Monocytes" = "Myeloid",
+  "Dendritic" = "Myeloid", "Megakaryocytes" = "Myeloid"
+)
+row_top <- character()
+for (g in c("Lymphoid", "Myeloid")) {
+  cells <- names(group_of)[group_of == g]
+  hc <- hclust(dist(norm[cells, , drop = FALSE]), method = "ward.D2")
+  row_top <- c(row_top, cells[hc$order])
+}
+row_levels <- rev(row_top)
+cell_labels <- c(
+  "B" = "B", "NK" = "NK", "CD4 T" = "CD4 T", "CD8 T" = "CD8 T",
+  "FCGR3A Monocytes" = "FCGR3A\nMonocytes",
+  "CD14 Monocytes" = "CD14\nMonocytes",
+  "Dendritic" = "Dendritic", "Megakaryocytes" = "Megakaryocytes"
+)
+col_order <- colnames(norm)[hclust(dist(t(norm)), method = "single")$order]
+
+dfp <- data.frame(
+  cell = factor(rep(rownames(norm), times = ncol(norm)), levels = row_levels),
+  gene = factor(rep(colnames(norm), each = nrow(norm)), levels = col_order),
+  expr = as.vector(norm_plot),
+  pct = as.vector(pct_mat)
+)
+high <- dfp[dfp$expr > 0.7, , drop = FALSE]
+df_exp <- data.frame(
+  gene = factor(rep(colnames(norm), each = nrow(norm)), levels = col_order),
+  expr = as.vector(mat)
+)
+p_violin <- ggplot(df_exp, aes(x = gene, y = expr)) +
+  geom_violin(fill = "#ee6666", colour = NA, scale = "count", width = 0.85) +
+  scale_x_discrete(limits = col_order, expand = expansion(add = 0.5)) +
+  scale_y_continuous(limits = c(-1, 10.5), expand = c(0, 0)) +
+  theme_void() + theme(plot.margin = margin(0, 0, 0, 0))
+
+row_cols <- c(Lymphoid = "#33A6B8", Myeloid = "#B481BB")
+cell_group <- factor(unname(group_of[rownames(norm)]),
+                     levels = c("Lymphoid", "Myeloid"))
+meta <- data.frame(
+  cell = factor(row_levels, levels = row_levels),
+  cell_label = unname(cell_labels[row_levels]),
+  group = unname(group_of[row_levels]),
+  group_col = unname(row_cols[group_of[row_levels]]),
+  count = unname(count_val[row_levels])
+)
+
+p_pbmc <- ggplot(dfp, aes(x = gene, y = cell)) +
+  geom_tile(aes(fill = expr), colour = NA) +
+  geom_point(aes(size = pct), shape = 21, fill = NA,
+             colour = "#6E75A4", stroke = 0.8) +
+  geom_point(data = high, aes(x = gene, y = cell, colour = "High"),
+             shape = 8, size = 2.2) +
+  scale_fill_gradientn(
+    colours = c("#f7fcf5", "#c7e9c0", "#74c476", "#238b45", "#00441b"),
+    limits = c(0, max(norm_plot)), breaks = c(0, 0.5, 1),
+    name = "Normalized\nExpression"
+  ) +
+  scale_size_area(max_size = 8, limits = c(0, 100),
+                  breaks = c(13.3125, 22.1875, 35.5, 44.375),
+                  labels = c("13.3125", "22.1875", "35.5", "44.375"),
+                  name = "% of cells") +
+  scale_colour_manual(values = c(High = "#DB4D6D"), name = NULL) +
+  scale_x_discrete(limits = col_order, expand = expansion(add = 0.5)) +
+  scale_y_discrete(limits = row_levels, expand = expansion(add = 0.5)) +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid = element_blank(), axis.title = element_blank(),
+        axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 8),
+        axis.text.y = element_blank(), axis.ticks = element_blank(),
+        legend.position = "right")
+
+p_pbmc +
+  anno_track("top", height = 2.2, gap = 0.05,
+    anno_plot(p_violin, width = 1, height = 1)) +
+  anno_track("bottom", height = 1.1, gap = 0.05,
+    anno_tree(norm, method = "single", by = "cols",
+              linewidth = 0.7, reorder = FALSE)) +
+  anno_track("left", height = 1.6, gap = 0.05,
+    anno_tree(norm, group = cell_group, method = "ward.D2",
+              colours = row_cols, linewidth = 0.8, reorder = FALSE)) +
+  anno_track("left", height = 1.4, gap = 0.05,
+    anno_rect(data = meta, y = meta$cell, group = "group", width = 0.95,
+              fill = meta$group_col, colour = NA, show.legend = FALSE),
+    anno_text(data = meta, y = meta$cell, group = "group", width = 0.95,
+              label = meta$group, rot = 90, colour = "white",
+              fontface = "bold", size = 3, hjust = 0.5, offset = 0.5)) +
+  anno_track("left", height = 1.8, gap = 0.05,
+    anno_text(data = meta, y = meta$cell, label = meta$cell_label,
+              size = 3, hjust = 1, offset = 0.04)) +
+  anno_track("right", height = 1.2, gap = 0.08,
+    anno_bar(data = meta, y = meta$cell, value = meta$count,
+             max = max(meta$count), width = 0.7, direction = "panel",
+             fill = "#fac858", colour = NA)) +
+  anno_track("right", height = 1.0, gap = 0.05,
+    anno_text(data = meta, y = meta$cell, label = meta$count,
+              size = 2.8, hjust = 0, offset = 0.05))
+```
+
+![](annotation-tracks_files/figure-html/gallery-pbmc3k-1.png)
 
 ## Notes
 

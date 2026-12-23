@@ -37,7 +37,8 @@ print(x, ...)
   [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
   [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
-  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+  [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
   or
   [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md).
   They are drawn in the order given.
@@ -89,6 +90,7 @@ An object of class `ggutils_anno_track` to be added to a ggplot with
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
 [`ComplexHeatmap::anno_zoom()`](https://rdrr.io/pkg/ComplexHeatmap/man/anno_zoom.html)
 
@@ -99,6 +101,7 @@ Other annotation tracks:
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
 [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md),
 [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md),

@@ -229,6 +229,7 @@ Other annotation tracks:
 [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
 [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
 [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md),
+[`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
 [`geom_anno_point()`](https://junjunlab.github.io/ggutils/reference/geom_anno_point.md),
 [`geom_anno_rect()`](https://junjunlab.github.io/ggutils/reference/geom_anno_rect.md),

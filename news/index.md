@@ -3,6 +3,21 @@
 ## ggutils 0.0.4
 
 - 新增
+  [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)：在注释轨道中直接画聚类树。`x`
+  可为 `hclust`、`dist`、矩阵/数据框或 `hclust`
+  列表；传矩阵/数据框时自动聚类（左右轨道按行、上下轨道按列，可用 `by`
+  覆盖）。`group` 可按组分别聚类画多棵树，`colours`
+  支持单色/按树/按组着色；叶子默认按标签匹配主图离散轴位置，也可用
+  `leaf_pos` 指定 npc
+  位置。`reorder = TRUE`（默认）会自动把焦点离散轴按聚类叶子顺序重排（设置
+  scale limits），`reorder = FALSE` 保留当前顺序。`x`
+  可省略：不传矩阵时自动从图层数据与映射推导聚类矩阵；此时 `group`
+  可直接传 plot
+  数据中的列名，按组分别聚类画多棵树。树在轨道内直接绘制直角树，无需再用
+  [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+  嵌 ggplot。
+
+- 新增
   [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md)：在注释轨道中按行画变长条形。`value`（或
   `aes(value = ...)`）控制条形长度，`max`
   为满轨道厚度对应的最大值（`NULL` 时取该面板最大值）；`direction` 可选
