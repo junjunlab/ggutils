@@ -548,8 +548,16 @@
                          y_kept = yr$kept, y_labels = yr$kept_labels,
                          x_disc = xr$disc, y_disc = yr$disc)
   }
+  axes_style <- NULL
+  axes_data <- NULL
+  if (isTRUE(params$align_panel) && isTRUE(params$axes) &&
+      is.null(params$zoom_plot)) {
+    axes_style <- .anno_zoom_axis_style(plot)
+    axes_data <- .anno_zoom_axes_data(zp)
+  }
   list(type = "zoom", params = params, rows = rows, zoom_plot = zp,
-       coord_xlim = xr$coord, coord_ylim = yr$coord)
+       coord_xlim = xr$coord, coord_ylim = yr$coord,
+       axes_style = axes_style, axes_data = axes_data)
 }
 
 ## Resolve one element against one panel.

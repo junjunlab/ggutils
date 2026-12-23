@@ -643,13 +643,27 @@ anno_plot <- function(plot = NULL, x = 0.5, y = 0.5, width = 1, height = 1,
 #'   leave the main panel.  Use `FALSE` to suppress the connector lines.
 #' @param connect_colour,connect_linewidth,connect_linetype Colour, width and
 #'   line type of the connector lines (defaults grey50, 0.6, dashed `2`).
-#' @param align_panel If `TRUE` (default), hide the inset's axes / tick labels / titles
-#'   and zero its plot margins so the inset's data panel fills the whole track
-#'   cell.  On a right / left track the cell height equals the main panel
-#'   height and on a top / bottom track the cell width equals the main panel
-#'   width, so the zoomed panel then lines up with the main panel along that
-#'   axis (e.g. facet_grid zoom insets aligned with their sub-panels).  Any
-#'   `label` is drawn on top of the panel instead of reserving a title band.
+#' @param align_panel If `TRUE` (default), suppress the inset's native ggplot
+#'   axes / titles and zero its plot margins so the inset's data panel fills
+#'   the whole track cell.  On a right / left track the cell height equals the
+#'   main panel height and on a top / bottom track the cell width equals the
+#'   main panel width, so the zoomed panel lines up with the main panel along
+#'   that axis (e.g. facet_grid zoom insets aligned with their sub-panels).
+#'   Any `label` is drawn on top of the panel instead of reserving a title
+#'   band.  Set `FALSE` to keep the inset's native axes and title band (in
+#'   which case `axes` is ignored).
+#' @param axes If `TRUE` (default, with `align_panel = TRUE`), draw tick marks
+#'   and tick labels just OUTSIDE the inset box (x below the box, y to its
+#'   left), like the main plot's axes.  Their font size / colour / family /
+#'   face / angle / margins and tick length / colour / line width / line type
+#'   are copied from the main plot's axis theme.  The enclosing track
+#'   automatically reserves the needed clearance (gap, padding row or column,
+#'   and padding rows below upper facet rows) so the main plot's own x axis
+#'   stays attached to its panel.  Set `FALSE` to hide the outside axes.
+#'   Ignored when `align_panel = FALSE` or when a custom `zoom_plot` is
+#'   supplied (the custom plot keeps its own axes).
+#' @param axes_size Font size (mm) of the outside axis tick labels.  `NULL`
+#'   (default) uses the main plot's axis text size; a number overrides it.
 #'
 #' @return An annotation element to be passed to [anno_track()].
 #' @seealso [anno_track()], [anno_plot()]
@@ -676,6 +690,11 @@ anno_plot <- function(plot = NULL, x = 0.5, y = 0.5, width = 1, height = 1,
 #' ## no xlim / ylim -> full-plot overview inset
 #' p + anno_track("right", height = 4, gap = 0.3,
 #'   anno_zoom(y = 0.7, height = 0.5, label = "overview"))
+#'
+#' ## axis ticks / labels outside the inset box, styled like the main plot
+#' p + anno_track("right", height = 4, gap = 0.3,
+#'   anno_zoom(xlim = c(4, 6), ylim = c(-1, 1), axes = TRUE,
+#'             label = "axes outside"))
 anno_zoom <- function(xlim = NULL, ylim = NULL,
                       x = 0.5, y = 0.5, width = 1, height = 1,
                       zoom_plot = NULL,
@@ -687,6 +706,7 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
                       border = TRUE, border_colour = "grey30",
                       border_linewidth = 0.5, bg = "white",
                       label = NULL, label_size = 4, align_panel = TRUE,
+                      axes = TRUE, axes_size = NULL,
                       connect = TRUE, connect_colour = "grey50",
                       connect_linewidth = 0.6, connect_linetype = 2) {
   check_lim <- function(v, nm) {
@@ -733,6 +753,8 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
   rect <- flag(rect, "rect")
   border <- flag(border, "border")
   align_panel <- flag(align_panel, "align_panel")
+  axes <- flag(axes, "axes")
+  if (!is.null(axes_size)) axes_size <- num1(axes_size, "axes_size", TRUE)
   connect <- flag(connect, "connect")
   connect_linewidth <- num1(connect_linewidth, "connect_linewidth")
   if (connect_linewidth < 0) {
@@ -789,7 +811,8 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
     rect_fill = rect_fill, rect_alpha = rect_alpha, border = border,
     border_colour = border_colour, border_linewidth = border_linewidth,
     bg = bg, label = label, label_size = label_size,
-    align_panel = align_panel, connect = connect,
+    align_panel = align_panel, axes = axes, axes_size = axes_size,
+    connect = connect,
     connect_colour = connect_colour, connect_linewidth = connect_linewidth,
     connect_linetype = connect_linetype
   )

@@ -1793,3 +1793,38 @@ test_that("multiple zoom regions work in one plot and across facet panels", {
   expect_length(grep("^ggutils\\.anno-zoom-connect-", gf$layout$name), 3L)
   expect_silent(ggplot2::ggplotGrob(qf))
 })
+
+test_that("zoom axes = TRUE draws axis labels outside the box in the main theme style", {
+  d <- anno_zoom_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_point() +
+    ggplot2::theme_bw(base_size = 11) +
+    ggplot2::theme(axis.text.x = ggplot2::element_text(colour = "#E31A1C",
+                                                        size = 12))
+  expect_error(anno_zoom(xlim = c(1, 2), axes = "yes"), "axes")
+  expect_error(anno_zoom(xlim = c(1, 2), axes_size = 0), "axes_size")
+
+  q0 <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = c(3, 5), ylim = c(-0.8, 0.6), axes = FALSE))
+  q1 <- p + anno_track("right", height = 4, gap = 0.3,
+    anno_zoom(xlim = c(3, 5), ylim = c(-0.8, 0.6)))
+  tr0 <- attr(ggplot2::ggplot_build(q0), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  tr1 <- attr(ggplot2::ggplot_build(q1), "ggutils_anno")[[1]]$panels[[1]][[1]]
+  expect_null(tr0$axes_data)
+  expect_true(!is.null(tr1$axes_data) && nrow(tr1$axes_data$x) > 0L)
+  expect_match(tr1$axes_style$x$text$colour, "^#E31A1C")
+  expect_equal(tr1$axes_style$x$text$size, 12)
+  g1 <- ggplot2::ggplotGrob(q1)
+  expect_length(grep("^ggutils\\.anno-right-", g1$layout$name), 1L)
+
+  ## four sides with outside axes, left track placed outside the main labels
+  q4 <- p +
+    anno_track("top", height = 2.6, gap = 0.24,
+      anno_zoom(xlim = c(1, 3), ylim = c(-1, 1), axes = TRUE)) +
+    anno_track("right", height = 3, gap = 0.24,
+      anno_zoom(xlim = c(6, 8), ylim = c(-1, 1), axes = TRUE)) +
+    anno_track("bottom", height = 2.6, gap = 0.24,
+      anno_zoom(xlim = c(3, 5), ylim = c(-1, 1), axes = TRUE)) +
+    anno_track("left", height = 3, gap = 0.24, place = "outside",
+      anno_zoom(xlim = c(2, 4), ylim = c(-1, 1), axes = TRUE))
+  expect_silent(ggplot2::ggplotGrob(q4))
+})
