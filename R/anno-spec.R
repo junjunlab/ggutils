@@ -1063,6 +1063,33 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
   .anno_new_elem("zoom", NULL, NULL, params, FALSE, "auto")
 }
 
+## For a stacked bar (discrete focal axis + discrete fill/colour + numeric
+## other axis holding the stacked value), reshape into a
+## focal-category x fill-category matrix so clustering uses the composition
+## columns rather than the mean/sd/median of the stacked values.
+.anno_tree_stacked_matrix <- function(data, mapping, focal) {
+  other <- if (focal == "x") "y" else "x"
+  fv <- .ggcl_aes_var(mapping, focal, data)
+  ov <- .ggcl_aes_var(mapping, other, data)
+  if (is.null(fv) || is.null(ov)) return(NULL)
+  if (!is.numeric(data[[ov]])) return(NULL)
+  gv <- NULL
+  for (a in c("fill", "colour", "color")) {
+    v <- .ggcl_aes_var(mapping, a, data)
+    if (!is.null(v) && !is.numeric(data[[v]])) { gv <- v; break }
+  }
+  if (is.null(gv)) return(NULL)
+  m <- tapply(data[[ov]], list(as.character(data[[fv]]), as.character(data[[gv]])), mean)
+  m <- matrix(as.numeric(m), nrow = nrow(m), dimnames = dimnames(m))
+  if (anyNA(m)) {
+    rm <- rowMeans(m, na.rm = TRUE); rm[!is.finite(rm)] <- 0
+    for (j in seq_len(ncol(m))) {
+      na <- is.na(m[, j]); if (any(na)) m[na, j] <- rm[na]
+    }
+  }
+  m
+}
+
 ## When `anno_tree()` is called without `x` / `data`, derive the clustering
 ## matrix from the plot's own data and aesthetic mapping (same machinery as
 ## `scale_x_cluster()` / `scale_y_cluster()` without `data`).  The derived
@@ -1080,8 +1107,13 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
     }
     data <- .anno_plot_data(plot)
     mapping <- .anno_plot_mapping(plot)
-    derived <- .ggcl_data_from_plot(data = data, mapping = mapping,
-                                    focal = focal, value = NULL)
+    stacked <- .anno_tree_stacked_matrix(data, mapping, focal)
+    if (!is.null(stacked)) {
+      derived <- list(mat = stacked)
+    } else {
+      derived <- .ggcl_data_from_plot(data = data, mapping = mapping,
+                                      focal = focal, value = NULL)
+    }
     object$elements[[i]]$params$x <- derived$mat
     object$elements[[i]]$params$by <- "rows"
     ## `group` can be a column name in the plot data: look up one group value

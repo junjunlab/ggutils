@@ -2711,14 +2711,19 @@ p_gap_grid +
 Two complete reproductions of charts from the Marsilea gallery, built with
 annotation tracks.  Both use `anno_tree()` for the dendrograms, together with
 `anno_rect()`, `anno_text()`, `anno_point()`, `anno_bar()` and `anno_plot()`.
+In both examples the dendrograms are derived automatically from the plot's own
+data (no matrix passed), with `reorder = TRUE` handling the axis order.
 
 ## Fat in Cooking Oils
 
 This example combines a horizontal stacked bar chart, a per-group dendrogram,
 group blocks, Trans Fat bars, flavour icons, oil names and Omega 3 / Omega 6
-bars.  The dendrogram is a single `anno_tree(fat_mat, group = cond_group)`
-call: it clusters each cooking-condition group separately and colours the trees
-by group.
+bars.  Because the plot is a stacked bar chart (a discrete `oil` axis, a
+discrete `fat_type` fill and a numeric `pct`), `anno_tree()` reshapes the plot
+data into an `oil x fat_type` matrix automatically.  With
+`group = "condition"` it clusters each cooking-condition group separately and
+colours the trees by group, while `reorder = TRUE` orders the axis to match the
+dendrogram — no factor pre-sorting needed.
 
 ```{r gallery-cooking-oils, fig.width = 10, fig.height = 10.6}
 oils <- read.csv(
@@ -2751,48 +2756,17 @@ names(cond_cols) <- cond_order
 names(cond_labels) <- cond_order
 fat_cols <- c("saturated", "polyunsat", "monounsat", "other_fat")
 
-## cluster within each cooking-condition group to fix the y-axis order;
-## the tree itself is drawn by anno_tree() with reorder = FALSE
-oil_top <- character()
-for (g in cond_order) {
-  idx <- which(oils$condition == g)
-  if (!length(idx)) next
-  if (length(idx) == 1L) {
-    oil_top <- c(oil_top, oils$oil[idx]); next
-  }
-  m <- as.matrix(oils[idx, fat_cols]); rownames(m) <- oils$oil[idx]
-  hc <- hclust(dist(m), method = "ward.D2")
-  oil_top <- c(oil_top, oils$oil[idx][hc$order])
-}
-oil_levels <- rev(oil_top)   # ggplot's first discrete level is at the bottom
-oils$oil <- factor(oils$oil, levels = oil_levels)
-oils$oil_label <- factor(
-  oils$oil_label,
-  levels = rev(oils$oil_label[match(oil_levels, oils$oil)])
-)
-oils$condition <- factor(oils$condition, levels = rev(cond_order))
-
-## row matrix + group vector for anno_tree()
-fat_mat <- as.matrix(oils[, fat_cols])
-rownames(fat_mat) <- as.character(oils$oil)
-cond_group <- factor(as.character(oils$condition), levels = cond_order)
-
 df_long <- do.call(rbind, lapply(fat_cols, function(f) {
   data.frame(oil = oils$oil, condition = oils$condition,
              fat_type = f, pct = oils[[f]] * 100)
 }))
-df_long$fat_type <- factor(
-  df_long$fat_type, levels = fat_cols,
-  labels = c("saturated", "polyunsaturated\n(omega 3 & 6)",
-             "monounsaturated", "other fat")
-)
 
 meta <- data.frame(
   oil = oils$oil,
   oil_label = as.character(oils$oil_label),
   group = oils$condition,
-  group_col = cond_cols[as.character(oils$condition)],
-  group_label = cond_labels[as.character(oils$condition)],
+  group_col = cond_cols[oils$condition],
+  group_label = cond_labels[oils$condition],
   trans = oils$trans_fat * 100,
   omega3 = oils$omega3 * 100,
   omega6 = oils$omega6 * 100,
@@ -2804,10 +2778,8 @@ meta <- data.frame(
 p_oils <- ggplot(df_long, aes(x = pct, y = oil, fill = fat_type)) +
   geom_col(orientation = "y", width = 0.8, position = "stack") +
   scale_fill_manual(
-    values = c(saturated = "#cd442a",
-               `polyunsaturated\n(omega 3 & 6)` = "#f0bd00",
-               monounsaturated = "#7e9437",
-               `other fat` = "#eeeeee"),
+    values = c(saturated = "#cd442a", polyunsat = "#f0bd00",
+               monounsat = "#7e9437", other_fat = "#eeeeee"),
     name = "Fat Content (%)",
     guide = guide_legend(ncol = 2)
   ) +
@@ -2823,10 +2795,10 @@ p_oils <- ggplot(df_long, aes(x = pct, y = oil, fill = fat_type)) +
         axis.ticks.y = element_blank())
 
 p_oils +
-  ## per-group dendrogram: one tree per cooking condition, coloured by group
+  ## per-group dendrogram, derived from p_oils' data; axis ordered automatically
   anno_track("left", height = 3.2, gap = 0.1,
-    anno_tree(fat_mat, group = cond_group, method = "ward.D2",
-              colours = cond_cols, linewidth = 0.8, reorder = FALSE)) +
+    anno_tree(group = "condition", method = "ward.D2",
+              colours = cond_cols, linewidth = 0.8, reorder = TRUE)) +
   anno_track("left", height = 3.0, gap = 0.1,
     anno_rect(data = meta, y = meta$oil, group = "group", width = 0.95,
               fill = meta$group_col, colour = NA, height = 1,
@@ -2866,7 +2838,6 @@ count <- read.csv(file.path(pbmc_dir, "count.csv"), check.names = FALSE)
 mat <- as.matrix(exp)
 norm <- apply(mat, 2, function(x) x / sqrt(sum(x^2)))  # L2-normalize each gene
 pct_mat <- as.matrix(pct)
-norm_plot <- pmax(norm, 0)   # clip negatives to the lowest Greens colour
 count_val <- setNames(count$Value, count[["Cell Type"]])
 
 group_of <- c(
@@ -2892,7 +2863,8 @@ col_order <- colnames(norm)[hclust(dist(t(norm)), method = "single")$order]
 dfp <- data.frame(
   cell = factor(rep(rownames(norm), times = ncol(norm)), levels = row_levels),
   gene = factor(rep(colnames(norm), each = nrow(norm)), levels = col_order),
-  expr = as.vector(norm_plot),
+  grp = rep(unname(group_of[rownames(norm)]), times = ncol(norm)),
+  expr = as.vector(norm),
   pct = as.vector(pct_mat)
 )
 high <- dfp[dfp$expr > 0.7, , drop = FALSE]
@@ -2907,8 +2879,6 @@ p_violin <- ggplot(df_exp, aes(x = gene, y = expr)) +
   theme_void() + theme(plot.margin = margin(0, 0, 0, 0))
 
 row_cols <- c(Lymphoid = "#33A6B8", Myeloid = "#B481BB")
-cell_group <- factor(unname(group_of[rownames(norm)]),
-                     levels = c("Lymphoid", "Myeloid"))
 meta <- data.frame(
   cell = factor(row_levels, levels = row_levels),
   cell_label = unname(cell_labels[row_levels]),
@@ -2925,7 +2895,7 @@ p_pbmc <- ggplot(dfp, aes(x = gene, y = cell)) +
              shape = 8, size = 2.2) +
   scale_fill_gradientn(
     colours = c("#f7fcf5", "#c7e9c0", "#74c476", "#238b45", "#00441b"),
-    limits = c(0, max(norm_plot)), breaks = c(0, 0.5, 1),
+    limits = c(0, max(norm)), oob = scales::squish, breaks = c(0, 0.5, 1),
     name = "Normalized\nExpression"
   ) +
   scale_size_area(max_size = 8, limits = c(0, 100),
@@ -2945,10 +2915,9 @@ p_pbmc +
   anno_track("top", height = 2.2, gap = 0.05,
     anno_plot(p_violin, width = 1, height = 1)) +
   anno_track("bottom", height = 1.1, gap = 0.05,
-    anno_tree(norm, method = "single", by = "cols",
-              linewidth = 0.7, reorder = FALSE)) +
+    anno_tree(method = "single", linewidth = 0.7, reorder = FALSE)) +
   anno_track("left", height = 1.6, gap = 0.05,
-    anno_tree(norm, group = cell_group, method = "ward.D2",
+    anno_tree(group = "grp", method = "ward.D2",
               colours = row_cols, linewidth = 0.8, reorder = FALSE)) +
   anno_track("left", height = 1.4, gap = 0.05,
     anno_rect(data = meta, y = meta$cell, group = "group", width = 0.95,

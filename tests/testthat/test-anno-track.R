@@ -1154,3 +1154,19 @@ test_that("anno_tree() supports group as a column name from the plot", {
   expect_identical(r$type, "tree")
   expect_setequal(unique(r$rows$colour), c("#ff0000", "#0000ff"))
 })
+
+test_that("anno_tree() derives a stacked-bar composition matrix", {
+  d <- expand.grid(
+    oil = factor(c("a", "b", "c", "d")),
+    fat = c("S", "M"), stringsAsFactors = FALSE
+  )
+  d$pct <- c(10, 20, 30, 40, 90, 80, 70, 60)
+  d$grp <- rep(c("g1", "g2"), each = 2)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = pct, y = oil, fill = fat)) +
+    ggplot2::geom_col(orientation = "y")
+  q <- p + anno_track("left", height = 1.2,
+    anno_tree(group = "grp", method = "ward.D2", reorder = TRUE))
+  g <- ggplot2::ggplotGrob(q)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-left-1-", g$layout$name))[1]]]
+  expect_length(anno_find_grob(track, "segments"), 1L)
+})
