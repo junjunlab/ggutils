@@ -101,6 +101,35 @@
   )
 }
 
+.anno_grob_tree <- function(r, horiz) {
+  rows <- r$rows
+  if (is.null(rows) || !nrow(rows)) return(grid::nullGrob())
+  p <- r$params
+  side <- r$side %||% if (horiz) "top" else "left"
+  a_panel <- switch(side, top = 0, bottom = 1, left = 1, right = 0)
+  a_far <- 1 - a_panel
+  v0 <- a_panel + rows$v0 * (a_far - a_panel)
+  v1 <- a_panel + rows$v1 * (a_far - a_panel)
+  if (horiz) {
+    x0 <- rows$u0
+    x1 <- rows$u1
+    y0 <- v0
+    y1 <- v1
+  } else {
+    x0 <- v0
+    x1 <- v1
+    y0 <- rows$u0
+    y1 <- rows$u1
+  }
+  grid::segmentsGrob(
+    x0 = x0, y0 = y0, x1 = x1, y1 = y1, default.units = "npc",
+    gp = grid::gpar(
+      col = rows$colour, lwd = p$linewidth %||% 0.7,
+      lineend = "round"
+    )
+  )
+}
+
 ## Gradient block: the block is split into `gradient_n` slices along the focal
 ## axis, each filled with one step of the ramp.
 .anno_grob_gradient_rect <- function(r, horiz) {
@@ -978,6 +1007,7 @@ makeContent.ggutils_anno_text <- function(x) {
       r$type,
       rect = .anno_grob_rect(r, horiz),
       bar = .anno_grob_bar(r, horiz),
+      tree = .anno_grob_tree(r, horiz),
       point = .anno_grob_point(r, horiz),
       text = .anno_grob_text(r, horiz),
       segment = .anno_grob_segment(r, horiz),

@@ -137,6 +137,7 @@ Other annotation tracks:
 \code{\link{anno_rect}()},
 \code{\link{anno_segment}()},
 \code{\link{anno_track}()},
+\code{\link{anno_tree}()},
 \code{\link{anno_triangle}()},
 \code{\link{anno_zoom}()},
 \code{\link{geom_anno_point}()},

@@ -44,8 +44,8 @@
 #'
 #' @param side Side of the panel to attach the track to.
 #' @param ... Annotation elements created by [anno_rect()], [anno_point()],
-#'   [anno_bar()], [ggutils::anno_text()], [anno_segment()], [anno_triangle()]
-#'   or [anno_plot()].  They are drawn in the order given.
+#'   [anno_bar()], [ggutils::anno_text()], [anno_segment()], [anno_triangle()],
+#'   [anno_tree()] or [anno_plot()].  They are drawn in the order given.
 #' @param height Thickness of the track in cm (perpendicular to the axis).
 #' @param gap Distance between the panel and the track in cm.
 #' @param panel Facet value(s) to annotate, e.g. `panel = "cell type1"`.
@@ -64,7 +64,8 @@
 #' @return An object of class `ggutils_anno_track` to be added to a ggplot with
 #'   `+`.
 #' @seealso [anno_rect()], [anno_point()], [anno_bar()], [ggutils::anno_text()],
-#'   [anno_segment()], [anno_triangle()], [anno_plot()], [anno_zoom()]
+#'   [anno_segment()], [anno_triangle()], [anno_tree()], [anno_plot()],
+#'   [anno_zoom()]
 #' @family annotation tracks
 #' @export
 #' @examples
@@ -156,7 +157,7 @@ anno_track <- function(side = c("top", "bottom", "left", "right"),
   if (!all(ok)) {
     cli::cli_abort(c(
       "All arguments in {.code ...} must be annotation elements.",
-      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_bar}, {.fn anno_text}, {.fn anno_segment}, {.fn anno_triangle}, {.fn anno_plot} or {.fn anno_zoom}."
+      i = "Use {.fn anno_rect}, {.fn anno_point}, {.fn anno_bar}, {.fn anno_text}, {.fn anno_segment}, {.fn anno_triangle}, {.fn anno_tree}, {.fn anno_plot} or {.fn anno_zoom}."
     ))
   }
   structure(
@@ -378,6 +379,117 @@ anno_bar <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
                  linetype = linetype, alpha = alpha, direction = direction,
                  show.legend = show.legend)
   .anno_new_elem("bar", mapping, data, params, group, inherit)
+}
+
+#' Tree / dendrogram annotation element
+#'
+#' Draws a hierarchical clustering dendrogram inside an [anno_track()].  `x`
+#' can be an [stats::hclust()] object, a [stats::dist()] object, a matrix /
+#' data frame, or a list of `hclust` objects.  When a matrix or data frame is
+#' supplied the clustering is computed automatically: rows are clustered on
+#' left / right tracks and columns on top / bottom tracks (override with
+#' `by`).  Use `group` to cluster each group separately and draw a forest.
+#'
+#' @param x An `hclust` object, a `dist` object, a matrix / data frame, or a
+#'   list of `hclust` objects.  If `NULL` (and `data` is `NULL`), the clustering
+#'   matrix is derived automatically from the plot's own data and aesthetic
+#'   mapping (same as [scale_y_cluster()] without `data`).
+#' @param data Alias for `x` when supplying a matrix or data frame.
+#' @param method Clustering method passed to [stats::hclust()] when `x` is not
+#'   already an `hclust` (default `"complete"`).
+#' @param dist_method Distance method passed to [stats::dist()] (default
+#'   `"euclidean"`).
+#' @param by Which margin of a matrix / data frame to cluster: `"auto"`
+#'   (default) clusters rows on left / right tracks and columns on top /
+#'   bottom tracks; `"rows"` / `"cols"` set it explicitly.
+#' @param group Optional grouping vector for a matrix / data frame (or names
+#'   for a list of `hclust` objects).  Each group is clustered separately and
+#'   drawn as its own tree.  When `x` is `NULL` (matrix derived from the plot),
+#'   `group` can be a single column name in the plot data, looked up per focal
+#'   category automatically.
+#' @param colours Tree colour(s): a single colour, one colour per tree, or a
+#'   named vector matched to the group / list names.
+#' @param leaf_pos Optional named numeric vector of leaf positions in npc
+#'   along the focal axis.  By default leaf labels are matched to the discrete
+#'   axis breaks of the panel.
+#' @param linewidth Line width of the tree branches in points (matching
+#'   [scale_y_cluster()]'s `lwd`; default `0.7`).
+#' @param padding Fraction of the track thickness kept free at the far side
+#'   (default `0.05`).
+#' @param reorder If `TRUE` (default), reorder the focal discrete axis to the
+#'   clustering leaf order automatically (sets the axis scale limits).  Use
+#'   `FALSE` when the axis order is already fixed or when `leaf_pos` is used.
+#'
+#' @return An annotation element to be passed to [anno_track()].
+#' @seealso [anno_track()], [anno_plot()], [anno_segment()]
+#' @family annotation tracks
+#' @export
+#' @examples
+#' library(ggplot2)
+#' df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1))
+#' p <- ggplot(df, aes(cat, value)) + geom_col()
+#' p + anno_track("left", height = 1.5,
+#'   anno_tree(matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+#'                    dimnames = list(levels(df$cat), "value")),
+#'             method = "ward.D2")
+#' )
+anno_tree <- function(x = NULL, data = NULL,
+                      method = "complete", dist_method = "euclidean",
+                      by = c("auto", "rows", "cols"),
+                      group = NULL, colours = NULL, leaf_pos = NULL,
+                      linewidth = 0.7, padding = 0.05,
+                      reorder = TRUE) {
+  by <- match.arg(by)
+  if (!is.null(x) && !is.null(data)) {
+    cli::cli_abort("Supply only one of {.arg x} and {.arg data}.")
+  }
+  obj <- x %||% data
+  if (!is.null(obj)) {
+    if (is.list(obj) && !inherits(obj, "hclust") && !is.data.frame(obj)) {
+      ok <- vapply(obj, inherits, logical(1), what = "hclust")
+      if (!all(ok)) {
+        cli::cli_abort("A list passed to {.arg x} must contain only {.cls hclust} objects.")
+      }
+    } else if (!inherits(obj, "hclust") && !inherits(obj, "dist") &&
+               !is.matrix(obj) && !is.data.frame(obj)) {
+      cli::cli_abort("{.arg x} must be an {.cls hclust}, {.cls dist}, matrix, data frame or a list of {.cls hclust} objects.")
+    }
+  }
+
+  if (!is.character(method) || length(method) != 1L || is.na(method)) {
+    cli::cli_abort("{.arg method} must be a single string.")
+  }
+  if (!is.character(dist_method) || length(dist_method) != 1L || is.na(dist_method)) {
+    cli::cli_abort("{.arg dist_method} must be a single string.")
+  }
+  if (!is.null(colours)) {
+    if (!is.character(colours) || anyNA(colours)) {
+      cli::cli_abort("{.arg colours} must be a character vector without {.code NA}.")
+    }
+  }
+  if (!is.null(leaf_pos)) {
+    if (!is.numeric(leaf_pos) || is.null(names(leaf_pos)) ||
+        any(!is.finite(leaf_pos))) {
+      cli::cli_abort("{.arg leaf_pos} must be a named numeric vector.")
+    }
+  }
+  if (!is.numeric(linewidth) || length(linewidth) != 1L ||
+      !is.finite(linewidth) || linewidth <= 0) {
+    cli::cli_abort("{.arg linewidth} must be a single positive number.")
+  }
+  if (!is.numeric(padding) || length(padding) != 1L || !is.finite(padding) ||
+      padding < 0 || padding >= 1) {
+    cli::cli_abort("{.arg padding} must be a number in [0, 1).")
+  }
+  if (!is.logical(reorder) || length(reorder) != 1L || is.na(reorder)) {
+    cli::cli_abort("{.arg reorder} must be {.code TRUE} or {.code FALSE}.")
+  }
+  by <- if (is.null(obj)) "rows" else by
+  params <- list(x = obj, method = method, dist_method = dist_method,
+                 by = by, group = group, colours = colours,
+                 leaf_pos = leaf_pos, linewidth = as.numeric(linewidth),
+                 padding = as.numeric(padding), reorder = reorder)
+  .anno_new_elem("tree", NULL, NULL, params, FALSE, "auto")
 }
 
 #' Point annotation element
@@ -951,6 +1063,82 @@ anno_zoom <- function(xlim = NULL, ylim = NULL,
   .anno_new_elem("zoom", NULL, NULL, params, FALSE, "auto")
 }
 
+## When `anno_tree()` is called without `x` / `data`, derive the clustering
+## matrix from the plot's own data and aesthetic mapping (same machinery as
+## `scale_x_cluster()` / `scale_y_cluster()` without `data`).  The derived
+## matrix always has the focal categories as rows, so `by` becomes "rows".
+.anno_tree_fill_from_plot <- function(object, plot) {
+  for (i in seq_along(object$elements)) {
+    el <- object$elements[[i]]
+    if (!identical(el$type, "tree") || !is.null(el$params$x)) next
+    horiz <- object$side %in% c("top", "bottom")
+    flipped <- inherits(plot$coordinates, "CoordFlip")
+    focal <- if (horiz) {
+      if (flipped) "y" else "x"
+    } else {
+      if (flipped) "x" else "y"
+    }
+    data <- .anno_plot_data(plot)
+    mapping <- .anno_plot_mapping(plot)
+    derived <- .ggcl_data_from_plot(data = data, mapping = mapping,
+                                    focal = focal, value = NULL)
+    object$elements[[i]]$params$x <- derived$mat
+    object$elements[[i]]$params$by <- "rows"
+    ## `group` can be a column name in the plot data: look up one group value
+    ## per focal category (in the derived matrix's row order).
+    grp <- object$elements[[i]]$params$group
+    if (is.character(grp) && length(grp) == 1L && grp %in% names(data)) {
+      fv <- .ggcl_aes_var(mapping, focal, data)
+      if (!is.null(fv)) {
+        key <- as.character(data[[fv]])
+        val <- as.character(data[[grp]])
+        object$elements[[i]]$params$group <- unname(val[match(rownames(derived$mat), key)])
+      }
+    }
+  }
+  object
+}
+
+## Apply `anno_tree(reorder = TRUE)` by setting the focal discrete axis limits
+## to the clustering leaf order.  A track element cannot change scales while
+## resolving, so this runs when the track is added to the plot.
+.anno_set_tree_axis_order <- function(plot, aes, limits) {
+  sc <- plot$scales$get_scales(aes)
+  if (!is.null(sc) && !inherits(sc, "ScaleDiscrete")) {
+    cli::cli_warn(
+      "anno_tree(reorder = TRUE) needs a discrete {aes} axis; use reorder = FALSE."
+    )
+    return(plot)
+  }
+  new <- if (identical(aes, "x")) {
+    ggplot2::scale_x_discrete(limits = limits)
+  } else {
+    ggplot2::scale_y_discrete(limits = limits)
+  }
+  suppressMessages(plot + new)
+}
+
+.anno_tree_reorder_plot <- function(plot, track) {
+  if (!length(track$elements)) return(plot)
+  horiz <- track$side %in% c("top", "bottom")
+  flipped <- inherits(plot$coordinates, "CoordFlip")
+  focal_aes <- if (horiz) {
+    if (flipped) "y" else "x"
+  } else {
+    if (flipped) "x" else "y"
+  }
+  for (el in track$elements) {
+    if (!identical(el$type, "tree")) next
+    p <- el$params
+    if (!isTRUE(p$reorder) || !is.null(p$leaf_pos)) next
+    leaf_order <- .anno_tree_leaf_order(p, horiz)
+    if (!length(leaf_order)) next
+    limits <- leaf_order
+    plot <- .anno_set_tree_axis_order(plot, focal_aes, limits)
+  }
+  plot
+}
+
 #' @exportS3Method ggplot2::ggplot_add
 ggplot_add.ggutils_anno_track <- function(object, plot, ...) {
   if (!inherits(plot, "ggplot")) {
@@ -960,6 +1148,8 @@ ggplot_add.ggutils_anno_track <- function(object, plot, ...) {
       any(vapply(object$elements, function(e) identical(e$type, "zoom"), logical(1)))) {
     cli::cli_abort("{.fn anno_zoom} cannot be used with {.code place = \"orig\"}.")
   }
+  object <- .anno_tree_fill_from_plot(object, plot)
+  plot <- .anno_tree_reorder_plot(plot, object)
   plot <- .anno_add_legends(plot, object)
   plot$ggutils_anno_specs <- c(plot$ggutils_anno_specs %||% list(), list(object))
   cls <- class(plot)

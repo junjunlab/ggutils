@@ -1011,3 +1011,146 @@ test_that("anno_bar validates its arguments", {
   expect_error(ggplot2::ggplotGrob(p + anno_track("right", height = 1, anno_bar())),
                "needs.*value")
 })
+
+## ---------------------------------------------------------------------------
+## anno_tree(): dendrogram element
+## ---------------------------------------------------------------------------
+
+test_that("anno_tree accepts hclust and matrices", {
+  d <- anno_base_data()
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+  mat <- matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+                dimnames = list(levels(d$cat), "value"))
+  hc <- stats::hclust(stats::dist(mat))
+
+  q_hc <- p_y + anno_track("left", height = 1.5, anno_tree(hc))
+  r_hc <- anno_resolved(q_hc)[[1]]
+  expect_identical(r_hc$type, "tree")
+  expect_gt(nrow(r_hc$rows), 0L)
+  g <- ggplot2::ggplotGrob(q_hc)
+  track <- g$grobs[[which(grepl("ggutils\\.anno-left-1-", g$layout$name))[1]]]
+  expect_length(anno_find_grob(track, "segments"), 1L)
+
+  q_mat <- p_y + anno_track("left", height = 1.5,
+                            anno_tree(mat, method = "ward.D2"))
+  r_mat <- anno_resolved(q_mat)[[1]]
+  expect_identical(r_mat$type, "tree")
+  expect_gt(nrow(r_mat$rows), 0L)
+})
+
+test_that("anno_tree clusters columns on top/bottom tracks and groups forests", {
+  d <- anno_base_data()
+  p <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+  mat <- matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+                dimnames = list(levels(d$cat), "value"))
+  mat_cols <- rbind(a = c(3, 6, 2, 8, 5, 1), b = c(1, 5, 8, 2, 6, 3))
+  colnames(mat_cols) <- levels(d$cat)
+
+  q_bottom <- p + anno_track("bottom", height = 1.2,
+                             anno_tree(mat_cols, method = "ward.D2"))
+  r_bottom <- anno_resolved(q_bottom)[[1]]
+  expect_identical(r_bottom$type, "tree")
+  expect_gt(nrow(r_bottom$rows), 0L)
+
+  grp <- rep(c("g1", "g2"), each = 3)
+  q_forest <- p_y + anno_track("left", height = 1.5,
+                               anno_tree(mat, group = grp, method = "ward.D2",
+                                         colours = c(g1 = "#ff0000",
+                                                     g2 = "#0000ff")))
+  r_forest <- anno_resolved(q_forest)[[1]]
+  expect_setequal(unique(r_forest$rows$colour), c("#ff0000", "#0000ff"))
+})
+
+test_that("anno_tree validates its arguments", {
+  d <- anno_base_data()
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+  mat <- matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+                dimnames = list(levels(d$cat), "value"))
+  expect_error(anno_tree(mat, data = mat), "only one of")
+  expect_error(anno_tree(1:5), "must be an")
+  expect_error(anno_tree(list(mat)), "only .*hclust")
+  expect_error(anno_tree(mat, colours = NA_character_), "without")
+  expect_error(anno_tree(mat, leaf_pos = c(1, 2)), "named numeric")
+  expect_error(anno_tree(mat, linewidth = 0), "positive")
+  expect_error(anno_tree(mat, padding = 1), "in \\[0, 1\\)")
+  expect_error(
+    ggplot2::ggplotGrob(p_y + anno_track("left", height = 1,
+                                         anno_tree(mat, group = c("a", "b")))),
+    "one value per row"
+  )
+})
+
+test_that("anno_tree(reorder = TRUE) reorders the focal discrete axis", {
+  d <- anno_base_data()
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+  mat <- matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+                dimnames = list(levels(d$cat), "value"))
+  hc <- stats::hclust(stats::dist(mat), method = "ward.D2")
+  expected_y <- rownames(mat)[hc$order]  # matches scale_y_cluster()
+
+  q <- p_y + anno_track("left", height = 1.5,
+                        anno_tree(mat, method = "ward.D2"))
+  got_y <- ggplot2::ggplot_build(q)$layout$panel_params[[1]]$y$get_labels()
+  expect_equal(got_y, expected_y)
+
+  q_fixed <- p_y + anno_track("left", height = 1.5,
+                              anno_tree(mat, method = "ward.D2",
+                                        reorder = FALSE))
+  got_fixed <- ggplot2::ggplot_build(q_fixed)$layout$panel_params[[1]]$y$get_labels()
+  expect_equal(got_fixed, levels(d$cat))
+
+  p_x <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  mat_cols <- rbind(a = c(3, 6, 2, 8, 5, 1), b = c(1, 5, 8, 2, 6, 3))
+  colnames(mat_cols) <- levels(d$cat)
+  hc_col <- stats::hclust(stats::dist(t(mat_cols)), method = "ward.D2")
+  expected_x <- colnames(mat_cols)[hc_col$order]
+
+  q_bottom <- p_x + anno_track("bottom", height = 1.2,
+                               anno_tree(mat_cols, method = "ward.D2"))
+  got_x <- ggplot2::ggplot_build(q_bottom)$layout$panel_params[[1]]$x$get_labels()
+  expect_equal(got_x, expected_x)
+})
+
+test_that("anno_tree validates reorder", {
+  mat <- matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
+                dimnames = list(paste0("C", 1:6), "value"))
+  expect_error(anno_tree(mat, reorder = NA), "TRUE.*FALSE")
+})
+
+test_that("anno_tree() derives the clustering matrix from the plot", {
+  d <- anno_base_data()
+  p_x <- ggplot2::ggplot(d, ggplot2::aes(cat, value)) + ggplot2::geom_col()
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+
+  q_left <- p_y + anno_track("left", height = 1.5,
+                             anno_tree(reorder = TRUE))
+  r_left <- anno_resolved(q_left)[[1]]
+  expect_identical(r_left$type, "tree")
+  expect_gt(nrow(r_left$rows), 0L)
+
+  q_bottom <- p_x + anno_track("bottom", height = 1.2,
+                               anno_tree(reorder = TRUE))
+  r_bottom <- anno_resolved(q_bottom)[[1]]
+  expect_identical(r_bottom$type, "tree")
+  expect_gt(nrow(r_bottom$rows), 0L)
+})
+
+test_that("anno_tree() supports group as a column name from the plot", {
+  d <- anno_base_data()
+  d$grp <- rep(c("g1", "g2"), each = 3)
+  p_y <- ggplot2::ggplot(d, ggplot2::aes(value, cat)) +
+    ggplot2::geom_col(orientation = "y")
+  q <- p_y + anno_track("left", height = 1.5,
+                        anno_tree(group = "grp", method = "ward.D2",
+                                  colours = c(g1 = "#ff0000", g2 = "#0000ff"),
+                                  reorder = TRUE))
+  r <- anno_resolved(q)[[1]]
+  expect_identical(r$type, "tree")
+  expect_setequal(unique(r$rows$colour), c("#ff0000", "#0000ff"))
+})
