@@ -2,11 +2,20 @@
 
 ## Overview
 
+| Task | Start here |
+|----|----|
+| Position and stack tracks | [Track parameters](#track-options) |
+| Show values or a tree | [Bars](#bar-track) and [dendrograms](#tree-track) |
+| Add a plot or enlarge a region | [Embedded plots](#embedded-plots) and [zoomed insets](#zoomed-insets) |
+| Draw inside the data panel | [In-panel annotations](#in-panel-annotations) |
+| Select or connect panels | [Facets](#facets) |
+
 [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
 adds a row or a column of annotations **beside the panel**: `"top"` /
 `"bottom"` tracks align to the horizontal axis, `"left"` / `"right"`
-tracks align to the vertical axis. The track is a real gtable row or
-column, so it is never clipped and never overlaps the axis labels.
+tracks align to the vertical axis. Each track gets a gtable row or
+column unless `place = "orig"` draws the annotation over the axis
+labels.
 
 A track is built in two steps:
 
@@ -19,7 +28,11 @@ A track is built in two steps:
     [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
     [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
     [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
-    [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md))
+    [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
+    [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
+    [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+    and
+    [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md))
     are passed to
     [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
     and describe what is drawn inside it.
@@ -308,6 +321,9 @@ p_rot + anno_track("bottom", height = 0.6,
 ![](annotation-tracks_files/figure-html/rotated-1.png)
 
 ### `anno_bar()`: bars
+
+Use `anno_bar(aes(value = score))` to draw a non-negative numeric
+column. Set a common `max` when comparing lengths across panels.
 
 Draws one variable-length bar per category inside a track. On `"left"` /
 `"right"` tracks bars grow horizontally; on `"top"` / `"bottom"` tracks
@@ -1061,6 +1077,11 @@ are aggregated the same way and take the group name as their default
 label.
 
 ## Coordinates
+
+Use original data values on transformed axes. For example, on
+[`scale_y_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+pass `y = c(1, 10, 100)`. Tick labels can be hidden with `breaks = NULL`
+without removing categories from a track.
 
 ### Continuous axes
 
@@ -1894,6 +1915,12 @@ discrete palette in row order; mapped aesthetics work as in any layer,
 e.g. `geom_anno_point(data = df, aes(x = x, y = y, colour = g))`.
 
 ## Facets
+
+A named selector such as `panel = c(grp = "G1", treat = "T1")` matches
+both conditions. An unnamed vector matches any supplied value. Include
+facet columns in the annotation data when the same category needs a
+different label in each panel. A table without those columns is shared
+across panels.
 
 Every track is resolved panel by panel, so
 [`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)

@@ -15,7 +15,7 @@ positions automatically."><meta property="og:image" content="https://junjunlab.g
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,9 +133,9 @@ positions automatically.</p>
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A numeric matrix or data frame whose rows are the categorical
 levels to cluster (<code><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames()</a></code> give the labels) and whose columns are the
-features used for clustering.  Alternatively an <code>hclust</code> object, or —
-for <code>scale_x_cluster()</code> / <code>scale_y_cluster()</code> — omitted, in which case the
-matrix is derived from the plot's own data (see Details).</p></dd>
+features used for clustering. Omit <code>data</code> in <code>scale_x_cluster()</code> or
+<code>scale_y_cluster()</code> to derive a matrix from the plot. For a precomputed
+tree, use <code>guide_axis_cluster(hclust = hc)</code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -261,7 +261,8 @@ a strip.</p></dd>
 <dt id="arg-name-labels-limits-expand-breaks">name, labels, limits, expand, breaks<a class="anchor" aria-label="anchor" href="#arg-name-labels-limits-expand-breaks"></a></dt>
 <dd><p>Arguments passed on to
 <code><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">ggplot2::scale_x_discrete()</a></code> / <code><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">ggplot2::scale_y_discrete()</a></code>.  By default
-<code>breaks</code> is the dendrogram leaf order, which is what re-orders the axis.</p></dd>
+the fixed scale orders categories through <code>limits</code>. The <code>breaks</code>
+argument controls which tick labels are shown.</p></dd>
 
 
 <dt id="arg-guide">guide<a class="anchor" aria-label="anchor" href="#arg-guide"></a></dt>
@@ -343,14 +344,16 @@ reaches the printed labels.  Users never see the keys.</p>
 <p>With an explicitly supplied matrix (<code>data = mat</code>) the axis stays in data
 order and the panel tree falls back to merging only <strong>adjacent</strong> clusters,
 which keeps the layout planar at the cost of a shape that differs from a
-plain <code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust()</a></code>.</p>
+plain <code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust()</a></code>. The constrained merges use the requested linkage.</p>
     </div>
     <div class="section level2">
     <h2 id="deriving-the-matrix-from-the-plot">Deriving the matrix from the plot<a class="anchor" aria-label="anchor" href="#deriving-the-matrix-from-the-plot"></a></h2>
 
 
 <p><code>scale_x_cluster()</code> and <code>scale_y_cluster()</code> do not need a matrix.  When
-<code>data</code> is omitted, the matrix is built from the plot data at draw time:</p><ol><li><p>the focal axis (<code>x</code> for <code>scale_x_cluster()</code>, <code>y</code> for <code>scale_y_cluster()</code>)
+<code>data</code> is omitted, the matrix is derived when adding the scale to the plot.
+Add any facets before the cluster scale so their settings are available.
+The derivation uses the following inputs.</p><ol><li><p>the focal axis (<code>x</code> for <code>scale_x_cluster()</code>, <code>y</code> for <code>scale_y_cluster()</code>)
 provides the rows, the other positional axis provides the columns;</p></li>
 <li><p>the values come from the first numeric aesthetic mapped among <code>fill</code>,
 <code>colour</code>, <code>size</code>, <code>linewidth</code>, <code>alpha</code> and <code>weight</code>; use the <code>value</code>

@@ -48,11 +48,11 @@ geom_anno_point(
 
 - size:
 
-  Point size in mm.
+  Point size in mm. An explicit constant overrides a mapped size.
 
 - shape:
 
-  Point shape (ggplot2 shape code).
+  Point shape code. Omit it to use a mapped shape.
 
 - colour, fill, alpha:
 

@@ -17,7 +17,7 @@ starts at the far edge, and "center" centres the bar.'><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,10 +86,10 @@ starts at the far edge, and <code>"center"</code> centres the bar.</p>
 
 
 <dl><dt id="arg-mapping">mapping<a class="anchor" aria-label="anchor" href="#arg-mapping"></a></dt>
-<dd><p>Optional aesthetic mapping created with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">ggplot2::aes()</a></code>.
-<code>fill</code>, <code>colour</code>, <code>linewidth</code>, <code>linetype</code> and <code>alpha</code> are understood.  The
-positional key defaults to the plot's own axis mapping, so
-<code>anno_rect(aes(fill = group))</code> colours every category by <code>group</code>.</p></dd>
+<dd><p>Optional mapping created with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">ggplot2::aes()</a></code>. The
+positional key defaults to the corresponding axis of the plot.
+Map <code>value</code> to a numeric length and optionally map <code>fill</code>,
+<code>colour</code>, <code>linewidth</code>, <code>linetype</code> or <code>alpha</code>.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -115,8 +115,8 @@ clipped to the full thickness.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
-<dd><p>Width of each block in data units (one category = 1 on a
-discrete axis).</p></dd>
+<dd><p>Width in scale units. One category occupies one unit on
+a discrete axis. Continuous widths use the transformed axis units.</p></dd>
 
 
 <dt id="arg-fill-colour-linewidth-linetype-alpha">fill, colour, linewidth, linetype, alpha<a class="anchor" aria-label="anchor" href="#arg-fill-colour-linewidth-linetype-alpha"></a></dt>
@@ -131,10 +131,7 @@ the panel) or <code>"center"</code> (centred on the track).</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>Aggregate categories into one block per group.  <code>TRUE</code> uses
-the plot's mapped <code>colour</code> / <code>fill</code> / <code>group</code> column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).</p></dd>
+<dd><p>Grouping for manual legend keys. Each position keeps its own bar.</p></dd>
 
 
 <dt id="arg-inherit">inherit<a class="anchor" aria-label="anchor" href="#arg-inherit"></a></dt>
@@ -157,7 +154,7 @@ or manual bar aesthetics (default <code>TRUE</code>), following the same rules a
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="anno_track.html">anno_track()</a></code>, <code><a href="anno_rect.html">anno_rect()</a></code>, <code><a href="anno_point.html">anno_point()</a></code>, <code><a href="https://rdrr.io/pkg/ComplexHeatmap/man/anno_text.html" class="external-link">ComplexHeatmap::anno_text()</a></code></p>
+    <div class="dont-index"><p><code><a href="anno_track.html">anno_track()</a></code>, <code><a href="anno_rect.html">anno_rect()</a></code>, <code><a href="anno_point.html">anno_point()</a></code>, <code><a href="anno_text.html">anno_text()</a></code></p>
 <p>Other annotation tracks:
 <code><a href="anno_plot.html">anno_plot()</a></code>,
 <code><a href="anno_point.html">anno_point()</a></code>,
@@ -178,15 +175,16 @@ or manual bar aesthetics (default <code>TRUE</code>), following the same rules a
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>package 'ggplot2' was built under R version 4.5.3</span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">8</span>, <span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                 group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"g1"</span>, <span class="st">"g2"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">cat</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"right"</span>, height <span class="op">=</span> <span class="fl">1.2</span>,</span></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"top"</span>, <span class="fu">anno_bar</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>value <span class="op">=</span> <span class="va">value</span>, fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="anno_bar-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="anno_track.html">anno_track</a></span><span class="op">(</span><span class="st">"bottom"</span>, height <span class="op">=</span> <span class="fl">1.2</span>,</span></span>
 <span class="r-in"><span>  <span class="fu">anno_bar</span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>           max <span class="op">=</span> <span class="fl">6</span>, width <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="anno_bar-1.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="anno_bar-2.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

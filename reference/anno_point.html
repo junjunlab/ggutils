@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,10 +67,10 @@
 
 
 <dl><dt id="arg-mapping">mapping<a class="anchor" aria-label="anchor" href="#arg-mapping"></a></dt>
-<dd><p>Optional aesthetic mapping created with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">ggplot2::aes()</a></code>.
-<code>fill</code>, <code>colour</code>, <code>linewidth</code>, <code>linetype</code> and <code>alpha</code> are understood.  The
-positional key defaults to the plot's own axis mapping, so
-<code>anno_rect(aes(fill = group))</code> colours every category by <code>group</code>.</p></dd>
+<dd><p>Optional mapping created with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">ggplot2::aes()</a></code>. The
+positional key defaults to the corresponding axis of the plot.
+Map <code>shape</code>, <code>size</code>, <code>colour</code>, <code>fill</code> or <code>alpha</code>.
+Explicit constants take precedence over mapped values.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -85,7 +85,7 @@ names).  <code>x</code> is used by <code>"top"</code> / <code>"bottom"</code> tr
 
 
 <dt id="arg-size">size<a class="anchor" aria-label="anchor" href="#arg-size"></a></dt>
-<dd><p>Point size in mm.</p></dd>
+<dd><p>Point size in mm. An explicit constant overrides <code>aes(size = ...)</code>.</p></dd>
 
 
 <dt id="arg-shape">shape<a class="anchor" aria-label="anchor" href="#arg-shape"></a></dt>
@@ -97,10 +97,8 @@ names).  <code>x</code> is used by <code>"top"</code> / <code>"bottom"</code> tr
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>Aggregate categories into one block per group.  <code>TRUE</code> uses
-the plot's mapped <code>colour</code> / <code>fill</code> / <code>group</code> column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).</p></dd>
+<dd><p>Grouping for manual legend keys and cross-panel connections.
+Points retain individual positions within each panel.</p></dd>
 
 
 <dt id="arg-inherit">inherit<a class="anchor" aria-label="anchor" href="#arg-inherit"></a></dt>

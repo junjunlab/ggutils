@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,11 +122,11 @@
           <code><a href="facet_gridn.html">facet_gridn()</a></code> <code><a href="facet_gridn.html">FacetGridN</a></code>
 
         </dt>
-        <dd>A <code>facet_grid()</code> that can free scales panel by panel</dd>
+        <dd>A <code><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid()</a></code> that can free scales panel by panel</dd>
       </dl></div><div class="section level2">
       <h2 id="annotation-tracks">Annotation tracks<a class="anchor" aria-label="anchor" href="#annotation-tracks"></a></h2>
 
-      <div class="section-desc"><p>Annotate beside the panel (top / bottom / left / right). A track is a real gtable row or column of its own, so it is never clipped and never overlaps the axis labels; anno_track() collects elements, and the elements (rect, point, text, segment, triangle) take aes() mappings like layers, reuse the plot’s trained scales, aggregate groups and follow facets, free scales, flipped and cluster-reordered axes. Colour annotations show standard ggplot2 legends by default (<code>show.legend = TRUE</code>, mapped aesthetics or manual colour vectors); <code><a href="../reference/anno_plot.html">anno_plot()</a></code> embeds an existing ggplot, grob, patchwork / cowplot composition or base plot inside a track cell, and <code><a href="../reference/anno_zoom.html">anno_zoom()</a></code> magnifies a data region of the plot with a highlight rectangle and a rebuilt inset panel (continuous, discrete, flipped, log and faceted plots supported).</p></div>
+      <div class="section-desc"><p>Use anno_track() to place blocks, bars, trees, points, text, brackets, triangles and embedded plots beside a panel. Choose inside or outside for a separate track, or orig to overlay axis labels. Named panel selectors target facet combinations. Use anno_zoom() to magnify a region and connect it to its source.</p></div>
 
       <dl></dl></div><div class="section level2">
 

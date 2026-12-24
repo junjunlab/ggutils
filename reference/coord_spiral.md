@@ -78,12 +78,12 @@ coord_spiral(
 
 - scale_by:
 
-  `"angle"` maps equal differences in x to equal differences in angle;
-  `"curve"` maps them to equal distances along the spiral curve.
+  `"angle"` maps equal differences in x to equal differences in angle.
+  `"curve"` gives equal arc lengths along the inner edge of the track.
 
 - reverse:
 
-  Reverse the y direction inside the track?
+  Reverse the y direction for data, grid lines and ruler ticks.
 
 - flip:
 

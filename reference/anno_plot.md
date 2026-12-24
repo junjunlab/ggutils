@@ -78,5 +78,5 @@ p <- ggplot(df, aes(cat, value)) + geom_col()
 spark <- ggplot(df, aes(cat, value)) + geom_line() + theme_void()
 p + anno_track("top", height = 1.5, anno_plot(spark))
 #> `geom_line()`: Each group consists of only one observation.
-#> i Do you need to adjust the group aesthetic?
+#> ℹ Do you need to adjust the group aesthetic?
 ```

@@ -7,7 +7,7 @@ ComplexHeatmap:
 ## Usage
 
 ``` r
-box_arrange(start, end, range = range(c(start, end)))
+box_arrange(start, end, range = base::range(c(start, end)))
 ```
 
 ## Arguments

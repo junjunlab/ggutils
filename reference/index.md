@@ -47,25 +47,17 @@ facet_grid().
   [`FacetGridN`](https://junjunlab.github.io/ggutils/reference/facet_gridn.md)
   :
 
-  A `facet_grid()` that can free scales panel by panel
+  A
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+  that can free scales panel by panel
 
 ## Annotation tracks
 
-Annotate beside the panel (top / bottom / left / right). A track is a
-real gtable row or column of its own, so it is never clipped and never
-overlaps the axis labels; anno_track() collects elements, and the
-elements (rect, point, text, segment, triangle) take aes() mappings like
-layers, reuse the plot’s trained scales, aggregate groups and follow
-facets, free scales, flipped and cluster-reordered axes. Colour
-annotations show standard ggplot2 legends by default
-(`show.legend = TRUE`, mapped aesthetics or manual colour vectors);
-[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
-embeds an existing ggplot, grob, patchwork / cowplot composition or base
-plot inside a track cell, and
-[`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
-magnifies a data region of the plot with a highlight rectangle and a
-rebuilt inset panel (continuous, discrete, flipped, log and faceted
-plots supported).
+Use anno_track() to place blocks, bars, trees, points, text, brackets,
+triangles and embedded plots beside a panel. Choose inside or outside
+for a separate track, or orig to overlay axis labels. Named panel
+selectors target facet combinations. Use anno_zoom() to magnify a region
+and connect it to its source.
 
 - [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
   [`print(`*`<ggutils_anno_track>`*`)`](https://junjunlab.github.io/ggutils/reference/anno_track.md)

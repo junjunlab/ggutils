@@ -26,11 +26,11 @@ anno_point(
 
 - mapping:
 
-  Optional aesthetic mapping created with
+  Optional mapping created with
   [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
-  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
-  The positional key defaults to the plot's own axis mapping, so
-  `anno_rect(aes(fill = group))` colours every category by `group`.
+  The positional key defaults to the corresponding axis of the plot. Map
+  `shape`, `size`, `colour`, `fill` or `alpha`. Explicit constants take
+  precedence over mapped values.
 
 - data:
 
@@ -45,7 +45,7 @@ anno_point(
 
 - size:
 
-  Point size in mm.
+  Point size in mm. An explicit constant overrides `aes(size = ...)`.
 
 - shape:
 
@@ -57,10 +57,8 @@ anno_point(
 
 - group:
 
-  Aggregate categories into one block per group. `TRUE` uses the plot's
-  mapped `colour` / `fill` / `group` column; a column name aggregates by
-  that column. Aggregation is only applied to rectangles and segments
-  (points and text stay one per category).
+  Grouping for manual legend keys and cross-panel connections. Points
+  retain individual positions within each panel.
 
 - inherit:
 

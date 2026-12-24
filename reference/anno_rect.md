@@ -58,8 +58,8 @@ anno_rect(
 
 - width:
 
-  Width of each block in data units (one category = 1 on a discrete
-  axis).
+  Width in scale units. One category occupies one unit on a discrete
+  axis. Continuous widths use the transformed axis units.
 
 - height:
 
@@ -81,8 +81,8 @@ anno_rect(
 
   Aggregate categories into one block per group. `TRUE` uses the plot's
   mapped `colour` / `fill` / `group` column; a column name aggregates by
-  that column. Aggregation is only applied to rectangles and segments
-  (points and text stay one per category).
+  that column. Aggregation is only applied to rectangles, segments and
+  text. Points and bars retain one mark per category.
 
 - inherit:
 

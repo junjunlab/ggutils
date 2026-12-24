@@ -42,11 +42,10 @@ anno_text(
 
 - mapping:
 
-  Optional aesthetic mapping created with
+  Optional mapping created with
   [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
-  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
-  The positional key defaults to the plot's own axis mapping, so
-  `anno_rect(aes(fill = group))` colours every category by `group`.
+  The positional key defaults to the corresponding axis of the plot. Map
+  `label`, `size`, `colour`, `alpha` or `group`.
 
 - data:
 
@@ -145,8 +144,8 @@ anno_text(
 
   Aggregate categories into one block per group. `TRUE` uses the plot's
   mapped `colour` / `fill` / `group` column; a column name aggregates by
-  that column. Aggregation is only applied to rectangles and segments
-  (points and text stay one per category).
+  that column. Aggregation is only applied to rectangles, segments and
+  text. Points and bars retain one mark per category.
 
 - inherit:
 

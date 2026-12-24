@@ -84,9 +84,9 @@ scale_y_cluster(
   A numeric matrix or data frame whose rows are the categorical levels
   to cluster ([`rownames()`](https://rdrr.io/r/base/colnames.html) give
   the labels) and whose columns are the features used for clustering.
-  Alternatively an `hclust` object, or — for `scale_x_cluster()` /
-  `scale_y_cluster()` — omitted, in which case the matrix is derived
-  from the plot's own data (see Details).
+  Omit `data` in `scale_x_cluster()` or `scale_y_cluster()` to derive a
+  matrix from the plot. For a precomputed tree, use
+  `guide_axis_cluster(hclust = hc)`.
 
 - method:
 
@@ -223,8 +223,8 @@ scale_y_cluster(
   [`ggplot2::scale_x_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html)
   /
   [`ggplot2::scale_y_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html).
-  By default `breaks` is the dendrogram leaf order, which is what
-  re-orders the axis.
+  By default the fixed scale orders categories through `limits`. The
+  `breaks` argument controls which tick labels are shown.
 
 - guide:
 
@@ -323,11 +323,14 @@ With an explicitly supplied matrix (`data = mat`) the axis stays in data
 order and the panel tree falls back to merging only **adjacent**
 clusters, which keeps the layout planar at the cost of a shape that
 differs from a plain [`hclust()`](https://rdrr.io/r/stats/hclust.html).
+The constrained merges use the requested linkage.
 
 ## Deriving the matrix from the plot
 
 `scale_x_cluster()` and `scale_y_cluster()` do not need a matrix. When
-`data` is omitted, the matrix is built from the plot data at draw time:
+`data` is omitted, the matrix is derived when adding the scale to the
+plot. Add any facets before the cluster scale so their settings are
+available. The derivation uses the following inputs.
 
 1.  the focal axis (`x` for `scale_x_cluster()`, `y` for
     `scale_y_cluster()`) provides the rows, the other positional axis

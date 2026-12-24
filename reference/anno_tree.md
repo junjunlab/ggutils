@@ -77,8 +77,8 @@ anno_tree(
 - leaf_pos:
 
   Optional named numeric vector of leaf positions in npc along the focal
-  axis. By default leaf labels are matched to the discrete axis breaks
-  of the panel.
+  axis. By default leaf labels are matched to the discrete axis
+  categories of the panel, including categories without ticks.
 
 - linewidth:
 
@@ -94,8 +94,9 @@ anno_tree(
 - reorder:
 
   If `TRUE` (default), reorder the focal discrete axis to the clustering
-  leaf order automatically (sets the axis scale limits). Use `FALSE`
-  when the axis order is already fixed or when `leaf_pos` is used.
+  leaf order. The original axis settings are preserved. Extra categories
+  follow the ordered leaves and trigger a warning. Use `FALSE` when the
+  axis order is already fixed or when `leaf_pos` is used.
 
 ## Value
 
@@ -129,7 +130,7 @@ Other annotation tracks:
 ``` r
 library(ggplot2)
 df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1))
-p <- ggplot(df, aes(cat, value)) + geom_col()
+p <- ggplot(df, aes(value, cat)) + geom_col(orientation = "y")
 p + anno_track("left", height = 1.5,
   anno_tree(matrix(c(3, 6, 2, 8, 5, 1), ncol = 1,
                    dimnames = list(levels(df$cat), "value")),

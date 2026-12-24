@@ -9,7 +9,7 @@ group is used) inside an anno_track()."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,8 +100,8 @@ names).  <code>x</code> is used by <code>"top"</code> / <code>"bottom"</code> tr
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
-<dd><p>Width of each block in data units (one category = 1 on a
-discrete axis).</p></dd>
+<dd><p>Width in scale units. One category occupies one unit on
+a discrete axis. Continuous widths use the transformed axis units.</p></dd>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
@@ -125,8 +125,8 @@ shorter side).</p></dd>
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>Aggregate categories into one block per group.  <code>TRUE</code> uses
 the plot's mapped <code>colour</code> / <code>fill</code> / <code>group</code> column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).</p></dd>
+aggregates by that column.  Aggregation is only applied to rectangles,
+segments and text. Points and bars retain one mark per category.</p></dd>
 
 
 <dt id="arg-inherit">inherit<a class="anchor" aria-label="anchor" href="#arg-inherit"></a></dt>

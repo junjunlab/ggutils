@@ -1,5 +1,45 @@
 # Changelog
 
+## ggutils 0.0.5
+
+### 升级时需要注意
+
+- [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md)
+  和
+  [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
+  现在用相同的分面筛选规则。`panel = c(g = "G1", h = "T1")`
+  只选中同时满足两个条件的面板。若希望匹配任一分面值，请传入未具名向量。
+- 跨分面注释（`across = TRUE`）需要用 `group` 或 `aes(group = ...)`
+  指定分组，分组值不能缺失。请使用 `place = "inside"` 或
+  `"outside"`，不再允许与 `place = "orig"` 组合。
+- 自由分面的聚类树重算时遵循指定的 `method`。保序聚类分别实现了
+  `median`、`centroid`、`mcquitty`、`ward.D` 和 `ward.D2`
+  的距离更新规则。使用这些方法时，树的合并顺序或高度可能与旧版不同。
+- 示例脚本默认将图片写入临时目录。要保留输出，可在运行前设置
+  `Sys.setenv(ggutils_FIG_DIR = "figures")`。
+
+### 注释和放大图
+
+- 注释数据包含分面列时，先按面板筛选再匹配类别。没有分面列的注释表仍可共享。隐藏刻度、反向轴和对数变换不再导致注释缺失或错位。
+- [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
+  为各面板复制图层，重复绘图不会改动原图数据。放大图沿用主图配色，坐标轴与图层共用一次构建结果。[`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+  和自定义放大图支持完整的 patchwork 组合。
+- 修正 `anno_bar(aes(value = ...))`
+  的柱长映射，以及点的形状和大小、文字大小和图例。各分面共用一致的类别配色，显式传入的常量仍优先于映射。
+- [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+  重排类别时保留已有轴标签、位置和其他比例尺设置。树未覆盖的类别保留在末尾并给出提示。
+
+### 坐标、布局与性能
+
+- 修正
+  [`coord_spiral()`](https://junjunlab.github.io/ggutils/reference/coord_spiral.md)
+  的等弧长采样、线段端点、反向刻度与网格，支持横坐标只有一个值的情况。
+- 修正环形标签顺序以及宽度不等时的智能标签筛选。[`smart_align()`](https://junjunlab.github.io/ggutils/reference/smart_align.md)
+  和
+  [`box_arrange()`](https://junjunlab.github.io/ggutils/reference/box_arrange.md)
+  支持省略范围。负宽度和无效标签索引会给出明确错误。
+- 减少保序聚类、密集标签排布和引导线绘制中的重复计算。补充帮助页示例、注释教程导航和回归测试，减小随包安装的教程体积。
+
 ## ggutils 0.0.4
 
 - 新增

@@ -12,7 +12,7 @@ Iteration stops when the number of clusters no longer changes.
 ## Usage
 
 ``` r
-smart_align(start, end, range = range(c(start, end)))
+smart_align(start, end, range = base::range(c(start, end)))
 ```
 
 ## Arguments

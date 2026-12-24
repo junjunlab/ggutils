@@ -34,7 +34,8 @@ A list with six components:
 
   long data frame ready for `ggplot2`: `gene`, `sample`, `gene_set` and
   `z`. `gene` is a factor whose levels run in reverse cluster order, so
-  `geom_tile()` draws the first cluster row at the top.
+  [`geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
+  draws the first cluster row at the top.
 
 - `mark`:
 

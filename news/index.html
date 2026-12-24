@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,32 @@
       <small>Source: <a href="https://github.com/junjunlab/ggutils/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.5" id="ggutils-005">ggutils 0.0.5<a class="anchor" aria-label="anchor" href="#ggutils-005"></a></h2>
+<div class="section level3">
+<h3 id="升级时需要注意-0-0-5">升级时需要注意<a class="anchor" aria-label="anchor" href="#%E5%8D%87%E7%BA%A7%E6%97%B6%E9%9C%80%E8%A6%81%E6%B3%A8%E6%84%8F-0-0-5"></a></h3>
+<ul><li>
+<code><a href="../reference/anno_track.html">anno_track()</a></code> 和 <code><a href="../reference/anno_zoom.html">anno_zoom()</a></code> 现在用相同的分面筛选规则。<code>panel = c(g = "G1", h = "T1")</code> 只选中同时满足两个条件的面板。若希望匹配任一分面值，请传入未具名向量。</li>
+<li>跨分面注释（<code>across = TRUE</code>）需要用 <code>group</code> 或 <code>aes(group = ...)</code> 指定分组，分组值不能缺失。请使用 <code>place = "inside"</code> 或 <code>"outside"</code>，不再允许与 <code>place = "orig"</code> 组合。</li>
+<li>自由分面的聚类树重算时遵循指定的 <code>method</code>。保序聚类分别实现了 <code>median</code>、<code>centroid</code>、<code>mcquitty</code>、<code>ward.D</code> 和 <code>ward.D2</code> 的距离更新规则。使用这些方法时，树的合并顺序或高度可能与旧版不同。</li>
+<li>示例脚本默认将图片写入临时目录。要保留输出，可在运行前设置 <code>Sys.setenv(ggutils_FIG_DIR = "figures")</code>。</li>
+</ul></div>
+<div class="section level3">
+<h3 id="注释和放大图-0-0-5">注释和放大图<a class="anchor" aria-label="anchor" href="#%E6%B3%A8%E9%87%8A%E5%92%8C%E6%94%BE%E5%A4%A7%E5%9B%BE-0-0-5"></a></h3>
+<ul><li>注释数据包含分面列时，先按面板筛选再匹配类别。没有分面列的注释表仍可共享。隐藏刻度、反向轴和对数变换不再导致注释缺失或错位。</li>
+<li>
+<code><a href="../reference/anno_zoom.html">anno_zoom()</a></code> 为各面板复制图层，重复绘图不会改动原图数据。放大图沿用主图配色，坐标轴与图层共用一次构建结果。<code><a href="../reference/anno_plot.html">anno_plot()</a></code> 和自定义放大图支持完整的 patchwork 组合。</li>
+<li>修正 <code>anno_bar(aes(value = ...))</code> 的柱长映射，以及点的形状和大小、文字大小和图例。各分面共用一致的类别配色，显式传入的常量仍优先于映射。</li>
+<li>
+<code><a href="../reference/anno_tree.html">anno_tree()</a></code> 重排类别时保留已有轴标签、位置和其他比例尺设置。树未覆盖的类别保留在末尾并给出提示。</li>
+</ul></div>
+<div class="section level3">
+<h3 id="坐标布局与性能-0-0-5">坐标、布局与性能<a class="anchor" aria-label="anchor" href="#%E5%9D%90%E6%A0%87%E5%B8%83%E5%B1%80%E4%B8%8E%E6%80%A7%E8%83%BD-0-0-5"></a></h3>
+<ul><li>修正 <code><a href="../reference/coord_spiral.html">coord_spiral()</a></code> 的等弧长采样、线段端点、反向刻度与网格，支持横坐标只有一个值的情况。</li>
+<li>修正环形标签顺序以及宽度不等时的智能标签筛选。<code><a href="../reference/smart_align.html">smart_align()</a></code> 和 <code><a href="../reference/box_arrange.html">box_arrange()</a></code> 支持省略范围。负宽度和无效标签索引会给出明确错误。</li>
+<li>减少保序聚类、密集标签排布和引导线绘制中的重复计算。补充帮助页示例、注释教程导航和回归测试，减小随包安装的教程体积。</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.4" id="ggutils-004">ggutils 0.0.4<a class="anchor" aria-label="anchor" href="#ggutils-004"></a></h2>
 <ul><li><p>新增 <code><a href="../reference/anno_tree.html">anno_tree()</a></code>：在注释轨道中直接画聚类树。<code>x</code> 可为 <code>hclust</code>、<code>dist</code>、矩阵/数据框或 <code>hclust</code> 列表；传矩阵/数据框时自动聚类（左右轨道按行、上下轨道按列，可用 <code>by</code> 覆盖）。<code>group</code> 可按组分别聚类画多棵树，<code>colours</code> 支持单色/按树/按组着色；叶子默认按标签匹配主图离散轴位置，也可用 <code>leaf_pos</code> 指定 npc 位置。<code>reorder = TRUE</code>（默认）会自动把焦点离散轴按聚类叶子顺序重排（设置 scale limits），<code>reorder = FALSE</code> 保留当前顺序。<code>x</code> 可省略：不传矩阵时自动从图层数据与映射推导聚类矩阵；此时 <code>group</code> 可直接传 plot 数据中的列名，按组分别聚类画多棵树。树在轨道内直接绘制直角树，无需再用 <code><a href="../reference/anno_plot.html">anno_plot()</a></code> 嵌 ggplot。</p></li>

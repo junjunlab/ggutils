@@ -387,8 +387,8 @@ ggplot(df200, aes(x = feature, y = value)) +
   guides(x = guide_axis_smart()) +
   labs(x = NULL, y = "importance", title = "200 categories: automatic thinning") +
   theme_grey(base_size = 12)
-#> i Only 88 of 200 labels fit into 8 tracks; 112 labels are not displayed.
-#> i Set `nrow` or `which` in `guide_axis_smart()` to control this.
+#> ℹ Only 88 of 200 labels fit into 8 tracks; 112 labels are not displayed.
+#> ℹ Set `nrow` or `which` in `guide_axis_smart()` to control this.
 ```
 
 ![200 categories with neither which nor n: thinning keeps the plot
@@ -870,7 +870,7 @@ ggplot(df60, aes(x = sample, y = value)) +
   theme_grey(base_size = 12)
 #> ! The requested nrow = 1 is probably too small for 12 labels: some of them will
 #>   not be drawn.
-#> i Increase `nrow`, or select fewer labels with `which` / `n`.
+#> ℹ Increase `nrow`, or select fewer labels with `which` / `n`.
 ```
 
 ![the same labels with nrow = 1: stretched along the axis, longer leader
@@ -1018,7 +1018,7 @@ ggplot(df24, aes(x = sample, y = value)) +
   theme_grey(base_size = 12)
 #> ! The requested nrow = 2 is probably too small for 12 labels: some of them will
 #>   not be drawn.
-#> i Increase `nrow`, or select fewer labels with `which` / `n`.
+#> ℹ Increase `nrow`, or select fewer labels with `which` / `n`.
 ```
 
 ![long labels with staggered rows (no rotation): n = 12, nrow =
@@ -1035,7 +1035,7 @@ ggplot(df24, aes(x = sample, y = value)) +
   theme_grey(base_size = 12)
 #> ! The requested nrow = 1 is probably too small for 12 labels: some of them will
 #>   not be drawn.
-#> i Increase `nrow`, or select fewer labels with `which` / `n`.
+#> ℹ Increase `nrow`, or select fewer labels with `which` / `n`.
 ```
 
 ![angle = 45 with nrow = 1, hjust = 1 and vjust =
@@ -1376,7 +1376,7 @@ inherits that blank element verbatim and all labels disappear.
 cat("ggplot2:", as.character(packageVersion("ggplot2")), "\n")
 #> ggplot2: 4.0.3
 cat("ggutils:", as.character(packageVersion("ggutils")), "\n")
-#> ggutils: 0.0.4
+#> ggutils: 0.0.5
 cat("R:", R.version.string, "\n")
 #> R: R version 4.5.1 (2025-06-13 ucrt)
 ```

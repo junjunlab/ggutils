@@ -12,15 +12,7 @@ cluster_order(data, method = "complete")
 
 - data:
 
-  A numeric matrix or data frame whose rows are the categorical levels
-  to cluster ([`rownames()`](https://rdrr.io/r/base/colnames.html) give
-  the labels) and whose columns are the features used for clustering.
-  Alternatively an `hclust` object, or — for
-  [`scale_x_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
-  /
-  [`scale_y_cluster()`](https://junjunlab.github.io/ggutils/reference/guide_axis_cluster.md)
-  — omitted, in which case the matrix is derived from the plot's own
-  data (see Details).
+  Numeric matrix or data frame with one named row per category.
 
 - method:
 
@@ -32,3 +24,13 @@ cluster_order(data, method = "complete")
 ## Value
 
 A character vector of labels in dendrogram leaf order.
+
+## Examples
+
+``` r
+scores <- rbind(A = c(1, 3), B = c(9, 8), C = c(2, 4))
+cluster_order(scores)
+#> [1] "B" "A" "C"
+cluster_order(scores, method = "average")
+#> [1] "B" "A" "C"
+```

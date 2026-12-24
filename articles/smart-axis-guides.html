@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggutils</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -669,8 +669,8 @@ message, for example:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="../reference/guide_axis_smart.html">guide_axis_smart</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"importance"</span>, title <span class="op">=</span> <span class="st">"200 categories: automatic thinning"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_grey</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> Only 88 of 200 labels fit into 8 tracks; 112 labels are not displayed.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> Set `nrow` or `which` in `guide_axis_smart()` to control this.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Only 88 of 200 labels fit into 8 tracks; 112 labels are not displayed.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Set `nrow` or `which` in `guide_axis_smart()` to control this.</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="smart-axis-guides_files/figure-html/auto-thin-1.png" class="r-plt" alt="200 categories with neither which nor n: thinning keeps the plot readable, but fewer labels are shown" width="100%"><p class="caption">
 200 categories with neither which nor n: thinning keeps the plot
@@ -1099,7 +1099,7 @@ stretched along the axis, longer leader lines), write
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_grey</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The requested nrow = 1 is probably too small for 12 labels: some of them will</span></span>
 <span><span class="co">#&gt;   not be drawn.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="smart-axis-guides_files/figure-html/anno-cluster-nrow1-1.png" class="r-plt" alt="the same labels with nrow = 1: stretched along the axis, longer leader lines" width="100%"><p class="caption">
 the same labels with nrow = 1: stretched along the axis, longer leader
@@ -1237,7 +1237,7 @@ staggering over rows may still not be enough; rotate the labels instead.
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_grey</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The requested nrow = 2 is probably too small for 12 labels: some of them will</span></span>
 <span><span class="co">#&gt;   not be drawn.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="smart-axis-guides_files/figure-html/long-rows-1.png" class="r-plt" alt="long labels with staggered rows (no rotation): n = 12, nrow = 2" width="100%"><p class="caption">
 long labels with staggered rows (no rotation): n = 12, nrow = 2
@@ -1251,7 +1251,7 @@ long labels with staggered rows (no rotation): n = 12, nrow = 2
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_grey</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The requested nrow = 1 is probably too small for 12 labels: some of them will</span></span>
 <span><span class="co">#&gt;   not be drawn.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">i</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Increase `nrow`, or select fewer labels with `which` / `n`.</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="smart-axis-guides_files/figure-html/angle-45-1.png" class="r-plt" alt="angle = 45 with nrow = 1, hjust = 1 and vjust = 1" width="100%"><p class="caption">
 angle = 45 with nrow = 1, hjust = 1 and vjust = 1
@@ -1595,7 +1595,7 @@ build time, and 200 categories are interactive-fast.</li>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ggplot2:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"ggplot2"</span><span class="op">)</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ggplot2: 4.0.3</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ggutils:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"ggutils"</span><span class="op">)</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ggutils: 0.0.4</span></span>
+<span><span class="co">#&gt; ggutils: 0.0.5</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"R:"</span>, <span class="va">R.version.string</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R: R version 4.5.1 (2025-06-13 ucrt)</span></span></code></pre></div>
 </div>

@@ -161,7 +161,7 @@ guide_axis_smart(
 
 - minor.ticks:
 
-  **\[experimental\]** Draw minor ticks, passed on to
+  **Experimental.** Draw minor ticks, passed on to
   [`ggplot2::guide_axis()`](https://ggplot2.tidyverse.org/reference/guide_axis.html).
 
 - cap, order, position, theme:

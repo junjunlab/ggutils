@@ -36,11 +36,11 @@ anno_bar(
 
 - mapping:
 
-  Optional aesthetic mapping created with
+  Optional mapping created with
   [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
-  `fill`, `colour`, `linewidth`, `linetype` and `alpha` are understood.
-  The positional key defaults to the plot's own axis mapping, so
-  `anno_rect(aes(fill = group))` colours every category by `group`.
+  The positional key defaults to the corresponding axis of the plot. Map
+  `value` to a numeric length and optionally map `fill`, `colour`,
+  `linewidth`, `linetype` or `alpha`.
 
 - data:
 
@@ -66,8 +66,8 @@ anno_bar(
 
 - width:
 
-  Width of each block in data units (one category = 1 on a discrete
-  axis).
+  Width in scale units. One category occupies one unit on a discrete
+  axis. Continuous widths use the transformed axis units.
 
 - fill, colour, linewidth, linetype, alpha:
 
@@ -84,10 +84,7 @@ anno_bar(
 
 - group:
 
-  Aggregate categories into one block per group. `TRUE` uses the plot's
-  mapped `colour` / `fill` / `group` column; a column name aggregates by
-  that column. Aggregation is only applied to rectangles and segments
-  (points and text stay one per category).
+  Grouping for manual legend keys. Each position keeps its own bar.
 
 - inherit:
 
@@ -112,7 +109,7 @@ An annotation element to be passed to
 [`anno_track()`](https://junjunlab.github.io/ggutils/reference/anno_track.md),
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
 [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
-[`ComplexHeatmap::anno_text()`](https://rdrr.io/pkg/ComplexHeatmap/man/anno_text.html)
+[`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md)
 
 Other annotation tracks:
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
@@ -134,11 +131,12 @@ Other annotation tracks:
 
 ``` r
 library(ggplot2)
-#> Warning: package 'ggplot2' was built under R version 4.5.3
 df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
                  group = rep(c("g1", "g2"), each = 3))
 p <- ggplot(df, aes(cat, value)) + geom_col()
-p + anno_track("right", height = 1.2,
+p + anno_track("top", anno_bar(aes(value = value, fill = group)))
+
+p + anno_track("bottom", height = 1.2,
   anno_bar(aes(fill = group), value = c(1, 3, 2, 6, 4, 5),
            max = 6, width = 0.7)
 )

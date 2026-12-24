@@ -2,9 +2,8 @@
 
 `anno_track()` adds a row or column of annotations next to the panel:
 `"top"` and `"bottom"` tracks align to the horizontal axis, `"left"` and
-`"right"` tracks align to the vertical axis. The track gets its own
-gtable row / column, so it is never clipped and never overlaps the axis
-labels.
+`"right"` tracks align to the vertical axis. Tracks occupy their own row
+or column unless `place = "orig"` overlays the original axis labels.
 
 ## Usage
 
@@ -38,9 +37,10 @@ print(x, ...)
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
   [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
   [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
-  [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md)
+  [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
+  [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
   or
-  [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md).
+  [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md).
   They are drawn in the order given.
 
 - height:
@@ -53,8 +53,11 @@ print(x, ...)
 
 - panel:
 
-  Facet value(s) to annotate, e.g. `panel = "cell type1"`. `NULL`
-  (default) annotates every panel. Ignored on an unfacetted plot.
+  Facet value(s) to annotate, e.g. `panel = "cell type1"`. An unnamed
+  vector matches any facet value. Named conditions such as
+  `c(row = "A", col = "B")` must all match. A named list allows several
+  values per dimension. `NULL` selects all panels. Ignored without
+  facets.
 
 - place:
 
@@ -82,6 +85,19 @@ print(x, ...)
 An object of class `ggutils_anno_track` to be added to a ggplot with
 `+`.
 
+## Details
+
+A data frame containing facet columns is subset by panel before matching
+categories. Omit those columns to share the same annotation table across
+panels. Give positions in original data units, including on log scales.
+Hiding an axis break does not remove the corresponding category.
+Cross-panel groups need
+[`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
+[`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md)
+or
+[`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md)
+and a separate track. Radial coordinates do not support side tracks.
+
 ## See also
 
 [`anno_rect()`](https://junjunlab.github.io/ggutils/reference/anno_rect.md),
@@ -92,7 +108,7 @@ An object of class `ggutils_anno_track` to be added to a ggplot with
 [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
 [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
 [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md),
-[`ComplexHeatmap::anno_zoom()`](https://rdrr.io/pkg/ComplexHeatmap/man/anno_zoom.html)
+[`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
 
 Other annotation tracks:
 [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),

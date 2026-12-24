@@ -87,7 +87,7 @@ anno_zoom(
 - legend:
 
   Show the inset legend (`FALSE`, default; the main plot's legend is
-  usually enough).
+  usually enough). Use `align_panel = FALSE` to retain it.
 
 - theme:
 

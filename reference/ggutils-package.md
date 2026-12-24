@@ -1,9 +1,6 @@
 # ggutils: Utilities for ggplot2
 
-Small, reusable helpers that plug into the usual `ggplot2` grammar – no
-new geometry, no special data format – so a plot keeps being a plot.
-Each helper solves one concrete problem and comes with runnable
-examples.
+Extend ggplot2 plots with guides, annotations and additional layouts.
 
 ## Main functions
 
@@ -39,7 +36,12 @@ examples.
   [`anno_point()`](https://junjunlab.github.io/ggutils/reference/anno_point.md),
   [`anno_text()`](https://junjunlab.github.io/ggutils/reference/anno_text.md),
   [`anno_segment()`](https://junjunlab.github.io/ggutils/reference/anno_segment.md),
-  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md)
+  [`anno_triangle()`](https://junjunlab.github.io/ggutils/reference/anno_triangle.md),
+  [`anno_bar()`](https://junjunlab.github.io/ggutils/reference/anno_bar.md),
+  [`anno_tree()`](https://junjunlab.github.io/ggutils/reference/anno_tree.md),
+  [`anno_plot()`](https://junjunlab.github.io/ggutils/reference/anno_plot.md)
+  and
+  [`anno_zoom()`](https://junjunlab.github.io/ggutils/reference/anno_zoom.md)
   – annotation tracks beside the panel (top / bottom / left / right):
   each track gets its own gtable row or column, elements take
   [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) mappings
