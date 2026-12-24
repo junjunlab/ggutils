@@ -52,7 +52,7 @@
 #'
 #' # non-overlapping input is returned unchanged
 #' smart_align(c(0.1, 0.5), c(0.2, 0.6), c(0, 1))
-smart_align <- function(start, end, range = range(c(start, end))) {
+smart_align <- function(start, end, range = base::range(c(start, end))) {
   start <- as.numeric(start)
   end <- as.numeric(end)
   .sa_check_numeric(start, "start")
@@ -60,12 +60,15 @@ smart_align <- function(start, end, range = range(c(start, end))) {
   if (length(start) != length(end)) {
     cli::cli_abort("{.arg start} and {.arg end} must have the same length ({length(start)} vs {length(end)}).")
   }
-  .sa_check_range(range)
+  if (length(start) || !missing(range)) .sa_check_range(range)
 
   if (length(start) == 0L) {
     return(data.frame(start = numeric(0), end = numeric(0)))
   }
 
+  if (any(end < start)) {
+    cli::cli_abort("{.arg end} must not be smaller than {.arg start}.")
+  }
   .sal_core(start, end, range)
 }
 

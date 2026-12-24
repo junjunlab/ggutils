@@ -17,11 +17,10 @@ output: github_document
 
 > Small, reusable utilities for `ggplot2`.
 
-`ggutils` adds helpers that plug into the usual grammar -- no new geometry, no
-special data format -- so a plot keeps being a plot. Each one solves a concrete
-problem and is documented with runnable examples.
+Use `ggutils` to label crowded axes, cluster heatmaps, place annotation tracks
+beside panels and draw long sequences on a spiral.
 
-What is inside:
+## Features
 
 - **`guide_axis_smart()`** -- readable labels on crowded axes: pick the labels
   (`which`, `n`), spread them over several rows / columns without overlap, and
@@ -42,6 +41,9 @@ What is inside:
   aggregate groups, and follow facets, free scales, flipped and
   cluster-reordered axes.  `place = "inside" / "outside" / "orig"` controls
   whether a track sits before, after or on top of the axis labels.
+- **Additional tracks** -- compare values with `anno_bar()`, attach a
+  dendrogram with `anno_tree()`, embed a plot or patchwork composition with
+  `anno_plot()`, or magnify a region with `anno_zoom()`.
 - **In-panel annotations** -- `geom_anno_point()`, `geom_anno_rect()`,
   `geom_anno_segment()`, `geom_anno_text()` and `geom_anno_triangle()`: draw
   points, rectangles (optionally rounded), segments / brackets, text and
@@ -59,6 +61,24 @@ Requires R >= 4.1 and **ggplot2 >= 4.0.0**.
 # install.packages("remotes")
 remotes::install_github("junjunlab/ggutils")
 ```
+
+## Quick start
+
+The upper track shows each category's score even when some ticks are hidden.
+
+```{r quick-start, eval = FALSE}
+library(ggplot2)
+library(ggutils)
+
+d <- data.frame(item = LETTERS[1:5], score = c(5, 3, 7, 4, 8))
+ggplot(d, aes(item, score)) +
+  geom_point(size = 3) +
+  scale_x_discrete(breaks = c("A", "C", "E")) +
+  anno_track("top", anno_bar(aes(value = score), fill = "#247B86"))
+```
+
+The scripts in `inst/examples` save plots in a temporary directory by default.
+Set `ggutils_FIG_DIR` to keep the images in a directory of your choice.
 
 ## Documentation
 

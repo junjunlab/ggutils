@@ -8,9 +8,9 @@
 #'
 #' @param data A numeric matrix or data frame whose rows are the categorical
 #'   levels to cluster (`rownames()` give the labels) and whose columns are the
-#'   features used for clustering.  Alternatively an `hclust` object, or —
-#'   for [scale_x_cluster()] / [scale_y_cluster()] — omitted, in which case the
-#'   matrix is derived from the plot's own data (see Details).
+#'   features used for clustering. Omit `data` in [scale_x_cluster()] or
+#'   [scale_y_cluster()] to derive a matrix from the plot. For a precomputed
+#'   tree, use `guide_axis_cluster(hclust = hc)`.
 #' @param method Clustering method passed to [stats::hclust()].  One of
 #'   `"ward.D"`, `"ward.D2"`, `"single"`, `"complete"`, `"average"`,
 #'   `"mcquitty"`, `"median"` or `"centroid"`.
@@ -81,7 +81,8 @@
 #' @param order,theme Passed on to [ggplot2::guide_axis()].
 #' @param name,labels,limits,expand,breaks Arguments passed on to
 #'   [ggplot2::scale_x_discrete()] / [ggplot2::scale_y_discrete()].  By default
-#'   `breaks` is the dendrogram leaf order, which is what re-orders the axis.
+#'   the fixed scale orders categories through `limits`. The `breaks`
+#'   argument controls which tick labels are shown.
 #' @param guide A guide.  By default a matching [guide_axis_cluster()] is
 #'   created from the same clustering.
 #' @param ... Further arguments passed to
@@ -140,11 +141,13 @@
 #' With an explicitly supplied matrix (`data = mat`) the axis stays in data
 #' order and the panel tree falls back to merging only **adjacent** clusters,
 #' which keeps the layout planar at the cost of a shape that differs from a
-#' plain `hclust()`.
+#' plain `hclust()`. The constrained merges use the requested linkage.
 #'
 #' @section Deriving the matrix from the plot:
 #' `scale_x_cluster()` and `scale_y_cluster()` do not need a matrix.  When
-#' `data` is omitted, the matrix is built from the plot data at draw time:
+#' `data` is omitted, the matrix is derived when adding the scale to the plot.
+#' Add any facets before the cluster scale so their settings are available.
+#' The derivation uses the following inputs.
 #'
 #' 1. the focal axis (`x` for [scale_x_cluster()], `y` for [scale_y_cluster()])
 #'    provides the rows, the other positional axis provides the columns;
@@ -381,10 +384,10 @@ guide_axis_cluster <- function(data = NULL,
       i = "For a tree clustered from the plot data, use {.fn scale_x_cluster} or {.fn scale_y_cluster} without {.arg data}."
     ))
   }
-  if (!.ggcl_is_number(height) || height <= 0) {
+  if (!.ggse_is_number(height) || height <= 0) {
     cli::cli_abort("{.arg height} must be a single positive number.")
   }
-  if (!.ggcl_is_number(lwd) || lwd <= 0) {
+  if (!.ggse_is_number(lwd) || lwd <= 0) {
     cli::cli_abort("{.arg lwd} must be a single positive number.")
   }
 
@@ -634,16 +637,12 @@ GuideAxisCluster <- ggplot2::ggproto(
 ## Clustering helpers
 ## ---------------------------------------------------------------------------
 
-.ggcl_is_number <- function(x) {
-  is.numeric(x) && length(x) == 1L && is.finite(x)
-}
-
 .ggcl_methods <- c("ward.D", "ward.D2", "single", "complete", "average",
                    "mcquitty", "median", "centroid")
 
 .ggcl_as_matrix <- function(data) {
   if (inherits(data, "hclust")) {
-    cli::cli_abort("Use {.arg hclust} instead of {.arg data} for an {.cls hclust} object.")
+    cli::cli_abort("Pass a numeric matrix here. For a precomputed tree use {.code guide_axis_cluster(hclust = hc)}.")
   }
   if (is.data.frame(data) || is.matrix(data)) {
     mat <- as.matrix(data)
@@ -692,6 +691,11 @@ GuideAxisCluster <- ggplot2::ggproto(
 #' Retrieve the dendrogram leaf order
 #'
 #' @inheritParams guide_axis_cluster
+#' @param data Numeric matrix or data frame with one named row per category.
+#' @examples
+#' scores <- rbind(A = c(1, 3), B = c(9, 8), C = c(2, 4))
+#' cluster_order(scores)
+#' cluster_order(scores, method = "average")
 #' @return A character vector of labels in dendrogram leaf order.
 #' @export
 cluster_order <- function(data, method = "complete") {
@@ -771,7 +775,7 @@ scale_x_cluster <- function(data = NULL,
     ## delegates to the theta axis there.  With `position = "top"` it only
     ## draws the labels here; the tree itself is injected above the panel.
     guide <- guide_axis_cluster(
-      data = data, hclust = info$hclust, height = height, col = col,
+      data = data, hclust = info$hclust, method = method, height = height, col = col,
       lwd = lwd, type = type, free = free, position = "bottom",
       map_data = .map_data, .tree_labels = info$labels,
       cluster_position = tree_pos,
@@ -916,7 +920,7 @@ scale_y_cluster <- function(data = NULL,
     aes_name <- if ("x" %in% names(key)) "x" else "y"
   }
   pos <- as.numeric(key[[aes_name]])
-  labels <- as.character(key$.label)
+  labels <- as.character(key$.value %||% key$.label)
   if (length(pos) == 0L || length(labels) == 0L) return(NULL)
 
   ## Category names used for matching the tree's leaves.  `params$labels` is a
@@ -1080,6 +1084,7 @@ scale_y_cluster <- function(data = NULL,
   g
 }
 
+#' @exportS3Method grid::makeContent
 makeContent.ggutils_cluster_tree <- function(x) {
   grid::setChildren(x, grid::gList(x$segments))
 }

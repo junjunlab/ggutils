@@ -117,7 +117,7 @@ device.  Set it when the automatic estimate produces too few tracks.}
 box.  \code{NULL} (the default) centres the text in the box, which keeps the
 leader lines aligned with the visual centre of the label.}
 
-\item{minor.ticks}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} Draw minor ticks,
+\item{minor.ticks}{\strong{Experimental.} Draw minor ticks,
 passed on to \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}}.}
 
 \item{cap, order, position, theme}{Passed on to \code{\link[ggplot2:guide_axis]{ggplot2::guide_axis()}}.}

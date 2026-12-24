@@ -14,7 +14,7 @@
 .ggcl_theta_break_angles <- function(pp) {
   view <- pp$theta
   if (is.null(view)) return(NULL)
-  breaks <- as.character(view$get_breaks())
+  breaks <- as.character(view$get_limits())
   if (length(breaks) < 2L) return(NULL)
   cr <- view$continuous_range
   if (is.null(cr) || length(cr) != 2L || !all(is.finite(cr)) ||
@@ -46,7 +46,7 @@
 .ggcl_ring_hclust_for_panel <- function(pp, spec) {
   view <- pp$theta
   if (is.null(view)) return(NULL)
-  breaks <- as.character(view$get_breaks())
+  breaks <- as.character(view$get_limits())
   hc <- NULL
   if (isTRUE(spec$free)) {
     parts <- strsplit(breaks[1], .ggcl_sep, fixed = TRUE)[[1]]
@@ -461,7 +461,7 @@
 .ggcl_r_break_positions <- function(pp) {
   view <- pp$r
   if (is.null(view)) return(NULL)
-  breaks <- as.character(view$get_breaks())
+  breaks <- as.character(view$get_limits())
   if (length(breaks) < 2L) return(NULL)
   cr <- view$continuous_range
   if (is.null(cr) || length(cr) != 2L || !all(is.finite(cr)) || diff(cr) == 0) {
@@ -473,7 +473,7 @@
 .ggcl_r_hclust_for_panel <- function(pp, spec) {
   view <- pp$r
   if (is.null(view)) return(NULL)
-  breaks <- as.character(view$get_breaks())
+  breaks <- as.character(view$get_limits())
   hc <- NULL
   if (isTRUE(spec$free)) {
     parts <- strsplit(breaks[1], .ggcl_sep, fixed = TRUE)[[1]]

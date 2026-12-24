@@ -1,8 +1,6 @@
 #' ggutils: Utilities for ggplot2
 #'
-#' Small, reusable helpers that plug into the usual `ggplot2` grammar -- no
-#' new geometry, no special data format -- so a plot keeps being a plot.
-#' Each helper solves one concrete problem and comes with runnable examples.
+#' Extend ggplot2 plots with guides, annotations and additional layouts.
 #'
 #' @section Main functions:
 #' * [guide_axis_smart()] -- readable labels on crowded discrete axes: pick the
@@ -16,7 +14,8 @@
 #' * [coord_spiral()], [scale_x_spiral_axis()], [scale_y_spiral_axis()] -- an
 #'   Archimedean spiral coordinate with matching angle and radial axes.
 #' * [anno_track()] and its elements [anno_rect()], [anno_point()],
-#'   [ggutils::anno_text()], [anno_segment()], [anno_triangle()] -- annotation tracks
+#'   [ggutils::anno_text()], [anno_segment()], [anno_triangle()],
+#'   [anno_bar()], [anno_tree()], [anno_plot()] and [ggutils::anno_zoom()] -- annotation tracks
 #'   beside the panel (top / bottom / left / right): each track gets its own
 #'   gtable row or column, elements take `aes()` mappings like layers, reuse
 #'   the plot's trained scales, aggregate groups and follow facets, free
@@ -43,10 +42,3 @@
 #' @importFrom rlang `%||%`
 #' @keywords internal
 NULL
-
-## ---------------------------------------------------------------------------
-## Package state
-## ---------------------------------------------------------------------------
-
-## Registered in .onLoad(); see zzz.R
-.ggse_env <- new.env(parent = emptyenv())

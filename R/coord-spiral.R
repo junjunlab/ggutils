@@ -9,10 +9,17 @@
 
 .ggspiral_deg <- function(x) x * pi / 180
 
-## Arc length of r = u + b, integrated from 0 to `u`: the antiderivative of
-## sqrt(u^2 + b^2) is (u * sqrt(u^2 + b^2) + b^2 * log(u + sqrt(u^2 + b^2))) / 2.
-.ggspiral_arclen <- function(u, b) {
-  (u * sqrt(u^2 + b^2) + b^2 * log(u + sqrt(u^2 + b^2))) / 2
+## Arc length primitive in units of the pitch per radian. Here u = r / gap.
+.ggspiral_arclen <- function(u) (u * sqrt(1 + u^2) + asinh(u)) / 2
+
+.ggspiral_fraction <- function(x, limits) {
+  if (diff(limits) == 0) return(ifelse(is.na(x), NA_real_, 0.5))
+  pmin(pmax((x - limits[1]) / diff(limits), 0), 1)
+}
+
+.ggspiral_y <- function(y, fr) {
+  f <- .ggspiral_fraction(y, fr$yr)
+  if (isTRUE(fr$reverse)) 1 - f else f
 }
 
 ## Panel parameters -> complete spiral description.  Computed once per panel,
@@ -49,15 +56,19 @@
 
 ## x (data scale) -> angle in radians
 .ggspiral_theta <- function(x, fr) {
-  f <- (x - fr$xr[1]) / (fr$xr[2] - fr$xr[1])
-  f <- pmin(pmax(f, 0), 1)
+  f <- .ggspiral_fraction(x, fr$xr)
   if (identical(fr$scale_by, "curve")) {
-    ## equal steps in arc length rather than equal steps in angle
-    grid <- seq(fr$theta0, fr$theta1, length.out = 256L)
-    u <- grid - fr$theta0
-    s <- .ggspiral_arclen(u, fr$gap)
-    return(stats::approx(s, grid, xout = fr$theta0 + f * utils::tail(s, 1),
-                         rule = 2)$y)
+    u0 <- fr$inner / fr$gap
+    u1 <- u0 + fr$theta1 - fr$theta0
+    s0 <- .ggspiral_arclen(u0)
+    target <- s0 + f * (.ggspiral_arclen(u1) - s0)
+    ## Invert the primitive along the inner edge with bounded Newton steps.
+    u <- sqrt(u0^2 + f * (u1^2 - u0^2))
+    for (i in seq_len(6L)) {
+      u <- u - (.ggspiral_arclen(u) - target) / sqrt(1 + u^2)
+      u <- pmin(pmax(u, u0), u1)
+    }
+    return(fr$theta0 + (u - u0))
   }
   fr$theta0 + f * (fr$theta1 - fr$theta0)
 }
@@ -77,37 +88,18 @@
   th
 }
 
-## Warp every position aesthetic, not just `x` and `y`.  ggplot2 hands the
-## layer data over in data scale, and layers such as `geom_segment()` and
-## `geom_rect()` carry extra columns (`xend`, `xmin`, `ymin`, ...).  Each of
-## them is paired with the row's `x` or `y` so that the point lands on the same
-## spiral as its neighbours; the edge between two warped points is still a
-## straight line, which is invisible as long as the segment is short.
+## A non-linear transform needs both coordinates of each endpoint.
 .ggspiral_transform_position <- function(data, fr) {
   if (is.null(data) || !nrow(data)) return(data)
-  x <- data$x
-  y <- data$y
-  if (is.null(x) && is.null(y)) return(data)
-
-  if (!is.null(x) && !is.null(y)) {
-    data$x <- .ggspiral_xy(x, y, fr)$x
-    data$y <- .ggspiral_xy(x, y, fr)$y
-  } else if (!is.null(x)) {
-    data$x <- .ggspiral_xy(x, rep(fr$yr[1], length(x)), fr)$x
-  } else {
-    data$y <- .ggspiral_xy(rep(fr$xr[1], length(y)), y, fr)$y
-  }
-
-  ## end points of a segment / corners of a rect
-  for (col in c("xend", "xmin", "xmax")) {
-    if (!is.null(data[[col]]) && !is.null(y)) {
-      data[[col]] <- .ggspiral_xy(data[[col]], y, fr)$x
-    }
-  }
-  for (col in c("yend", "ymin", "ymax")) {
-    if (!is.null(data[[col]]) && !is.null(x)) {
-      data[[col]] <- .ggspiral_xy(x, data[[col]], fr)$y
-    }
+  x <- data[["x"]] %||% fr$xr[1]
+  y <- data[["y"]] %||% fr$yr[1]
+  for (suffix in c("", "end", "min", "max")) {
+    a <- paste0("x", suffix)
+    b <- paste0("y", suffix)
+    if (is.null(data[[a]]) && is.null(data[[b]])) next
+    xy <- .ggspiral_xy(data[[a]] %||% x, data[[b]] %||% y, fr)
+    if (!is.null(data[[a]])) data[[a]] <- xy$x
+    if (!is.null(data[[b]])) data[[b]] <- xy$y
   }
   data
 }
@@ -115,10 +107,7 @@
 ## (x, y) in data scale -> (x, y) in panel npc
 .ggspiral_xy <- function(x, y, fr) {
   theta <- .ggspiral_theta(x, fr)
-  yf <- if (diff(fr$yr) == 0) rep(0.5, length(y)) else
-    (y - fr$yr[1]) / diff(fr$yr)
-  yf <- pmin(pmax(yf, 0), 1)
-  if (isTRUE(fr$reverse)) yf <- 1 - yf
+  yf <- .ggspiral_y(y, fr)
   r <- fr$inner + fr$gap * (theta - fr$theta0) + yf * fr$height
   sx <- sin(theta) * fr$dir
   sy <- cos(theta)
@@ -157,8 +146,8 @@
 #'   `gap` is the same knob the other way round, so pick whichever reads
 #'   better; `gap` wins when both are given.
 #' @param scale_by `"angle"` maps equal differences in x to equal differences
-#'   in angle; `"curve"` maps them to equal distances along the spiral curve.
-#' @param reverse Reverse the y direction inside the track?
+#'   in angle. `"curve"` gives equal arc lengths along the inner edge of the track.
+#' @param reverse Reverse the y direction for data, grid lines and ruler ticks.
 #' @param flip One or more of `"none"`, `"horizontal"`, `"vertical"`,
 #'   `"both"`; mirrors the whole spiral.
 #' @param labels Draw the x (angle) and y (radial) axis labels along the
@@ -212,26 +201,29 @@ coord_spiral <- function(start = 90, end = 360 * 3 + 90, turns = NULL,
   scale_by <- match.arg(scale_by)
   flip <- match.arg(flip, several.ok = TRUE)
   if ("none" %in% flip && length(flip) > 1L) flip <- "none"
+  if (!is.null(period) && (!.ggse_is_number(period) || period <= 0)) {
+    cli::cli_abort("{.arg period} must be a positive number.")
+  }
   if (!is.null(turns)) {
     if (!is.numeric(turns) || length(turns) != 1L || !is.finite(turns) || turns <= 0) {
       cli::cli_abort("{.arg turns} must be a single positive number.")
     }
     end <- start + 360 * turns
   }
-  if (!is.numeric(start) || !is.numeric(end) || end <= start) {
+  if (!.ggse_is_number(start) || !.ggse_is_number(end) || end <= start) {
     cli::cli_abort("{.arg start} and {.arg end} must be degrees with `end > start`.")
   }
   if (!is.null(gap)) {
-    if (!is.numeric(gap) || length(gap) != 1L || gap < 0 || gap >= 1) {
+    if (!.ggse_is_number(gap) || gap < 0 || gap >= 1) {
       cli::cli_abort("{.arg gap} must be a number in [0, 1).")
     }
     height <- 1 - gap
   }
-  if (!is.numeric(inner) || !is.numeric(outer) || outer <= inner ||
+  if (!.ggse_is_number(inner) || !.ggse_is_number(outer) || outer <= inner ||
       outer > 0.49 || inner < 0) {
     cli::cli_abort("{.arg inner}/{.arg outer} must satisfy `0 <= inner < outer <= 0.49`.")
   }
-  if (!is.numeric(height) || height <= 0 || height > 1) {
+  if (!.ggse_is_number(height) || height <= 0 || height > 1) {
     cli::cli_abort("{.arg height} must be a number between 0 and 1.")
   }
 
@@ -384,8 +376,7 @@ CoordSpiral <- ggplot2::ggproto("CoordSpiral", ggplot2::Coord,
     if (length(yr)) {
       gy <- line_el("panel.grid.major.y")
       if (!is.null(gy)) {
-        yf <- (yr - fr$yr[1]) / if (diff(fr$yr) == 0) 1 else diff(fr$yr)
-        yf <- pmin(pmax(yf, 0), 1)
+        yf <- .ggspiral_y(yr, fr)
         g <- grid::gList()
         for (i in seq_along(yf)) {
           p <- spiral_path(theta, r_in + yf[i] * fr$height)
@@ -561,7 +552,7 @@ CoordSpiral <- ggplot2::ggproto("CoordSpiral", ggplot2::Coord,
       gap <- min(0.0015, gap_npc * 0.5)
 
       if (length(yv)) {
-        yf <- pmin(pmax((yv - fr$yr[1]) / if (diff(fr$yr) == 0) 1 else diff(fr$yr), 0), 1)
+        yf <- .ggspiral_y(yv, fr)
         for (i in seq_along(ypos)) {
           ta <- ypos[[i]]$theta
           sgn <- ypos[[i]]$outward

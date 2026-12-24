@@ -14,12 +14,13 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
+  fig.retina = 1,
   collapse = TRUE,
   comment = "#>",
   dev = "ragg_png",
   fig.width = 10.67,
   fig.height = 6,
-  dpi = 150,
+  dpi = 120,
   out.width = "100%",
   fig.align = "center"
 )

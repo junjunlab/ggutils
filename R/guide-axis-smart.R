@@ -80,7 +80,7 @@
 #' @param hjust,vjust Horizontal/vertical justification of a label inside its
 #'   box.  `NULL` (the default) centres the text in the box, which keeps the
 #'   leader lines aligned with the visual centre of the label.
-#' @param minor.ticks `r lifecycle::badge("experimental")` Draw minor ticks,
+#' @param minor.ticks **Experimental.** Draw minor ticks,
 #'   passed on to [ggplot2::guide_axis()].
 #' @param cap,order,position,theme Passed on to [ggplot2::guide_axis()].
 #'
@@ -379,16 +379,7 @@ guide_axis_smart <- function(title = ggplot2::waiver(),
 
 ## ggplot2 >= 4.0 keeps `GuideAxisTheta` internal.  The radial branch reuses it
 ## so that the labels are placed and rotated exactly like `guide_axis_theta()`.
-.ggse_guide_theta <- function() {
-  ns <- asNamespace("ggplot2")
-  if (!exists("GuideAxisTheta", envir = ns, inherits = FALSE)) {
-    cli::cli_abort(c(
-      "This version of ggplot2 does not provide `GuideAxisTheta`.",
-      "i" = "`coord_radial()` support needs ggplot2 >= 4.0.0."
-    ))
-  }
-  get("GuideAxisTheta", envir = ns, inherits = FALSE)
-}
+.ggse_guide_theta <- function() .gg2_internal("GuideAxisTheta")
 
 ## Keep only the labels selected by `which` / `n` before the theta drawing is
 ## delegated to ggplot2.  `tick = "shown"` reuses the same selection for ticks.
@@ -615,8 +606,7 @@ GuideAxisSmart <- ggplot2::ggproto(
       }
       sel <- res
     } else if (is.numeric(res)) {
-      sel <- rep(FALSE, m)
-      sel[as.integer(res)] <- TRUE
+      return(.ggse_selection(res, labels, pos, n))
     } else {
       cli::cli_abort(
         "The function supplied to {.arg which} must return a logical or numeric vector."
@@ -634,8 +624,7 @@ GuideAxisSmart <- ggplot2::ggproto(
     }
     sel <- which
   } else if (is.numeric(which)) {
-    ii <- as.integer(which)
-    bad <- is.na(ii) | ii < 1L | ii > m
+    bad <- !is.finite(which) | which < 1 | which > m | which != trunc(which)
     if (any(bad)) {
       cli::cli_abort(c(
         "All indices in {.arg which} must be between 1 and {m}.",
@@ -643,7 +632,7 @@ GuideAxisSmart <- ggplot2::ggproto(
       ))
     }
     sel <- rep(FALSE, m)
-    sel[unique(ii)] <- TRUE
+    sel[unique(as.integer(which))] <- TRUE
   } else if (is.character(which)) {
     sel <- labels %in% which
     ## A faceted plot builds one guide per panel and every panel only holds a
@@ -653,6 +642,7 @@ GuideAxisSmart <- ggplot2::ggproto(
     cli::cli_abort("Unsupported {.arg which} specification.")
   }
 
+  if (anyNA(sel)) cli::cli_abort("{.arg which} must not contain {.code NA}.")
   if (!is.null(n) && sum(sel) > n) {
     cand <- which(sel)
     keep <- cand[unique(round(seq(1, length(cand), length.out = n)))]
@@ -675,21 +665,14 @@ GuideAxisSmart <- ggplot2::ggproto(
   if (total(seq_len(k)) <= capacity) {
     return(list(keep = cand, n = k))
   }
-  fits <- function(m) {
-    if (m <= 0L) {
-      return(TRUE)
-    }
-    ii <- unique(round(seq(1, k, length.out = m)))
-    total(ii) <= capacity
+  ## Even subsets are not nested. Bound the search by what the shortest
+  ## labels could fit, then check candidates from largest to smallest.
+  upper <- sum(cumsum(sort(widths + pad)) <= capacity)
+  for (m in rev(seq_len(upper))) {
+    ii <- round(seq(1, k, length.out = m))
+    if (total(ii) <= capacity) return(list(keep = cand[ii], n = m))
   }
-  lo <- 1L
-  hi <- k - 1L
-  while (lo < hi) {
-    mid <- (lo + hi + 1L) %/% 2L
-    if (fits(mid)) lo <- mid else hi <- mid - 1L
-  }
-  ii <- unique(round(seq(1, k, length.out = lo)))
-  list(keep = cand[ii], n = lo)
+  list(keep = integer(), n = 0L)
 }
 
 ## Choose the number of parallel tracks.
@@ -817,6 +800,7 @@ GuideAxisSmart <- ggplot2::ggproto(
     ## Pick the number of tracks that keeps the leader lines shortest without
     ## wasting space: labels that sit in a dense cluster are spread over
     ## several tracks instead of being pushed far along the axis.
+    if (!any(shown)) return(NULL)
     nrow_final <- .ggse_choose_tracks(
       pos       = pos[shown],
       widths    = box_along[shown] / panel_est,

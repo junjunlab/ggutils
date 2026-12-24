@@ -53,7 +53,7 @@
 .ggcl_plot_mapping <- function(plot) {
   mapping <- plot$mapping %||% ggplot2::aes()
   aes_all <- c("x", "y", "fill", "colour", "color", "size", "linewidth",
-               "alpha", "weight")
+               "alpha", "weight", "shape", "linetype", "label", "group")
   for (ly in plot$layers %||% list()) {
     ly_map <- ly$mapping %||% ggplot2::aes()
     for (a in aes_all) {
@@ -238,57 +238,52 @@
 ## merging only *adjacent* clusters: the leaf order is then the axis order, the
 ## layout is planar by construction, and `hc$order` is the identity.
 
-.ggcl_adjacent_dist <- function(mat, d, a, b, method) {
-  if (method == "single") {
-    min(d[a, b, drop = TRUE])
-  } else if (method == "complete") {
-    max(d[a, b, drop = TRUE])
-  } else if (method %in% c("ward.D", "ward.D2")) {
-    ca <- colMeans(mat[a, , drop = FALSE])
-    cb <- colMeans(mat[b, , drop = FALSE])
-    ## Ward: n_i n_j / (n_i + n_j) * squared centroid distance.
-    length(a) * length(b) / (length(a) + length(b)) * sum((ca - cb)^2)
-  } else {
-    mean(d[a, b, drop = TRUE])
-  }
-}
-
 .ggcl_ordered_hclust <- function(mat, method = "complete") {
+  method <- match.arg(method, .ggcl_methods)
   n <- nrow(mat)
-  labs <- rownames(mat)
-  if (is.null(labs)) labs <- as.character(seq_len(n))
+  labs <- rownames(mat) %||% as.character(seq_len(n))
   d <- as.matrix(stats::dist(mat))
-  clusters <- lapply(seq_len(n), function(i) i)   # leaves, in axis order
-  ids <- seq_len(n)                                # node id of each cluster
-  heights <- numeric(0)
+  if (any(!is.finite(d))) cli::cli_abort("Clustering needs finite distances.")
+  if (method == "ward.D2") d <- d^2
+  active <- seq_len(n)
+  ids <- -active
+  sizes <- rep(1, n)
+  heights <- numeric(n - 1L)
   merge <- matrix(0L, n - 1L, 2L)
-  next_id <- n + 1L
 
-  while (length(clusters) > 1L) {
-    k <- length(clusters)
-    dists <- vapply(seq_len(k - 1L), function(i) {
-      .ggcl_adjacent_dist(mat, d, clusters[[i]], clusters[[i + 1L]], method)
-    }, numeric(1))
-    i <- which.min(dists)
-    a <- clusters[[i]]
-    b <- clusters[[i + 1L]]
-    node <- next_id
-    next_id <- next_id + 1L
-    ## `hclust$merge` refers to earlier merges by their ROW number, not by an
-    ## arbitrary node id.
-    row <- node - n
-    merge[row, ] <- c(
-      if (length(a) == 1L) -a else ids[[i]],
-      if (length(b) == 1L) -b else ids[[i + 1L]]
+  ## Only adjacent pairs compete. Update the surviving row and column
+  ## using the Lance-Williams recurrence for the requested linkage.
+  for (row in seq_len(n - 1L)) {
+    k <- length(active)
+    i <- which.min(d[cbind(active[-k], active[-1L])])
+    a <- active[i]
+    b <- active[i + 1L]
+    merge[row, ] <- ids[c(a, b)]
+    ab <- d[a, b]
+    heights[row] <- if (method == "ward.D2") sqrt(ab) else ab
+    others <- active[-c(i, i + 1L)]
+    da <- d[a, others]
+    db <- d[b, others]
+    na <- sizes[a]
+    nb <- sizes[b]
+    nc <- sizes[others]
+    total <- na + nb
+    updated <- switch(method,
+      single = pmin(da, db),
+      complete = pmax(da, db),
+      average = (na * da + nb * db) / total,
+      mcquitty = (da + db) / 2,
+      median = (da + db) / 2 - ab / 4,
+      centroid = (na * da + nb * db - na * nb * ab / total) / total,
+      ward.D = , ward.D2 =
+        ((na + nc) * da + (nb + nc) * db - nc * ab) / (total + nc)
     )
-    heights[row] <- dists[[i]]
-    clusters[[i]] <- c(a, b)
-    ids[[i]] <- row
-    clusters[[i + 1L]] <- NULL
-    ids <- ids[-(i + 1L)]
+    d[a, others] <- updated
+    d[others, a] <- updated
+    ids[a] <- row
+    sizes[a] <- total
+    active <- active[-(i + 1L)]
   }
-  ## hclust relies on non-decreasing heights.
-  if (length(heights) > 1L) heights <- cummax(heights)
   structure(
     list(merge = merge, height = heights, order = seq_len(n),
          labels = labs, method = method, dist.method = "euclidean"),
@@ -374,26 +369,9 @@
   ## Everything the gtable stage needs to draw the tree where `position` asks
   ## for it.  The tree no longer travels through the axis guide when it has to
   ## sit away from the labels, so the spec carries the clustering itself.
-  hc <- tryCatch(
-    stats::hclust(stats::dist(derived$mat), method = p$method %||% "complete"),
-    error = function(e) NULL
-  )
-  attr(scale, "ggcl_spec") <- list(
-    axis = object$axis,
-    position = p$tree_position %||% p$position,
-    height = p$height %||% 1,
-    col = p$col %||% "black",
-    lwd = p$lwd %||% 0.7,
-    type = as.character(p$type %||% "rectangle")[[1]],
-    free = isTRUE(p$free),
-    method = p$method %||% "complete",
-    strip_side = as.character(p$strip_side %||% "below")[[1]],
-    ring_gap = p$ring_gap,
-    draw_in_guide = identical(object$axis, "x") &&
-      !identical(p$tree_position %||% p$position, "top"),
-    hclust = hc,
-    panel_hclust = if (is.null(rekey)) NULL else rekey$panel_hclust
-  )
-  ## `data` may have been re-keyed for free facets; the plot has to use it too.
+  spec <- attr(scale, "ggcl_spec")
+  spec$panel_hclust <- rekey$panel_hclust
+  if (!is.null(rekey)) spec$mat <- NULL
+  attr(scale, "ggcl_spec") <- spec
   list(scale = scale, data = data, rekeyed = !is.null(rekey))
 }

@@ -51,6 +51,7 @@
 }
 
 ## grid's S3 method for the custom grob class; registered in .onLoad().
+#' @exportS3Method grid::makeContent
 makeContent.ggse_smart_labels <- function(x) {
   style <- x$style
   n_labels <- length(x$labels)
@@ -84,7 +85,6 @@ makeContent.ggse_smart_labels <- function(x) {
 
   ## Sizes normalised to the viewport.
   box_along_npc <- x$box_along / along_cm
-  box_across_npc <- x$box_across / across_cm
   pad_npc <- x$pad_cm / along_cm
   nrow <- as.integer(x$nrow)
 
@@ -177,10 +177,11 @@ makeContent.ggse_smart_labels <- function(x) {
     }
   }
 
+  labels <- x$labels[keep]
   text_grobs <- lapply(seq_along(rows), function(i) {
     xy <- to_xy(anchor_along[i], anchor_across[i])
     grid::textGrob(
-      label = x$labels[keep][i],
+      label = labels[i],
       x     = xy$x,
       y     = xy$y,
       rot   = angle,
@@ -213,35 +214,18 @@ makeContent.ggse_smart_labels <- function(x) {
     d1 <- d_seg / 3
     d2 <- d_seg * (2 / 3)
 
-    a_start <- c()
-    c_start <- c()
-    a_end <- c()
-    c_end <- c()
-
-    add_seg <- function(a0_, c0_, a1_, c1_) {
-      a_start <<- c(a_start, a0_)
-      c_start <<- c(c_start, c0_)
-      a_end <<- c(a_end, a1_)
-      c_end <<- c(c_end, c1_)
+    if (identical(style_conn, "straight")) {
+      a_start <- a0
+      c_start <- rep(near, length(a0))
+      a_end <- center
+      c_end <- near + outward * d_seg
+    } else {
+      bend <- if (identical(style_conn, "elbow")) d2 else d1
+      a_start <- as.vector(rbind(a0, a0, center))
+      a_end <- as.vector(rbind(a0, center, center))
+      c_start <- near + outward * as.vector(rbind(numeric(length(a0)), bend, d2))
+      c_end <- near + outward * as.vector(rbind(bend, d2, d_seg))
     }
-
-    for (i in seq_along(rows)) {
-      ai <- a0[i]
-      hi <- center[i]
-      if (identical(style_conn, "straight")) {
-        add_seg(ai, near, hi, near + outward * d_seg[i])
-      } else if (identical(style_conn, "elbow")) {
-        add_seg(ai, near, ai, near + outward * d2[i])
-        add_seg(ai, near + outward * d2[i], hi, near + outward * d2[i])
-        add_seg(hi, near + outward * d2[i], hi, near + outward * d_seg[i])
-      } else {
-        ## "diagonal": stub, diagonal, stub
-        add_seg(ai, near, ai, near + outward * d1[i])
-        add_seg(ai, near + outward * d1[i], hi, near + outward * d2[i])
-        add_seg(hi, near + outward * d2[i], hi, near + outward * d_seg[i])
-      }
-    }
-
     if (length(a_start) > 0L) {
       start_xy <- to_xy(a_start, c_start)
       end_xy <- to_xy(a_end, c_end)

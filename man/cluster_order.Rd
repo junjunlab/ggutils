@@ -7,11 +7,7 @@
 cluster_order(data, method = "complete")
 }
 \arguments{
-\item{data}{A numeric matrix or data frame whose rows are the categorical
-levels to cluster (\code{rownames()} give the labels) and whose columns are the
-features used for clustering.  Alternatively an \code{hclust} object, or —
-for \code{\link[=scale_x_cluster]{scale_x_cluster()}} / \code{\link[=scale_y_cluster]{scale_y_cluster()}} — omitted, in which case the
-matrix is derived from the plot's own data (see Details).}
+\item{data}{Numeric matrix or data frame with one named row per category.}
 
 \item{method}{Clustering method passed to \code{\link[stats:hclust]{stats::hclust()}}.  One of
 \code{"ward.D"}, \code{"ward.D2"}, \code{"single"}, \code{"complete"}, \code{"average"},
@@ -22,4 +18,9 @@ A character vector of labels in dendrogram leaf order.
 }
 \description{
 Retrieve the dendrogram leaf order
+}
+\examples{
+scores <- rbind(A = c(1, 3), B = c(9, 8), C = c(2, 4))
+cluster_order(scores)
+cluster_order(scores, method = "average")
 }

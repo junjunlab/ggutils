@@ -10,13 +10,12 @@
 # 用法：Rscript inst/examples/10-facets.R [输出目录]
 # ============================================================================
 
-.libPaths(c(".Rlib", .libPaths()))
 suppressPackageStartupMessages({
   library(ggplot2)
   library(ggutils)
 })
 
-outdir <- if (length(commandArgs(TRUE)) >= 1L) commandArgs(TRUE)[1] else tempdir()
+outdir <- if (length(commandArgs(TRUE)) >= 1L) commandArgs(TRUE)[1] else Sys.getenv("ggutils_FIG_DIR", unset = file.path(tempdir(), "ggutils-examples"))
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 base_theme <- theme_grey(base_size = 11)

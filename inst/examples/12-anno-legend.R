@@ -4,6 +4,9 @@
 suppressMessages(library(ggplot2))
 library(ggutils)
 
+out_dir <- Sys.getenv("ggutils_FIG_DIR", unset = file.path(tempdir(), "ggutils-examples"))
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
 ## 1. three stacked annotation layers with three different groupings:
 ##    blocks grouped by pathway  -> fill legend (rectangle keys)
 ##    points grouped by stage    -> shape legend (point keys)
@@ -29,7 +32,7 @@ p1 <- p +
                show.legend = TRUE)) +
   anno_track("bottom", height = 0.7,
     anno_point(aes(colour = response), size = 3, show.legend = TRUE))
-ggsave("anno-legend-01-three-layers.png", p1, width = 8.2, height = 5.2,
+ggsave(file.path(out_dir, "anno-legend-01-three-layers.png"), p1, width = 8.2, height = 5.2,
        dpi = 150)
 
 ## 2. the same grouping mapped to fill (blocks) and colour (points) shares
@@ -47,7 +50,7 @@ p2 <- ggplot(d2, aes(cat, value)) +
     anno_rect(aes(fill = group), width = 0.85, show.legend = TRUE)) +
   anno_track("bottom", height = 0.6,
     anno_point(aes(colour = group), size = 3, show.legend = TRUE))
-ggsave("anno-legend-02-merged.png", p2, width = 7.2, height = 4.6,
+ggsave(file.path(out_dir, "anno-legend-02-merged.png"), p2, width = 7.2, height = 4.6,
        dpi = 150)
 
 ## 3. manual colour vectors (no aes() mapping): `group` labels the keys and
@@ -69,5 +72,5 @@ p3 <- ggplot(d3, aes(cat, value)) +
       linewidth = 0.7, width = 0.8, show.legend = TRUE
     )
   )
-ggsave("anno-legend-03-manual.png", p3, width = 7.2, height = 4.6,
+ggsave(file.path(out_dir, "anno-legend-03-manual.png"), p3, width = 7.2, height = 4.6,
        dpi = 150)

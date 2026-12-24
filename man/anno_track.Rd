@@ -22,14 +22,16 @@ anno_track(
 
 \item{...}{Annotation elements created by \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}},
 \code{\link[=anno_bar]{anno_bar()}}, \code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}},
-\code{\link[=anno_tree]{anno_tree()}} or \code{\link[=anno_plot]{anno_plot()}}.  They are drawn in the order given.}
+\code{\link[=anno_tree]{anno_tree()}}, \code{\link[=anno_plot]{anno_plot()}} or \code{\link[=anno_zoom]{anno_zoom()}}.  They are drawn in the order given.}
 
 \item{height}{Thickness of the track in cm (perpendicular to the axis).}
 
 \item{gap}{Distance between the panel and the track in cm.}
 
 \item{panel}{Facet value(s) to annotate, e.g. \code{panel = "cell type1"}.
-\code{NULL} (default) annotates every panel.  Ignored on an unfacetted plot.}
+An unnamed vector matches any facet value. Named conditions such as
+\code{c(row = "A", col = "B")} must all match. A named list allows several
+values per dimension. \code{NULL} selects all panels. Ignored without facets.}
 
 \item{place}{Where to place the track relative to the axis labels of that
 side: \code{"inside"} (default) inserts a new row / column between the panel
@@ -52,8 +54,16 @@ An object of class \code{ggutils_anno_track} to be added to a ggplot with
 \description{
 \code{anno_track()} adds a row or column of annotations next to the panel:
 \code{"top"} and \code{"bottom"} tracks align to the horizontal axis, \code{"left"} and
-\code{"right"} tracks align to the vertical axis.  The track gets its own gtable
-row / column, so it is never clipped and never overlaps the axis labels.
+\code{"right"} tracks align to the vertical axis. Tracks occupy their own row
+or column unless \code{place = "orig"} overlays the original axis labels.
+}
+\details{
+A data frame containing facet columns is subset by panel before matching
+categories. Omit those columns to share the same annotation table across
+panels. Give positions in original data units, including on log scales.
+Hiding an axis break does not remove the corresponding category.
+Cross-panel groups need \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_segment]{anno_segment()}} or \code{\link[=anno_point]{anno_point()}}
+and a separate track. Radial coordinates do not support side tracks.
 }
 \examples{
 library(ggplot2)
@@ -103,7 +113,7 @@ p + anno_track("bottom", height = 0.5, place = "orig",
 \seealso{
 \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}}, \code{\link[=anno_bar]{anno_bar()}}, \code{\link[=anno_text]{anno_text()}},
 \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}}, \code{\link[=anno_tree]{anno_tree()}}, \code{\link[=anno_plot]{anno_plot()}},
-\code{\link[ComplexHeatmap:anno_zoom]{ComplexHeatmap::anno_zoom()}}
+\code{\link[=anno_zoom]{anno_zoom()}}
 
 Other annotation tracks: 
 \code{\link{anno_bar}()},

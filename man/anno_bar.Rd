@@ -24,10 +24,10 @@ anno_bar(
 )
 }
 \arguments{
-\item{mapping}{Optional aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.
-\code{fill}, \code{colour}, \code{linewidth}, \code{linetype} and \code{alpha} are understood.  The
-positional key defaults to the plot's own axis mapping, so
-\code{anno_rect(aes(fill = group))} colours every category by \code{group}.}
+\item{mapping}{Optional mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}. The
+positional key defaults to the corresponding axis of the plot.
+Map \code{value} to a numeric length and optionally map \code{fill},
+\code{colour}, \code{linewidth}, \code{linetype} or \code{alpha}.}
 
 \item{data}{Optional data frame to take the mapped columns from.  Defaults
 to the plot data.}
@@ -43,8 +43,8 @@ Values must be non-negative.}
 (default) uses the largest \code{value} in the panel; values above \code{max} are
 clipped to the full thickness.}
 
-\item{width}{Width of each block in data units (one category = 1 on a
-discrete axis).}
+\item{width}{Width in scale units. One category occupies one unit on
+a discrete axis. Continuous widths use the transformed axis units.}
 
 \item{fill, colour, linewidth, linetype, alpha}{Bar fill, outline and
 transparency; these support \code{aes()} mappings like \code{\link[=anno_rect]{anno_rect()}}.}
@@ -53,10 +53,7 @@ transparency; these support \code{aes()} mappings like \code{\link[=anno_rect]{a
 (next to the panel, growing outwards), \code{"far"} (far edge, growing towards
 the panel) or \code{"center"} (centred on the track).}
 
-\item{group}{Aggregate categories into one block per group.  \code{TRUE} uses
-the plot's mapped \code{colour} / \code{fill} / \code{group} column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).}
+\item{group}{Grouping for manual legend keys. Each position keeps its own bar.}
 
 \item{inherit}{Whether to reuse the plot's trained scale for the same
 mapped column.  \code{"auto"} (default) reuses it only when the plot maps the
@@ -84,13 +81,14 @@ library(ggplot2)
 df <- data.frame(cat = factor(paste0("C", 1:6)), value = c(3, 6, 2, 8, 5, 1),
                  group = rep(c("g1", "g2"), each = 3))
 p <- ggplot(df, aes(cat, value)) + geom_col()
-p + anno_track("right", height = 1.2,
+p + anno_track("top", anno_bar(aes(value = value, fill = group)))
+p + anno_track("bottom", height = 1.2,
   anno_bar(aes(fill = group), value = c(1, 3, 2, 6, 4, 5),
            max = 6, width = 0.7)
 )
 }
 \seealso{
-\code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}}, \code{\link[ComplexHeatmap:anno_text]{ComplexHeatmap::anno_text()}}
+\code{\link[=anno_track]{anno_track()}}, \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}}, \code{\link[=anno_text]{anno_text()}}
 
 Other annotation tracks: 
 \code{\link{anno_plot}()},

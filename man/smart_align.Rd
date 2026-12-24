@@ -4,7 +4,7 @@
 \alias{smart_align}
 \title{One-dimensional label-box de-overlap packing (a \code{smartAlign()} port)}
 \usage{
-smart_align(start, end, range = range(c(start, end)))
+smart_align(start, end, range = base::range(c(start, end)))
 }
 \arguments{
 \item{start, end}{Numeric vectors giving the left and right end of each label

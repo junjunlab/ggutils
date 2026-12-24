@@ -6,9 +6,7 @@
 \alias{ggutils-package}
 \title{ggutils: Utilities for ggplot2}
 \description{
-Small, reusable helpers that plug into the usual \code{ggplot2} grammar -- no
-new geometry, no special data format -- so a plot keeps being a plot.
-Each helper solves one concrete problem and comes with runnable examples.
+Extend ggplot2 plots with guides, annotations and additional layouts.
 }
 \section{Main functions}{
 
@@ -24,7 +22,8 @@ next to it (also on \code{coord_radial()} plots and per free facet).
 \item \code{\link[=coord_spiral]{coord_spiral()}}, \code{\link[=scale_x_spiral_axis]{scale_x_spiral_axis()}}, \code{\link[=scale_y_spiral_axis]{scale_y_spiral_axis()}} -- an
 Archimedean spiral coordinate with matching angle and radial axes.
 \item \code{\link[=anno_track]{anno_track()}} and its elements \code{\link[=anno_rect]{anno_rect()}}, \code{\link[=anno_point]{anno_point()}},
-\code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}} -- annotation tracks
+\code{\link[=anno_text]{anno_text()}}, \code{\link[=anno_segment]{anno_segment()}}, \code{\link[=anno_triangle]{anno_triangle()}},
+\code{\link[=anno_bar]{anno_bar()}}, \code{\link[=anno_tree]{anno_tree()}}, \code{\link[=anno_plot]{anno_plot()}} and \code{\link[=anno_zoom]{anno_zoom()}} -- annotation tracks
 beside the panel (top / bottom / left / right): each track gets its own
 gtable row or column, elements take \code{aes()} mappings like layers, reuse
 the plot's trained scales, aggregate groups and follow facets, free

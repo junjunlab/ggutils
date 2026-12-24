@@ -57,9 +57,9 @@ better; \code{gap} wins when both are given.}
 distance (0 to 1). \code{gap = 0.3} is the same as \code{height = 0.7}.}
 
 \item{scale_by}{\code{"angle"} maps equal differences in x to equal differences
-in angle; \code{"curve"} maps them to equal distances along the spiral curve.}
+in angle. \code{"curve"} gives equal arc lengths along the inner edge of the track.}
 
-\item{reverse}{Reverse the y direction inside the track?}
+\item{reverse}{Reverse the y direction for data, grid lines and ruler ticks.}
 
 \item{flip}{One or more of \code{"none"}, \code{"horizontal"}, \code{"vertical"},
 \code{"both"}; mirrors the whole spiral.}

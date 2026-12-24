@@ -44,8 +44,8 @@ to the plot data.}
 names).  \code{x} is used by \code{"top"} / \code{"bottom"} tracks, \code{y} by \code{"left"} /
 \code{"right"} tracks.  When omitted the plot's axis mapping is used.}
 
-\item{width}{Width of each block in data units (one category = 1 on a
-discrete axis).}
+\item{width}{Width in scale units. One category occupies one unit on
+a discrete axis. Continuous widths use the transformed axis units.}
 
 \item{height}{Fraction (0-1) of the track thickness the block occupies.}
 
@@ -59,8 +59,8 @@ shorter side).}
 
 \item{group}{Aggregate categories into one block per group.  \code{TRUE} uses
 the plot's mapped \code{colour} / \code{fill} / \code{group} column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).}
+aggregates by that column.  Aggregation is only applied to rectangles,
+segments and text. Points and bars retain one mark per category.}
 
 \item{inherit}{Whether to reuse the plot's trained scale for the same
 mapped column.  \code{"auto"} (default) reuses it only when the plot maps the

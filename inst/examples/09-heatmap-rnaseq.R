@@ -14,13 +14,12 @@
 # 用法：Rscript inst/examples/09-heatmap-rnaseq.R [输出目录]
 # ============================================================================
 
-.libPaths(c(".Rlib", .libPaths()))
 suppressPackageStartupMessages({
   library(ggplot2)
   library(ggutils)
 })
 
-outdir <- if (length(commandArgs(TRUE)) >= 1L) commandArgs(TRUE)[1] else tempdir()
+outdir <- if (length(commandArgs(TRUE)) >= 1L) commandArgs(TRUE)[1] else Sys.getenv("ggutils_FIG_DIR", unset = file.path(tempdir(), "ggutils-examples"))
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 data(airway_heatmap, package = "ggutils")

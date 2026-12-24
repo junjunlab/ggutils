@@ -6,7 +6,8 @@
 .docs-scratch/
 .qa-scratch/
 .Rlib/
-/figures/
+/figures/*
+!/figures/validation/
 /docs/
 /pkgdown/
 Rplots.pdf

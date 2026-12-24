@@ -57,7 +57,7 @@
 #'
 #' # when the widths exceed the range it falls back to a proportional spread
 #' box_arrange(c(0.1, 0.2, 0.3), c(0.6, 0.7, 0.8), c(0, 1))
-box_arrange <- function(start, end, range = range(c(start, end))) {
+box_arrange <- function(start, end, range = base::range(c(start, end))) {
   start <- as.numeric(start)
   end <- as.numeric(end)
   .sa_check_numeric(start, "start")
@@ -65,7 +65,7 @@ box_arrange <- function(start, end, range = range(c(start, end))) {
   if (length(start) != length(end)) {
     cli::cli_abort("{.arg start} and {.arg end} must have the same length ({length(start)} vs {length(end)}).")
   }
-  .sa_check_range(range)
+  if (length(start) || !missing(range)) .sa_check_range(range)
 
   n <- length(start)
   if (n == 0L) {
@@ -230,18 +230,15 @@ box_arrange <- function(start, end, range = range(c(start, end))) {
   rank_in_sorted <- rank(mid, ties.method = "first")
 
   # 依中点次序构造重叠 cluster
-  cl <- list(.ba_cluster_add_boxes(.ba_cluster_new(), boxes[1]))
-  i_cluster <- 1L
-  for (i in seq_len(n)[-1]) {
-    if (.ba_overlap(cl[[i_cluster]]$start, cl[[i_cluster]]$end, boxes[[i]]$start, boxes[[i]]$end)) {
-      cl[[i_cluster]] <- .ba_cluster_add_boxes(cl[[i_cluster]], boxes[i])
-    } else {
-      i_cluster <- i_cluster + 1L
-      cl[[i_cluster]] <- .ba_cluster_add_boxes(.ba_cluster_new(), boxes[i])
-    }
-  }
-
-  # 与 BoxArrange$initialize() 相同的调用序列
+  ## Collect runs first. Repeatedly appending to a dense cluster copies
+  ## and re-scans every previous box.
+  starts <- start[ord]
+  ends <- end[ord]
+  runs <- cumsum(c(TRUE, starts[-1L] > cummax(ends)[-n]))
+  cl <- lapply(split(boxes, runs), function(group) {
+    .ba_cluster_add_boxes(.ba_cluster_new(), group)
+  })
+  names(cl) <- NULL
   cl <- lapply(cl, .ba_cluster_flatten, range = range)
   cl <- .ba_merge(cl, range)
   cl <- .ba_adjust_to_range(cl, range)

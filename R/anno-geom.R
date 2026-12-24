@@ -30,7 +30,7 @@ GeomAnnoPoint <- ggplot2::ggproto(
     shape = 19, size = 2.5, colour = "black", fill = NA, alpha = NA,
     stroke = 0.5
   ),
-  draw_key = ggplot2::draw_key_blank,
+  draw_key = ggplot2::draw_key_point,
   draw_panel = function(data, panel_params, coord, use_palette = FALSE) {
     coords <- coord$transform(data, panel_params)
     n <- nrow(coords)
@@ -64,8 +64,8 @@ GeomAnnoPoint <- ggplot2::ggproto(
 #' @param data Data frame for `mapping`.
 #' @param x,y Explicit positions (vectors recycled to a common length).  When
 #'   given they are used as data columns and mapped to `x` / `y`.
-#' @param size Point size in mm.
-#' @param shape Point shape (ggplot2 shape code).
+#' @param size Point size in mm. An explicit constant overrides a mapped size.
+#' @param shape Point shape code. Omit it to use a mapped shape.
 #' @param colour,fill,alpha Constant aesthetics.  When `colour` is omitted and
 #'   not mapped, points take the default discrete palette in row order.
 #' @param ... Passed on to [ggplot2::layer()].
@@ -103,8 +103,9 @@ geom_anno_point <- function(mapping = NULL, data = NULL, x = NULL, y = NULL,
   if (is.null(mapping)) mapping <- ggplot2::aes()
   has_colour_map <- !is.null(mapping$colour) || !is.null(mapping$color)
   use_palette <- is.null(colour) && !has_colour_map
-  params <- list(size = size, shape = shape, na.rm = na.rm,
-                 use_palette = use_palette)
+  params <- list(na.rm = na.rm, use_palette = use_palette)
+  if (!missing(size)) params$size <- size
+  if (!missing(shape)) params$shape <- shape
   if (!is.null(colour)) params$colour <- colour
   if (!is.null(fill)) params$fill <- fill
   if (!is.null(alpha)) params$alpha <- alpha
@@ -161,6 +162,7 @@ GeomAnnoRect <- ggplot2::ggproto(
   }
 )
 
+#' @exportS3Method grid::makeContent
 makeContent.ggutils_anno_roundrect <- function(x) {
   w_cm <- grid::convertWidth(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
   h_cm <- grid::convertHeight(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
@@ -311,6 +313,7 @@ GeomAnnoSegment <- ggplot2::ggproto(
   }
 )
 
+#' @exportS3Method grid::makeContent
 makeContent.ggutils_anno_bracket <- function(x) {
   w_cm <- grid::convertWidth(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
   h_cm <- grid::convertHeight(grid::unit(1, "npc"), "cm", valueOnly = TRUE)
@@ -513,10 +516,11 @@ geom_anno_text <- function(mapping = NULL, data = NULL,
       "Supply a {.arg mapping} with {.code x}, {.code y} and {.code label}, or explicit positions and {.arg label}."
     )
   }
-  params <- list(
-    size = size, angle = angle, hjust = hjust, vjust = vjust,
-    na.rm = na.rm
-  )
+  params <- list(na.rm = na.rm)
+  if (!missing(size)) params$size <- size
+  if (!missing(angle)) params$angle <- angle
+  if (!missing(hjust)) params$hjust <- hjust
+  if (!missing(vjust)) params$vjust <- vjust
   if (!is.null(colour)) params$colour <- colour
   if (!is.null(family)) params$family <- family
   if (!is.null(fontface)) params$fontface <- fontface

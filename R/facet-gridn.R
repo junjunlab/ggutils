@@ -142,7 +142,7 @@ FacetGridN <- ggplot2::ggproto("FacetGridN", ggplot2::FacetGrid,
   ## (one scale per column / row); pointing them at `PANEL` is what makes every
   ## cell independent.
   compute_layout = function(self, data, params) {
-    layout <- ggproto_parent(ggplot2::FacetGrid, self)$compute_layout(data, params)
+    layout <- ggplot2::ggproto_parent(ggplot2::FacetGrid, self)$compute_layout(data, params)
     if (isTRUE(params$per_panel$x)) {
       layout$SCALE_X <- as.integer(layout$PANEL)
     }

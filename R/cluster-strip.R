@@ -392,7 +392,7 @@ ggplot_add.ggutils_cluster_scale <- function(object, plot, ...) {
   }
   view <- if (identical(side, "top")) pp[[panel]]$x else pp[[panel]]$y
   if (is.null(view)) return(grid::nullGrob())
-  brks <- as.character(view$get_breaks())
+  brks <- as.character(view$get_limits())
   if (length(brks) < 2L) return(grid::nullGrob())
 
   cr <- view$continuous_range

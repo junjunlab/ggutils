@@ -1,6 +1,9 @@
 ---
 title: "Annotation tracks"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
 vignette: >
   %\VignetteIndexEntry{Annotation tracks}
   %\VignetteEngine{knitr::rmarkdown}
@@ -9,6 +12,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
+  fig.retina = 1,
   collapse = TRUE,
   comment = "#>",
   fig.width = 7.5,
@@ -45,17 +49,27 @@ div.sourceCode {
 
 # Overview
 
+| Task | Start here |
+|---|---|
+| Position and stack tracks | [Track parameters](#track-options) |
+| Show values or a tree | [Bars](#bar-track) and [dendrograms](#tree-track) |
+| Add a plot or enlarge a region | [Embedded plots](#embedded-plots) and [zoomed insets](#zoomed-insets) |
+| Draw inside the data panel | [In-panel annotations](#in-panel-annotations) |
+| Select or connect panels | [Facets](#facets) |
+
+
 `anno_track()` adds a row or a column of annotations **beside the panel**:
 `"top"` / `"bottom"` tracks align to the horizontal axis, `"left"` / `"right"`
-tracks align to the vertical axis.  The track is a real gtable row or column,
-so it is never clipped and never overlaps the axis labels.
+tracks align to the vertical axis.  Each track gets a gtable row or column
+unless `place = "orig"` draws the annotation over the axis labels.
 
 A track is built in two steps:
 
 1. `anno_track()` creates the track: where it goes, how thick it is, which
    facets it annotates.
 2. Annotation **elements** (`anno_rect()`, `anno_point()`, `anno_text()`,
-   `anno_segment()`, `anno_triangle()`, `anno_plot()`) are passed to
+   `anno_segment()`, `anno_triangle()`, `anno_bar()`, `anno_tree()`,
+   `anno_plot()` and `anno_zoom()`) are passed to
    `anno_track()` and describe what is drawn inside it.
 
 ```{r quick-start}
@@ -82,7 +96,7 @@ Read this plot from the inside out:
   the bar colours.  `width` is the block width in data units (one category is
   1 on a discrete axis).
 
-# Track parameters: `anno_track()`
+# Track parameters: `anno_track()` {#track-options}
 
 | argument | meaning |
 |---|---|
@@ -293,7 +307,11 @@ p_rot + anno_track("bottom", height = 0.6,
 )
 ```
 
-## `anno_bar()`: bars
+## `anno_bar()`: bars {#bar-track}
+
+Use `anno_bar(aes(value = score))` to draw a non-negative numeric column.
+Set a common `max` when comparing lengths across panels.
+
 
 Draws one variable-length bar per category inside a track.  On `"left"` /
 `"right"` tracks bars grow horizontally; on `"top"` / `"bottom"` tracks they
@@ -318,7 +336,7 @@ p +
              direction = "far", fill = "#4C78A8"))
 ```
 
-## `anno_tree()`: dendrograms
+## `anno_tree()`: dendrograms {#tree-track}
 
 Draws a hierarchical clustering dendrogram inside a track.  Unlike
 `scale_x_cluster()` / `scale_y_cluster()`, the tree is a **track element**: it
@@ -639,7 +657,7 @@ p2 +
                   fill_cols = c("steelblue", "white", "firebrick")))
 ```
 
-## `anno_plot()`: embedded plots
+## `anno_plot()`: embedded plots {#embedded-plots}
 
 `anno_plot()` embeds an existing plot object into the track cell.  The object
 keeps its own theme, axes, background and labels; `anno_track(height = ...)`
@@ -691,7 +709,7 @@ p2 +
   )
 ```
 
-## `anno_zoom()`: zoomed insets
+## `anno_zoom()`: zoomed insets {#zoomed-insets}
 
 `anno_zoom()` is an annotation element for `anno_track()`: it magnifies a
 data rectangle (`xlim` / `ylim`) of the main plot inside the track cell and
@@ -913,6 +931,11 @@ The rectangles span the three categories of each group; the text labels are
 aggregated the same way and take the group name as their default label.
 
 # Coordinates
+
+Use original data values on transformed axes. For example, on
+`scale_y_log10()` pass `y = c(1, 10, 100)`. Tick labels can be hidden
+with `breaks = NULL` without removing categories from a track.
+
 
 ## Continuous axes
 
@@ -1629,6 +1652,12 @@ palette in row order; mapped aesthetics work as in any layer, e.g.
 `geom_anno_point(data = df, aes(x = x, y = y, colour = g))`.
 
 # Facets
+
+A named selector such as `panel = c(grp = "G1", treat = "T1")` matches both
+conditions. An unnamed vector matches any supplied value. Include facet
+columns in the annotation data when the same category needs a different
+label in each panel. A table without those columns is shared across panels.
+
 
 Every track is resolved panel by panel, so `facet_wrap()` / `facet_grid()` with
 free scales work directly.  `panel =` restricts a track to one facet value.

@@ -28,9 +28,9 @@ are required, \code{colour}, \code{fill}, \code{shape}, \code{size}, \code{alpha
 \item{x, y}{Explicit positions (vectors recycled to a common length).  When
 given they are used as data columns and mapped to \code{x} / \code{y}.}
 
-\item{size}{Point size in mm.}
+\item{size}{Point size in mm. An explicit constant overrides a mapped size.}
 
-\item{shape}{Point shape (ggplot2 shape code).}
+\item{shape}{Point shape code. Omit it to use a mapped shape.}
 
 \item{colour, fill, alpha}{Constant aesthetics.  When \code{colour} is omitted and
 not mapped, points take the default discrete palette in row order.}

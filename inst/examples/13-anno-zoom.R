@@ -7,6 +7,9 @@
 suppressMessages(library(ggplot2))
 library(ggutils)
 
+out_dir <- Sys.getenv("ggutils_FIG_DIR", unset = file.path(tempdir(), "ggutils-examples"))
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
 set.seed(1)
 d <- data.frame(x = seq(0, 10, length.out = 70))
 d$y <- sin(d$x) + rnorm(nrow(d), 0, 0.18)
@@ -28,7 +31,7 @@ q1 <- p1 + anno_track("right", height = 4.2, gap = 0.30,
     label = "zoom x 4-6"
   )
 )
-ggsave("anno-zoom-01-basic.png", q1, width = 9.0, height = 5.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-01-basic.png"), q1, width = 9.0, height = 5.0, dpi = 150)
 
 ## 2. top track: only xlim is given, so the zoom keeps the full y axis.
 ##    A normal anno_rect() track sits between the zoom row and the panel.
@@ -53,7 +56,7 @@ q2 <- p2 +
       show.legend = FALSE
     )
   )
-ggsave("anno-zoom-02-top.png", q2, width = 7.2, height = 5.4, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-02-top.png"), q2, width = 7.2, height = 5.4, dpi = 150)
 
 ## 3. discrete axis: category names define the region (C2-C4)
 dd <- data.frame(
@@ -72,7 +75,7 @@ qd <- pd + anno_track("right", height = 4.5, gap = 0.30,
     label = "C2-C4"
   )
 )
-ggsave("anno-zoom-03-discrete.png", qd, width = 8.6, height = 4.8, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-03-discrete.png"), qd, width = 8.6, height = 4.8, dpi = 150)
 
 ## 4. coord_flip(): the inset and highlight follow the swapped axes
 pf <- ggplot(d, aes(x, y)) +
@@ -88,7 +91,7 @@ qf <- pf + anno_track("top", height = 3.4, gap = 0.28,
     border_colour = "#208A42", border_linewidth = 0.8
   )
 )
-ggsave("anno-zoom-04-flip.png", qf, width = 7.2, height = 5.4, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-04-flip.png"), qf, width = 7.2, height = 5.4, dpi = 150)
 
 ## 5. log-scaled x axis + custom inset theme
 dl <- data.frame(x = exp(seq(0, log(1000), length.out = 90)))
@@ -107,7 +110,7 @@ ql <- pl + anno_track("right", height = 4.2, gap = 0.30,
     theme = theme_minimal(base_size = 7.5)
   )
 )
-ggsave("anno-zoom-05-log.png", ql, width = 9.0, height = 5.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-05-log.png"), ql, width = 9.0, height = 5.0, dpi = 150)
 
 ## 6. custom zoom_plot: rendered as given instead of cloning the main plot
 spark <- ggplot(d[d$x >= 4 & d$x <= 6, ], aes(x, y)) +
@@ -123,7 +126,7 @@ q6 <- p2 + anno_track("right", height = 3.8, gap = 0.28,
     border_colour = "#89288F", border_linewidth = 0.8
   )
 )
-ggsave("anno-zoom-06-custom.png", q6, width = 8.6, height = 5.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-06-custom.png"), q6, width = 8.6, height = 5.0, dpi = 150)
 
 ## 7. faceted plot (facet_wrap, free_y): panel = selects the panel whose data
 ##    is magnified; the source rectangle and inset belong to that panel only
@@ -148,7 +151,7 @@ qf <- pf + anno_track("right", height = 4.2, gap = 0.30, panel = "Panel A",
     label = "Panel A: x 3-5"
   )
 )
-ggsave("anno-zoom-07-facet-wrap.png", qf, width = 8.8, height = 6.4, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-07-facet-wrap.png"), qf, width = 8.8, height = 6.4, dpi = 150)
 
 ## 8. faceted plot (facet_grid) with both panels selected by panel = "G1"
 set.seed(3)
@@ -170,7 +173,7 @@ qg <- pg + anno_track("top", height = 3.3, gap = 0.28, panel = "G1",
     border_colour = "#1E78B4", border_linewidth = 0.8
   )
 )
-ggsave("anno-zoom-08-facet-grid.png", qg, width = 7.6, height = 6.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-08-facet-grid.png"), qg, width = 7.6, height = 6.0, dpi = 150)
 
 
 ## 9. no xlim / ylim at all: the whole panel becomes an overview inset
@@ -188,7 +191,7 @@ q9 <- p9 + anno_track("right", height = 4.0, gap = 0.30,
     label = "overview"
   )
 )
-ggsave("anno-zoom-09-full.png", q9, width = 8.8, height = 5.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-09-full.png"), q9, width = 8.8, height = 5.0, dpi = 150)
 
 ## 10. facet_grid: different zoom for different sub-panels in ONE track.
 ##     anno_zoom(panel = ...) targets individual facet panels, so two zoom
@@ -214,7 +217,7 @@ qm <- pm + anno_track("right", height = 4.2, gap = 0.30,
   anno_zoom(panel = "G2", xlim = c(1, 3.5), ylim = c(2.4, 4.4),
             label = "G2 zoom")
 )
-ggsave("anno-zoom-10-facet-grid-multi.png", qm, width = 8.6, height = 6.4,
+ggsave(file.path(out_dir, "anno-zoom-10-facet-grid-multi.png"), qm, width = 8.6, height = 6.4,
        dpi = 150)
 
 ## 11. facet_grid with row x col facets (2 x 2): every panel gets its own
@@ -251,7 +254,7 @@ qm2 <- pm2 + anno_track("right", height = 3.4, gap = 0.22,
             xlim = c(7.5, 10), ylim = c(5, 7),
             align_panel = TRUE, label = "G2 / T2")
 )
-ggsave("anno-zoom-11-facet-grid-2d.png", qm2, width = 10.0, height = 7.0,
+ggsave(file.path(out_dir, "anno-zoom-11-facet-grid-2d.png"), qm2, width = 10.0, height = 7.0,
        dpi = 150)
 
 ## 12. one plot, multiple zoom regions: two zoom elements in the same right
@@ -280,7 +283,7 @@ qn <- pn + anno_track("right", height = 3.6, gap = 0.28,
     border_linewidth = 0.8, label = "B"
   )
 )
-ggsave("anno-zoom-12-multi-regions.png", qn, width = 8.8, height = 5.2,
+ggsave(file.path(out_dir, "anno-zoom-12-multi-regions.png"), qn, width = 8.8, height = 5.2,
        dpi = 150)
 
 ## 13. faceted plot with multiple zoom regions: Panel A has two separate zoom
@@ -313,7 +316,7 @@ qm2 <- pfm2 + anno_track("right", height = 3.3, gap = 0.25,
             rect_colour = "#208A42", border_colour = "#208A42",
             border_linewidth = 0.8, label = "B: x 3.5-5.5")
 )
-ggsave("anno-zoom-13-multi-region-facet.png", qm2, width = 8.8, height = 7.0,
+ggsave(file.path(out_dir, "anno-zoom-13-multi-region-facet.png"), qm2, width = 8.8, height = 7.0,
        dpi = 150)
 
 ## 14. one plot with zoom insets on all four sides (top / right / bottom / left)
@@ -344,7 +347,7 @@ q14 <- p14 +
     anno_zoom(xlim = c(3, 5), ylim = c(-0.6, 0.8),
               rect_colour = "#6E4B9E", border_colour = "#6E4B9E",
               border_linewidth = 0.8, label = "left"))
-ggsave("anno-zoom-14-four-sides.png", q14, width = 11.0, height = 8.0,
+ggsave(file.path(out_dir, "anno-zoom-14-four-sides.png"), q14, width = 11.0, height = 8.0,
        dpi = 150)
 
 ## 15. default axes = TRUE (with align_panel = TRUE): axis ticks and tick labels
@@ -358,7 +361,7 @@ q15 <- p1 + anno_track("right", height = 4.2, gap = 0.30,
     rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12
   )
 )
-ggsave("anno-zoom-15-axes.png", q15, width = 9.6, height = 5.0, dpi = 150)
+ggsave(file.path(out_dir, "anno-zoom-15-axes.png"), q15, width = 9.6, height = 5.0, dpi = 150)
 
 ## 16. the outside axes inherit the main plot's axis style: font size,
 ##     colour, face / family, angle, label margins and tick marks (length,
@@ -377,7 +380,7 @@ q16 <- p16 + anno_track("right", height = 4.2, gap = 0.30,
     rect_colour = "#E31A1C", rect_fill = "#E31A1C", rect_alpha = 0.12
   )
 )
-ggsave("anno-zoom-16-axes-theme.png", q16, width = 9.6, height = 5.0,
+ggsave(file.path(out_dir, "anno-zoom-16-axes-theme.png"), q16, width = 9.6, height = 5.0,
        dpi = 150)
 
 ## 17. outside axes on all four sides: the track adds its own clearance
@@ -400,5 +403,5 @@ q17 <- p1 +
     anno_zoom(xlim = c(3, 5), ylim = c(-0.6, 0.8), axes = TRUE,
               rect_colour = "#6E4B9E", border_colour = "#6E4B9E",
               border_linewidth = 0.8, label = "left"))
-ggsave("anno-zoom-17-axes-four-sides.png", q17, width = 11.6, height = 8.8,
+ggsave(file.path(out_dir, "anno-zoom-17-axes-four-sides.png"), q17, width = 11.6, height = 8.8,
        dpi = 150)

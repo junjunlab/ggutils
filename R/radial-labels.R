@@ -31,9 +31,10 @@
     k <- which.max(gaps)
     shift <- p[k] + gaps[k] / 2
     p <- (p - shift) %% 1
-    ord <- order(p)
-    p <- p[ord]
-    w <- w[ord]
+    rotated <- order(p)
+    ord <- ord[rotated]
+    p <- p[rotated]
+    w <- w[rotated]
   }
   starts <- p - w / 2
   ends <- p + w / 2

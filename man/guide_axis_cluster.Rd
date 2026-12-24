@@ -78,9 +78,9 @@ scale_y_cluster(
 \arguments{
 \item{data}{A numeric matrix or data frame whose rows are the categorical
 levels to cluster (\code{rownames()} give the labels) and whose columns are the
-features used for clustering.  Alternatively an \code{hclust} object, or —
-for \code{\link[=scale_x_cluster]{scale_x_cluster()}} / \code{\link[=scale_y_cluster]{scale_y_cluster()}} — omitted, in which case the
-matrix is derived from the plot's own data (see Details).}
+features used for clustering. Omit \code{data} in \code{\link[=scale_x_cluster]{scale_x_cluster()}} or
+\code{\link[=scale_y_cluster]{scale_y_cluster()}} to derive a matrix from the plot. For a precomputed
+tree, use \code{guide_axis_cluster(hclust = hc)}.}
 
 \item{method}{Clustering method passed to \code{\link[stats:hclust]{stats::hclust()}}.  One of
 \code{"ward.D"}, \code{"ward.D2"}, \code{"single"}, \code{"complete"}, \code{"average"},
@@ -166,7 +166,8 @@ a strip.}
 
 \item{name, labels, limits, expand, breaks}{Arguments passed on to
 \code{\link[ggplot2:scale_discrete]{ggplot2::scale_x_discrete()}} / \code{\link[ggplot2:scale_discrete]{ggplot2::scale_y_discrete()}}.  By default
-\code{breaks} is the dendrogram leaf order, which is what re-orders the axis.}
+the fixed scale orders categories through \code{limits}. The \code{breaks}
+argument controls which tick labels are shown.}
 
 \item{guide}{A guide.  By default a matching \code{\link[=guide_axis_cluster]{guide_axis_cluster()}} is
 created from the same clustering.}
@@ -251,13 +252,15 @@ reaches the printed labels.  Users never see the keys.
 With an explicitly supplied matrix (\code{data = mat}) the axis stays in data
 order and the panel tree falls back to merging only \strong{adjacent} clusters,
 which keeps the layout planar at the cost of a shape that differs from a
-plain \code{hclust()}.
+plain \code{hclust()}. The constrained merges use the requested linkage.
 }
 
 \section{Deriving the matrix from the plot}{
 
 \code{scale_x_cluster()} and \code{scale_y_cluster()} do not need a matrix.  When
-\code{data} is omitted, the matrix is built from the plot data at draw time:
+\code{data} is omitted, the matrix is derived when adding the scale to the plot.
+Add any facets before the cluster scale so their settings are available.
+The derivation uses the following inputs.
 \enumerate{
 \item the focal axis (\code{x} for \code{\link[=scale_x_cluster]{scale_x_cluster()}}, \code{y} for \code{\link[=scale_y_cluster]{scale_y_cluster()}})
 provides the rows, the other positional axis provides the columns;

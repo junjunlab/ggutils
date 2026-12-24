@@ -4,7 +4,7 @@
 \alias{box_arrange}
 \title{One-dimensional label-box clustering and packing (a \code{BoxArrange} port)}
 \usage{
-box_arrange(start, end, range = range(c(start, end)))
+box_arrange(start, end, range = base::range(c(start, end)))
 }
 \arguments{
 \item{start, end}{Numeric vectors giving the left and right end of each label

@@ -1,6 +1,6 @@
 Package: ggutils
 Title: Utilities for 'ggplot2'
-Version: 0.0.4
+Version: 0.0.5
 Authors@R:
     person("Zhang Jun", role = c("aut", "cre"),
            email = "1138976957@qq.com")
@@ -14,8 +14,8 @@ Description: Utilities extending 'ggplot2' with annotation tracks, smart
     helpers include a smart discrete-axis guide that selects and arranges
     labels without overlap over several rows or columns with leader lines,
     and clustered guides and scales that follow dendrogram-reordered axes.
-    Spiral coordinates and grid faceting with independent row and column
-    counts provide additional layouts; lower-level helpers expose
+    Spiral coordinates and grid faceting with independent panel
+    scales provide additional layouts; lower-level helpers expose
     overlap-free label arrangement, box packing and cluster ordering. The
     overlap-free arrangement ports the 'smartAlign' algorithm from
     'circlize' and the box arrangement from 'ComplexHeatmap'.

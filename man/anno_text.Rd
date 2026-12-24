@@ -31,10 +31,9 @@ anno_text(
 )
 }
 \arguments{
-\item{mapping}{Optional aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.
-\code{fill}, \code{colour}, \code{linewidth}, \code{linetype} and \code{alpha} are understood.  The
-positional key defaults to the plot's own axis mapping, so
-\code{anno_rect(aes(fill = group))} colours every category by \code{group}.}
+\item{mapping}{Optional mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}. The
+positional key defaults to the corresponding axis of the plot.
+Map \code{label}, \code{size}, \code{colour}, \code{alpha} or \code{group}.}
 
 \item{data}{Optional data frame to take the mapped columns from.  Defaults
 to the plot data.}
@@ -91,8 +90,8 @@ and \code{wrap = TRUE}.}
 
 \item{group}{Aggregate categories into one block per group.  \code{TRUE} uses
 the plot's mapped \code{colour} / \code{fill} / \code{group} column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).}
+aggregates by that column.  Aggregation is only applied to rectangles,
+segments and text. Points and bars retain one mark per category.}
 
 \item{inherit}{Whether to reuse the plot's trained scale for the same
 mapped column.  \code{"auto"} (default) reuses it only when the plot maps the

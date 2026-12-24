@@ -20,10 +20,10 @@ anno_point(
 )
 }
 \arguments{
-\item{mapping}{Optional aesthetic mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}.
-\code{fill}, \code{colour}, \code{linewidth}, \code{linetype} and \code{alpha} are understood.  The
-positional key defaults to the plot's own axis mapping, so
-\code{anno_rect(aes(fill = group))} colours every category by \code{group}.}
+\item{mapping}{Optional mapping created with \code{\link[ggplot2:aes]{ggplot2::aes()}}. The
+positional key defaults to the corresponding axis of the plot.
+Map \code{shape}, \code{size}, \code{colour}, \code{fill} or \code{alpha}.
+Explicit constants take precedence over mapped values.}
 
 \item{data}{Optional data frame to take the mapped columns from.  Defaults
 to the plot data.}
@@ -32,16 +32,14 @@ to the plot data.}
 names).  \code{x} is used by \code{"top"} / \code{"bottom"} tracks, \code{y} by \code{"left"} /
 \code{"right"} tracks.  When omitted the plot's axis mapping is used.}
 
-\item{size}{Point size in mm.}
+\item{size}{Point size in mm. An explicit constant overrides \code{aes(size = ...)}.}
 
 \item{shape}{Point shape (ggplot2 shape code), or a mapped column.}
 
 \item{colour, fill, alpha}{Point colour, fill (shapes 21-25) and transparency.}
 
-\item{group}{Aggregate categories into one block per group.  \code{TRUE} uses
-the plot's mapped \code{colour} / \code{fill} / \code{group} column; a column name
-aggregates by that column.  Aggregation is only applied to rectangles
-and segments (points and text stay one per category).}
+\item{group}{Grouping for manual legend keys and cross-panel connections.
+Points retain individual positions within each panel.}
 
 \item{inherit}{Whether to reuse the plot's trained scale for the same
 mapped column.  \code{"auto"} (default) reuses it only when the plot maps the
